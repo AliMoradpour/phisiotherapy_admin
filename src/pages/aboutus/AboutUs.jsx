@@ -12,7 +12,7 @@ export default function AboutUs() {
 
   return (
     <div className="w-full h-2/3 flex justify-center items-center">
-      <div className="space-y-12 w-5xl">
+      <div className="space-y-12 max-w-5xl">
         {/* logo type */}
         <div className="w-1/2">
           <img src="/assets/logoType.png" alt="Logo type" className="w-45" />
