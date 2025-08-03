@@ -1,5 +1,3 @@
-import React from "react";
-
 export const sidebarTabs = [
   // Group 1: main navigation
   [
@@ -108,7 +106,7 @@ export const sidebarTabs = [
           />
         </svg>
       ),
-      url: "/devices",
+      url: "/subscription",
     },
   ],
   // Group 2: About Us

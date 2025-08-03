@@ -3,10 +3,25 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import NotFound from "./pages/NotFound.jsx";
-import App from "./App.jsx";
+import Layout from "./Layout.jsx";
+import Overview from "./pages/overview/Overview.jsx";
+import Doctors from "./pages/doctors/Doctors.jsx"
+import Devices from "./pages/Devices/Devices.jsx"
+import Subscription from "./pages/subscription/Subscription.jsx"
+import AboutUs from "./pages/aboutus/AboutUs.jsx";
 
 const router = createBrowserRouter([
-  { path: "/", element: <App /> },
+  {
+    path: "/",
+    element: <Layout />,
+    children: [
+      { index: true, element: <Overview /> },
+      { path: "doctors", element: <Doctors /> },
+      { path: "devices", element: <Devices /> },
+      { path: "subscription", element: <Subscription /> },
+      { path: "about-us", element: <AboutUs /> },
+    ],
+  },
   { path: "*", element: <NotFound /> },
 ]);
 
