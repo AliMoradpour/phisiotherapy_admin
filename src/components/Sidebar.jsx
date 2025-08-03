@@ -20,7 +20,7 @@ export default function Sidebar() {
             <li key={tab.id}>
               <NavLink
                 to={tab.url}
-                className={({ isActive }) => `flex items-center gap-4 py-4 ${isActive ? "opacity-100" : "opacity-50"}`}>
+                className={({ isActive }) => `flex items-center gap-4 py-3 ${isActive ? "opacity-100" : "opacity-50"}`}>
                 {({ isActive }) => (
                   <>
                     <div className={isActive ? "visible" : "invisible"}>
@@ -43,9 +43,9 @@ export default function Sidebar() {
           ))}
         </div>
         {/* Middle tab => about us */}
-        <div className="mb-64">
+        <div className="mb-52">
           {middleTab.map((tab) => (
-            <li key={tab.id} className="py-3">
+            <li key={tab.id}>
               <NavLink
                 to={tab.url}
                 className={({ isActive }) =>

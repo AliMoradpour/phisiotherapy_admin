@@ -2,7 +2,7 @@ import useMoveBackBtn from "../hooks/useMoveBack";
 
 export default function MoveBack() {
   return (
-    <button className="text-black flex justify-center items-center gap-2" type="button" onClick={useMoveBackBtn()}>
+    <button className="text-black flex justify-center items-center gap-2 cursor-pointer" type="button" onClick={useMoveBackBtn()}>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-6">
         <path
           fillRule="evenodd"
