@@ -1,12 +1,8 @@
 import { useLocation } from "react-router-dom";
 import MoveBack from "../UI/MoveBack";
+import { pageTitle } from "../constant";
 
-const pageTitle = {
-  "/doctors": "Doctors",
-  "/devices": "Devices",
-  "/subscription": "Subscription",
-  "/about-us": "About Us",
-};
+
 
 export default function Header() {
   const { pathname } = useLocation();

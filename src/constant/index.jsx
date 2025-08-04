@@ -1,3 +1,10 @@
+export const pageTitle = {
+  "/doctors": "Doctors",
+  "/devices": "Devices",
+  "/subscription": "Subscription",
+  "/about-us": "About Us",
+};
+
 export const sidebarTabs = [
   // Group 1: main navigation
   [
