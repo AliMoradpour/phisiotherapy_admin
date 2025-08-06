@@ -152,3 +152,68 @@ export const sidebarTabs = [
     },
   ],
 ];
+
+export const subscriptionPlan = [
+  {
+    id: 1,
+    title: "Basic",
+    price: 0,
+    off: 2.5,
+    options: [
+      <div className="text-white">
+        <p className="text-sm">30 hours</p>
+        <p className="font-light text-xs opacity-50">perfect to get started</p>
+      </div>,
+      <div className="text-white">
+        <p className="text-sm">
+          Treat up to <span className="font-bold">40</span> Patients
+        </p>
+      </div>,
+      <div className="text-white">
+        <p className="text-xs">Standard Support For Essential needs</p>
+      </div>,
+    ],
+    inUse: true,
+  },
+  {
+    id: 2,
+    title: "Plus",
+    price: 9.99,
+    off: 5,
+    options: [
+      <div className="text-white">
+        <p className="text-sm">50 hours</p>
+        <p className="font-light text-xs opacity-50">more time, more patients</p>
+      </div>,
+      <div className="text-white">
+        <p className="text-sm">
+          Treat up to <span className="font-bold">100</span> Patients
+        </p>
+      </div>,
+      <div className="text-white">
+        <p className="text-sm">Priority Support For Faster Help</p>
+      </div>,
+    ],
+    popular: true,
+  },
+  {
+    id: 3,
+    title: "Premium",
+    price: 29.99,
+    off: 7,
+    options: [
+      <div className="text-white">
+        <p className="text-sm">100 hours</p>
+        <p className="font-light text-xs opacity-50">maximum value</p>
+      </div>,
+      <div className="text-white">
+        <p className="text-sm">
+          Treat up to <span className="font-bold">200</span> Patients
+        </p>
+      </div>,
+      <div className="text-white">
+        <p className="text-sm">Exclusive Support For VIP Care</p>
+      </div>,
+    ],
+  },
+];
