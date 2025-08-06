@@ -1,4 +1,5 @@
 import { UserInfo } from "../../components/Header";
+import DashedHr from "../../UI/DashedHr";
 import Statistics from "./components/Statistics";
 import SubscriptionOverview from "./components/SubscriptionOverview";
 
@@ -24,6 +25,9 @@ export default function Overview() {
           <SubscriptionOverview progress={90} label="Patient Left" />
           <SubscriptionOverview progress={60} label="Hours Left" />
         </div>
+
+    <DashedHr />
+
 
       </div>
     </div>
