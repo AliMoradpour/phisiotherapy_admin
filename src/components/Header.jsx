@@ -1,12 +1,11 @@
 import { useLocation } from "react-router-dom";
 import MoveBack from "../UI/MoveBack";
 import { pageTitle } from "../constant";
+import { toLocalDateString } from "../utils/toLocalDate";
 
 export const UserInfo = () => {
-  let options = { year: "numeric", month: "long", day: "numeric" };
-  let today = new Date().toLocaleDateString("fa-IR", options);
   let hasNotfication = true;
-  
+
   return (
     <div className="flex items-center gap-4">
       <div className="flex gap-1">
@@ -19,7 +18,7 @@ export const UserInfo = () => {
           className="size-5">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
         </svg>
-        <p dir="rtl">{today}</p>
+        <p dir="rtl">{toLocalDateString()}</p>
       </div>
       <div className="flex items-center gap-2 cursor-pointer p-1 rounded-lg hover:bg-gray-100">
         <p className="font-semibold text-xs">Admin Name</p>

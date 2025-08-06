@@ -29,7 +29,9 @@ export default function Overview() {
 
         <DashedHr />
 
-        <DoctorList />
+        <section className="max-h-1/6 overflow-y-auto">
+          <DoctorList />
+        </section>
         
       </div>
     </div>

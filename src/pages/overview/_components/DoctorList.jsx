@@ -20,6 +20,10 @@ export default function DoctorList() {
           </svg>
         </Link>
       </div>
+
+      <div>
+        
+      </div>
     </div>
   );
 }
