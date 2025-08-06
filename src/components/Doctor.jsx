@@ -6,7 +6,7 @@ export default function Doctor({ name, device, patient, usage, isChecked, handle
 
   return (
     <div
-      className={`w-full flex items-center gap-50 py-3 px-2 rounded-lg ${
+      className={`w-full flex items-center gap-50 my-2 py-3 px-2 rounded-lg ${
         isChecked ? "text-white bg-black" : "bg-white text-black"
       }`}>
       <div className="flex gap-8">

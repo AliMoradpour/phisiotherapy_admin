@@ -7,7 +7,7 @@ export default function Sidebar() {
   const logoutTab = sidebarTabs[2]; //logout
 
   return (
-    <aside className="col-span-1 bg-black text-white py-8">
+    <aside className="col-span-1 bg-black text-white py-8 max-h-screen">
       {/* logo */}
       <div className="w-full mb-10">
         <img src="/assets/logo.png" alt="logo" className="w-18 h-18 mx-auto" />
