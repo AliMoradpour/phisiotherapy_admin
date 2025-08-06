@@ -21,7 +21,7 @@ export const UserInfo = () => {
         </svg>
         <p dir="rtl">{today}</p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 cursor-pointer p-1 rounded-lg hover:bg-gray-100">
         <p className="font-semibold text-xs">Admin Name</p>
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -34,7 +34,7 @@ export const UserInfo = () => {
         </svg>
         <img src="/assets/admin.jpg" alt="admin image" className="size-10 rounded-full" />
       </div>
-      <div className="relative">
+      <div className="relative cursor-pointer">
         {hasNotfication && <span className="absolute right-1.5 top-0.5 size-2 bg-red-500 rounded-full"></span>}
         <svg width="33" height="34" viewBox="0 0 33 34" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path

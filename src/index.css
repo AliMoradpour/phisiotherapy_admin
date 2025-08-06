@@ -27,7 +27,7 @@
   }
 
   @keyframes dashMove {
-    0% { stroke-dashoffset: 20; }
+    0% { stroke-dashoffset: 30; }
     100% { stroke-dashoffset: 0; }
   }
 

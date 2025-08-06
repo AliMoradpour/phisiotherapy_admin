@@ -1,10 +1,8 @@
 import { useState } from "react";
 import Button from "../../UI/Button";
-import { useNavigate } from "react-router-dom";
 
 export default function AboutUs() {
   const [isExpanded, setIsExpanded] = useState(false);
-  const navigate = useNavigate();
 
   const fullText = `PartoTapRayan Company (PRT) started its activities in 2003 with the aim of developing IT industry and creating technical infrastructure for sustainable development, and extensive measures in the field of culture building, consulting and providing new solutions in the general level of society, planning and Implemented. The scope of the company’s activities can be divided into two parts before and after 2013. The first part includes assembling, selling and providing after-sales services for mobile computers for the first time in Iran and cooperating with various brands such as ASUS, LENOVO, LG, HP in organizational and governmental sectors and portable computers (laptops, tablets). And ALL IN ONE, Thin Client, and Zero Client computers.`;
   const maxLength = 200;
@@ -51,7 +49,7 @@ export default function AboutUs() {
 
         {/* Social media icon */}
         <div className="flex items-center gap-4">
-          <a href="#">
+          <a href="#" target="_blank">
             <svg width="20" height="20" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M2.5 16.2875V18.75C2.5 25 5 27.5 11.25 27.5H18.75C25 27.5 27.5 25 27.5 18.75V11.25C27.5 5 25 2.5 18.75 2.5H11.25C5 2.5 2.5 5 2.5 11.25"
@@ -76,7 +74,7 @@ export default function AboutUs() {
               />
             </svg>
           </a>
-          <a href="#">
+          <a href="#" target="_blank">
             <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M29.3337 17.307V20.667C29.3337 25.3337 26.667 27.3337 22.667 27.3337H9.33366C5.33366 27.3337 2.66699 25.3337 2.66699 20.667V11.3337C2.66699 6.66699 5.33366 4.66699 9.33366 4.66699H22.667C26.667 4.66699 29.3337 6.66699 29.3337 11.3337"

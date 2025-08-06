@@ -1,7 +1,8 @@
 import { UserInfo } from "../../components/Header";
 import DashedHr from "../../UI/DashedHr";
-import Statistics from "./components/Statistics";
-import SubscriptionOverview from "./components/SubscriptionOverview";
+import DoctorList from "./_components/DoctorList";
+import Statistics from "./_components/Statistics";
+import SubscriptionOverview from "./_components/SubscriptionOverview";
 
 export default function Overview() {
   return (
@@ -14,7 +15,7 @@ export default function Overview() {
         </div>
 
         <div className="flex items-end gap-2">
-          <h2 className="text-xl font-semibold">Subscription</h2>
+          <h2 className="text-xl font-bold">Subscription</h2>
           <p className="text-sm text-gray-600">
             420 hours left, <strong>20</strong> days left
           </p>
@@ -26,9 +27,10 @@ export default function Overview() {
           <SubscriptionOverview progress={60} label="Hours Left" />
         </div>
 
-    <DashedHr />
+        <DashedHr />
 
-
+        <DoctorList />
+        
       </div>
     </div>
   );
