@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
+import Doctor from "../../../components/Doctor";
+import { useState } from "react";
 
 export default function DoctorList() {
+  const [isChecked, setIsChecked] = useState(false);
   return (
     <div>
       <div className="flex justify-between">
@@ -22,7 +25,14 @@ export default function DoctorList() {
       </div>
 
       <div>
-        
+        <Doctor
+          name="John Smith"
+          device={5}
+          patient={150}
+          usage={25}
+          isChecked={isChecked}
+          handleCheck={() => setIsChecked(!isChecked)}
+        />
       </div>
     </div>
   );
