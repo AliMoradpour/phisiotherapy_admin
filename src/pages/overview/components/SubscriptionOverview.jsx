@@ -21,102 +21,126 @@ const SubscriptionOverview = ({
   }, []);
 
   // Compute the dash offset
-  const dashOffset = pathLength - (progress / 100) * pathLength + 20;
+  const dashOffset = pathLength - (progress / 100) * pathLength;
+  
+  // Calculate the actual end position of the progress line
+  const progressEndPosition = pathLength > 0 ? (progress / 100) * pathLength + 20 : 20;
+
+  // Calculate arc coordinates
+  const centerX = 144;
+  const centerY = 150;
+  const radius = 104;
+  
+  // 7 o'clock position (210 degrees from top)
+  const startAngle = 210 * (Math.PI / 180);
+  const startX = centerX + radius * Math.sin(startAngle);
+  const startY = centerY - radius * Math.cos(startAngle);
+  
+  // 5 o'clock position (150 degrees from top)  
+  const endAngle = 150 * (Math.PI / 180);
+  const endX = centerX + radius * Math.sin(endAngle);
+  const endY = centerY - radius * Math.cos(endAngle);
 
   return (
-    <svg width="288" height="289" viewBox="0 0 288 289" fill="none" xmlns="http://www.w3.org/2000/svg">
-      {/* BACKGROUND ARC (light gradient) */}
-      <path
-        opacity="0.1"
-        d="M195.162 237.819c20.292-11.716 35.918-34.454 44.628-56.206A104.514 104.514 0 0 0 74.341 63.767 104.51 104.51 0 0 0 99.32 237.82"
-        stroke="url(#a)"
-        strokeWidth="30"
-        strokeLinecap="round"
-      />
-
-      {/* DYNAMIC PROGRESS ARC */}
-      <g filter="url(#b)">
+    <div className="relative">
+      <svg width="288" height="300" viewBox="0 0 288 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* BACKGROUND ARC (light gradient) */}
         <path
-          ref={arcRef}
-          d="M102.339 241.495A104.512 104.512 0 0 1 144 42.048"
-          stroke={strokeColor}
-          strokeWidth="28"
+          opacity="0.1"
+          d={`M${startX} ${startY}A${radius} ${radius} 0 1 1 ${endX} ${endY}`}
+          stroke="url(#a)"
+          strokeWidth="30"
           strokeLinecap="round"
-          strokeDasharray={pathLength}
-          strokeDashoffset={dashOffset}
+          className="animate-shimmer"
         />
-      </g>
 
-      {/* DOT that follows the end of progress */}
-      <g transform={`translate(${arcRef.current ? arcRef.current.getPointAtLength((progress / 100) * pathLength).x - 3.30749 : 102.339 - 3.30749}, ${arcRef.current ? arcRef.current.getPointAtLength((progress / 100) * pathLength).y - 3.21959 : 241.495 - 3.21959})`}>
-        <svg width="7" height="7" viewBox="0 0 7 7" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g filter="url(#filter0_d_485_3478)">
-            <circle cx="3.30749" cy="3.21959" r="2.21959" fill={strokeColor} />
-          </g>
-          <defs>
-            <filter id="filter0_d_485_3478" x="0.0878906" y="0" width="6.43921" height="6.43945" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-              <feFlood floodOpacity="0" result="BackgroundImageFix"/>
-              <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-              <feOffset/>
-              <feGaussianBlur stdDeviation="0.5"/>
-              <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/>
-              <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_485_3478"/>
-              <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_485_3478" result="shape"/>
-            </filter>
-          </defs>
-        </svg>
-      </g>
+        {/* DYNAMIC PROGRESS ARC */}
+        <g filter="url(#b)">
+          <path
+            ref={arcRef}
+            d={`M${startX} ${startY}A${radius} ${radius} 0 1 1 ${endX} ${endY}`}
+            stroke={strokeColor}
+            strokeWidth="28"
+            strokeLinecap="round"
+            strokeDasharray={pathLength}
+            strokeDashoffset={dashOffset}
+            className="transition-all duration-[1500ms] ease-out"
+          />
+        </g>
 
-      {/* DASHED INNER ARC */}
-      <path
-        d="M207.173 199.215a81.606 81.606 0 1 0-73.058 29.603"
-        stroke={strokeColor}
-        strokeLinecap="round"
-        strokeDasharray="0 1 14 0 1 14"
-      />
+        {/* DOT that follows the end of progress */}
+        <g 
+          transform={`translate(${arcRef.current && pathLength > 0 ? arcRef.current.getPointAtLength(progressEndPosition).x - 3.5 : startX - 3.5}, ${arcRef.current && pathLength > 0 ? arcRef.current.getPointAtLength(progressEndPosition).y - 3.5 : startY - 3.5})`}
+          className="transition-transform duration-[1500ms] ease-out"
+        >
+          <circle 
+            cx="3.5" 
+            cy="3.5" 
+            r="3.5" 
+            fill={strokeColor} 
+            filter="url(#dotShadow)"
+            className="transition-colors duration-500 ease-in-out"
+          />
+        </g>
 
-      {/* TEXT LABEL */}
-      <text
-        x="50%"
-        y="45%"
-        textAnchor="middle"
-        fontSize="20"
-        fontWeight="bold"
-        fill={strokeColor}
-      >
-        {label}
-      </text>
+        {/* DASHED INNER ARC */}
+        <path
+          d={`M${centerX + (radius-25) * Math.sin(startAngle)} ${centerY - (radius-25) * Math.cos(startAngle)}A${radius-25} ${radius-25} 0 1 1 ${centerX + (radius-25) * Math.sin(endAngle)} ${centerY - (radius-25) * Math.cos(endAngle)}`}
+          stroke={strokeColor}
+          strokeLinecap="round"
+          strokeDasharray="0 1 14 0 1 14"
+          className="transition-colors duration-500 ease-in-out animate-dash-move"
+        />
 
-      {/* TEXT PERCENT */}
-      <text
-        x="50%"
-        y="58%"
-        textAnchor="middle"
-        fontSize="28"
-        fontWeight="bold"
-        fill={strokeColor}
-      >
-        {progress}%
-      </text>
+        {/* TEXT LABEL */}
+        <text
+          x={centerX}
+          y={centerY - 10}
+          textAnchor="middle"
+          fontSize="20"
+          fontWeight="bold"
+          fill={strokeColor}
+          className="transition-colors duration-100 ease-in-out animate-fade-in"
+        >
+          {label}
+        </text>
 
-      {/* FILTERS + GRADIENTS */}
-      <defs>
-        <filter id="b" x="11.274" y="17.048" width="159.556" height="259.451" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-          <feFlood floodOpacity="0" result="BackgroundImageFix"/>
-          <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
-          <feOffset dy="5"/>
-          <feGaussianBlur stdDeviation="7.5"/>
-          <feColorMatrix values="0 0 0 0 0.505882 0 0 0 0 0.831373 0 0 0 0 0.996078 0 0 0 0.2 0"/>
-          <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_623_5326"/>
-          <feBlend in="SourceGraphic" in2="effect1_dropShadow_623_5326" result="shape"/>
-        </filter>
+        {/* TEXT PERCENT */}
+        <text
+          x={centerX}
+          y={centerY + 20}
+          textAnchor="middle"
+          fontSize="28"
+          fontWeight="bold"
+          fill={strokeColor}
+          className="transition-colors"
+        >
+          {progress}%
+        </text>
 
-        <linearGradient id="a" x1="234.277" y1="92.244" x2="53.257" y2="196.756" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7AD3FF"/>
-          <stop offset="1" stopColor="#4FBAF0"/>
-        </linearGradient>
-      </defs>
-    </svg>
+        {/* FILTERS + GRADIENTS */}
+        <defs>
+          <filter id="b" x="0" y="0" width="288" height="300" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+            <feFlood floodOpacity="0" result="BackgroundImageFix"/>
+            <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+            <feOffset dy="5"/>
+            <feGaussianBlur stdDeviation="7.5"/>
+            <feColorMatrix values="0 0 0 0 0.505882 0 0 0 0 0.831373 0 0 0 0 0.996078 0 0 0 0.2 0"/>
+            <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_623_5326"/>
+            <feBlend in="SourceGraphic" in2="effect1_dropShadow_623_5326" result="shape"/>
+          </filter>
+
+          <filter id="dotShadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="1" stdDeviation="1" floodOpacity="0.3"/>
+          </filter>
+
+          <linearGradient id="a" x1="234.277" y1="92.244" x2="53.257" y2="196.756" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#7AD3FF"/>
+            <stop offset="1" stopColor="#4FBAF0"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
   );
 };
 
