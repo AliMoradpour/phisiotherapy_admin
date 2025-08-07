@@ -7,10 +7,10 @@ import SubscriptionOverview from "./_components/SubscriptionOverview";
 
 export default function Overview() {
   return (
-    <div className="grid grid-cols-5">
+    <div className="grid grid-cols-10">
       <Statistics />
 
-      <div className="col-span-4 px-8 pt-8">
+      <div className="col-span-8 px-8 pt-8">
         <div className="w-full flex justify-end">
           <UserInfo />
         </div>

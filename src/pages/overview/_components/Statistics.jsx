@@ -21,7 +21,7 @@ export default function Statistics() {
   const [timeRange, setTimeRange] = useState(selectOptions[0].value);
 
   return (
-    <div className="col-span-1 bg-[#EFEFEF] h-screen py-10 px-4">
+    <div className="col-span-2 bg-[#EFEFEF] h-screen py-10 px-4">
       <h2 className="text-xl font-bold mb-24">Overview</h2>
 
       <div className="flex justify-between">
