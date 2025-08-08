@@ -1,16 +1,15 @@
 export default function Select({ options, className, value, setValue }) {
   const handleChange = (e) => {
     setValue(e.target.value);
-    console.log("Time range is :", e.target.value);
   };
 
   return (
     <>
-      <div className="flex items-center ">
+      <div className={`flex items-center ${className}`}>
         <select
           name="timeZone"
           aria-label="Time Zone"
-          className={`block appearance-none outline-none cursor-pointer px-3 ${className}`}
+          className={`block appearance-none outline-none cursor-pointer px-3 `}
           value={value}
           onChange={handleChange}>
           {options.map((op, index) => (

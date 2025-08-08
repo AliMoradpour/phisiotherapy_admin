@@ -9,13 +9,13 @@ export default function Sidebar() {
   return (
     <aside className="col-span-2 bg-black text-white py-8 max-h-screen">
       {/* logo */}
-      <div className="w-full mb-10">
-        <img src="/assets/logo.png" alt="logo" className="w-18 h-18 mx-auto" />
+      <div className="w-full">
+        <img src="/assets/logo.png" alt="logo" className="w-14 lg:w-18 mx-auto" />
       </div>
 
-      <ul>
+      <ul className="flex flex-col justify-around h-full">
         {/* main navigation tab  */}
-        <div className="mb-40">
+        <div>
           {navigationTab.map((tab) => (
             <li key={tab.id}>
               <NavLink
@@ -34,7 +34,7 @@ export default function Sidebar() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-white">{tab.icon}</span>
-                      <p>{tab.name}</p>
+                      <p className="hidden lg:block">{tab.name}</p>
                     </div>
                   </>
                 )}
@@ -43,14 +43,12 @@ export default function Sidebar() {
           ))}
         </div>
         {/* Middle tab => about us */}
-        <div className="mb-52">
+        <div>
           {middleTab.map((tab) => (
             <li key={tab.id}>
               <NavLink
                 to={tab.url}
-                className={({ isActive }) =>
-                  `flex items-center gap-4 ${isActive ? "opacity-100" : "opacity-50"}`
-                }>
+                className={({ isActive }) => `flex items-center gap-4 ${isActive ? "opacity-100" : "opacity-50"}`}>
                 {({ isActive }) => (
                   <>
                     <div className={isActive ? "visible" : "invisible"}>
@@ -64,7 +62,7 @@ export default function Sidebar() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-white">{tab.icon}</span>
-                      <p>{tab.name}</p>
+                      <p className="hidden lg:block">{tab.name}</p>
                     </div>
                   </>
                 )}
@@ -73,14 +71,16 @@ export default function Sidebar() {
           ))}
         </div>
         {/* logout  */}
-        {logoutTab.map((tab) => (
-          <li key={tab.id} className="ml-11 py-3 opacity-50">
-            <button type="button" className="flex items-center gap-3 cursor-pointer">
-              <span className="text-white">{tab.icon}</span>
-              <p>{tab.name}</p>
-            </button>
-          </li>
-        ))}
+        <div>
+          {logoutTab.map((tab) => (
+            <li key={tab.id} className="ml-11 py-3 opacity-50">
+              <button type="button" className="flex items-center gap-3 cursor-pointer">
+                <span className="text-white">{tab.icon}</span>
+                <p className="hidden lg:block">{tab.name}</p>
+              </button>
+            </li>
+          ))}
+        </div>
       </ul>
     </aside>
   );

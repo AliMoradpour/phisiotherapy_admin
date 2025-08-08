@@ -10,7 +10,7 @@ export default function Overview() {
     <div className="grid grid-cols-10">
       <Statistics />
 
-      <div className="col-span-8 px-8 pt-8">
+      <div className="col-span-8 max-h-screen overflow-y-clip px-8 pt-8">
         <div className="w-full flex justify-end">
           <UserInfo />
         </div>

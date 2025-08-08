@@ -38,7 +38,7 @@ const SubscriptionOverview = ({ progress, label }) => {
 
   return (
     <div className="relative">
-      <svg width="288" height="300" viewBox="0 0 288 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg className="md:size-36 lg:size-50 xl:size-72" viewBox="0 0 288 300" fill="none" xmlns="http://www.w3.org/2000/svg">
         {/* BACKGROUND ARC (light gradient) */}
         <path
           opacity="0.1"

@@ -10,7 +10,7 @@ export default function Subscription() {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="w-full flex flex-col items-center">
+    <section className="w-full flex flex-col items-center ">
       <h1 className="text-4xl font-bold">Choose Your Plan</h1>
       <div className="bg-gray-300 py-0.75 px-0.75 shadow-[inset_0_4px_8px_0_rgb(0,0,0,0.2)] rounded-full text-black text-sm space-x-3 my-4">
         <button
@@ -34,7 +34,7 @@ export default function Subscription() {
       {customeSub ? (
         <CustomePlan />
       ) : (
-        <div className="flex items-end gap-12">
+        <div className="flex flex-col lg:flex-row items-end lg:gap-12">
           {subscriptionPlan.map(({ id, popular, inUse, title, price, off, options }) => (
             <SubscriptionCard
               key={id}
@@ -101,8 +101,8 @@ export default function Subscription() {
         </div>
       </Modal>
 
-      <div className="flex items-end gap-1">
-        <p className="mt-14 -ml-20">
+      <div className="text-sm lg:text-base lg:-ml-[20%]">
+        <p>
           Subscribe now to unlock full access to all features and services. <br /> By purchasing a plan, you confirm
           that you have read and agreed to our
         </p>

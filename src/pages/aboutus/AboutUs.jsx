@@ -9,7 +9,7 @@ export default function AboutUs() {
   const truncatedText = fullText.length > maxLength ? `${fullText.slice(0, maxLength)}` : fullText;
 
   return (
-    <div className="w-full h-2/3 flex justify-center items-center">
+    <div className="w-full h-2/3 flex justify-center items-center p-8">
       <div className="space-y-12 max-w-5xl">
         {/* logo type */}
         <div className="w-1/2">

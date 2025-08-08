@@ -21,12 +21,12 @@ export default function Statistics() {
   const [timeRange, setTimeRange] = useState(selectOptions[0].value);
 
   return (
-    <div className="col-span-2 bg-[#EFEFEF] h-screen py-10 px-4">
-      <h2 className="text-xl font-bold mb-24">Overview</h2>
+    <div className="col-span-2 bg-[#EFEFEF] h-screen py-10 md:px-2 px-4">
+      <h2 className="lg:text-xl font-bold mb-24">Overview</h2>
 
-      <div className="flex justify-between">
-        <p>Doctor Statistic</p>
-        <Select value={timeRange} setValue={setTimeRange} options={selectOptions} className={"font-light text-xs"} />
+      <div className="flex flex-col xl:flex-row justify-between">
+        <p className="text-sm lg:text-base">Doctor Statistic</p>
+        <Select value={timeRange} setValue={setTimeRange} options={selectOptions} className="font-light text-xs lg:text-sm  my-1" />
       </div>
       <p className="font-light text-[#165BAA]">
         <span className="text-xl">80</span> Doctor
@@ -34,8 +34,8 @@ export default function Statistics() {
       <p className="text-gray-500 text-sm mb-4">10 Doctor more than last week</p>
 
       {/* Gender Ring */}
-      <div className="flex items-end gap-4 mt-12">
-        <div className="w-32">
+      <div className="flex flex-col xl:flex-row items-end gap-4 mt-12">
+        <div className="lg:w-32">
           <CircularProgressBar value1={30} value2={70} color1="#2B7FFF" color2="#F6339A" strokeWidth={15} />
         </div>
         <div className="text-sm">
