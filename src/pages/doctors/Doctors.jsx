@@ -6,6 +6,8 @@ import DashedHr from "../../UI/DashedHr";
 import Doctor from "../../components/Doctor";
 import DoctorTitle from "../../UI/DoctorsTitle";
 import { doctors } from "../../constant";
+import TextInput from "../../UI/TextInput";
+import Textarea from "../../UI/TextArea";
 
 export default function Doctors() {
   const [addDoctor, setAddDoctor] = useState(false);
@@ -29,8 +31,61 @@ export default function Doctors() {
       {/* add doctor */}
       <div className="flex justify-end">
         <Modal open={addDoctor} onClose={() => setAddDoctor(false)} title="Add New Doctor" size="lg">
-          Add Doctor
+          <div className="px-5">
+            {/* Top Section */}
+            <div className="flex items-center justify-center gap-6">
+              {/* Profile Image Upload */}
+              <label className="w-30 h-28 border-2 border-black/40 rounded-2xl flex flex-col items-center justify-end cursor-pointer">
+                <svg width="43" height="42" viewBox="0 0 43 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0.552979" y="0.188477" width="41.5371" height="41.5371" rx="5" fill="#121212" />
+                  <path
+                    d="M21.3229 11.0674V30.847M31.2127 20.9572H11.4331"
+                    stroke="white"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span className="text-gray-400 text-xs mb-2 mt-4">Profile Image</span>
+                <input type="file" className="hidden" accept="image/*" />
+              </label>
+
+              {/* Input fields */}
+              <div className="flex items-center gap-4">
+                <div className="flex flex-col items-center justify-center gap-4">
+                  <TextInput name={"Age"} />
+                  <TextInput name={"Phone Number"} />
+                </div>
+                <div className="flex flex-col items-center justify-center gap-4">
+                  <TextInput name={"Full Name"} />
+                  <TextInput name={"Room Number"} />
+                </div>
+                
+              </div>
+            </div>
+
+            <DashedHr />
+
+            {/* Information Box */}
+            <div className="flex justify-end">
+              <Textarea name="information"/>
+            </div>
+          </div>
+
+          <Button varient="primary" className="ml-auto mt-8 flex items-center gap-2">
+            Next Step
+            <svg width="20" height="20" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M17.75 8.75L21.5 12.5M21.5 12.5L17.75 16.25M21.5 12.5H3.5"
+                stroke="white"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </Button>
         </Modal>
+
         <Button varient="primary" className="flex items-center gap-1" onClick={() => setAddDoctor(true)}>
           <svg width="20" height="20" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path

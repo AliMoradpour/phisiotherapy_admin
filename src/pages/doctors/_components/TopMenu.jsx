@@ -58,7 +58,7 @@ export default function TopMenu({ selectedDoc, deleteDocModal, setDeleteDocModal
   };
 
   const applyFilters = () => {
-    // Here you would implement the actual filter logic
+    // Here you can implement the actual filter logic
     console.log("Applied filters:", {
       specialties: selectedSpecialties,
       experience: selectedExperience,
