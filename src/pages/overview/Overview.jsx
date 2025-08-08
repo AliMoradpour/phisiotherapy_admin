@@ -4,6 +4,7 @@ import DashedHr from "../../UI/DashedHr";
 import DoctorList from "./_components/DoctorList";
 import Statistics from "./_components/Statistics";
 import SubscriptionOverview from "./_components/SubscriptionOverview";
+import DoctorsTitle from "../../UI/DoctorsTitle";
 
 export default function Overview() {
   return (
@@ -50,12 +51,7 @@ export default function Overview() {
             </Link>
           </div>
 
-          <div className="flex text-black text-xs ml-32 my-2">
-            <p>name</p>
-            <p className="ml-[21%]">devices</p>
-            <p className="ml-[18%]">patient NO</p>
-            <p className="ml-[17%]">usage</p>
-          </div>
+          <DoctorsTitle />
 
           <div className="max-h-[85%] overflow-y-auto">
             <DoctorList />
