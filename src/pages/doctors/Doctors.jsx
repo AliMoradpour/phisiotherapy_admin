@@ -44,6 +44,8 @@ export default function Doctors() {
       </div>
 
       <TopMenu selectedDoc={5} deleteDocModal={deleteDocModal} setDeleteDocModal={setDeleteDocModal}/>
+
+      
     </section>
   );
 }
