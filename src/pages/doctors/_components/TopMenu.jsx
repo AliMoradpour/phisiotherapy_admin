@@ -19,14 +19,14 @@ const selectOptions = [
 ];
 
 export default function TopMenu({ selectedDoc, deleteDocModal, setDeleteDocModal }) {
-  const [lastDoctor, setLastDoctor] = useState([]);
+  const [lastDoctor, setLastDoctor] = useState(selectOptions[0]);
 
   return (
     <div className="flex flex-col gap-8 xl:gap-0  xl:flex-row xl:items-center justify-between my-8">
       {/* title & delete btn */}
       <div className="flex gap-4">
         <h2 className="text-xl font-bold">Doctors List</h2>
-        {selectedDoc && (
+        {selectedDoc > 0 && (
           <>
             <Modal open={deleteDocModal} onClose={() => setDeleteDocModal(false)}>
               <div className="w-full flex flex-col gap-6 items-center">

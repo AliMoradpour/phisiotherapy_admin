@@ -1,35 +1,38 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
-export default function Doctor({ name, device, patient, usage, isChecked, handleCheck }) {
+export default function Doctor({ name, device, patient, usage, canceledPatient, isChecked, handleCheck }) {
+  const location = useLocation();
   const navigate = useNavigate();
-  const isInDoctorsPage = navigate.pathname === "/doctors";
+  const isInDoctorsPage = location.pathname === "/doctors";
 
   return (
     <div>
       <div
-        className={`w-full flex items-center justify-between my-2 py-3 px-2 rounded-lg ${
+        className={`w-full grid grid-cols-12 items-center gap-4 my-2 py-3 px-2 rounded-lg ${
           isChecked ? "text-white bg-black" : "bg-white text-black"
         }`}>
-        <div className="flex gap-8">
+        {/* Checkbox - 1 column */}
+        <div className="col-span-1 flex justify-center">
           <input
             type="checkbox"
             className="w-3.5 cursor-pointer accent-gray-400"
             checked={isChecked}
             onChange={handleCheck}
           />
-          {/* doctor profile & name  */}
-          <div className="flex items-center gap-4">
-            <img src="assets/doctorProfile.png" alt="doctor Image" className="w-10 h-10 rounded-full" />
-            <p className="text-sm font-bold">
-              <span className="text-xs font-light mr-1">Dr.</span>
-              {name}
-            </p>
-          </div>
         </div>
 
-        {/* Device number */}
-        <div className="flex">
-          <svg width="20" height="20" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Doctor profile & name - 4 columns */}
+        <div className="col-span-4 flex items-center gap-3">
+          <img src="assets/doctorProfile.png" alt="doctor Image" className="w-10 h-10 rounded-full flex-shrink-0" />
+          <p className="text-sm font-bold truncate">
+            <span className="text-xs font-light mr-1">Dr.</span>
+            {name}
+          </p>
+        </div>
+
+        {/* Device number - 1 column */}
+        <div className="col-span-1 flex items-center justify-center gap-1">
+          <svg width="18" height="18" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               opacity="0.4"
               d="M22.47 6.91V13.41H2.5V6.91C2.5 4.48 4.48 2.5 6.91 2.5H18.06C20.49 2.5 22.47 4.48 22.47 6.91Z"
@@ -42,9 +45,10 @@ export default function Doctor({ name, device, patient, usage, isChecked, handle
           </svg>
           <p className="font-bold text-sm">{device}</p>
         </div>
-        {/* Patient number */}
-        <div className="flex">
-          <svg width="20" height="20" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+        {/* Patient number - 1 column */}
+        <div className="col-span-1 flex items-center justify-center gap-1">
+          <svg width="18" height="18" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               opacity="0.4"
               d="M21.09 22C21.09 22.28 20.87 22.5 20.59 22.5H3.41003C3.13003 22.5 2.91003 22.28 2.91003 22C2.91003 17.86 6.99003 14.5 12 14.5C13.03 14.5 14.03 14.64 14.95 14.91C14.36 15.61 14 16.52 14 17.5C14 18.25 14.21 18.96 14.58 19.56C14.78 19.9 15.04 20.21 15.34 20.47C16.04 21.11 16.97 21.5 18 21.5C19.12 21.5 20.13 21.04 20.85 20.3C21.01 20.84 21.09 21.41 21.09 22Z"
@@ -59,13 +63,13 @@ export default function Doctor({ name, device, patient, usage, isChecked, handle
               fill="currentColor"
             />
           </svg>
-
           <p className="font-bold text-sm">{patient}</p>
         </div>
-        {/* Canceled Patient => Only shows up in Doctors page */}
+
+        {/* Canceled Patient - 2 columns (conditional) */}
         {isInDoctorsPage && (
-          <div className="flex">
-            <svg width="20" height="20" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <div className="col-span-2 flex items-center justify-center gap-1">
+            <svg width="18" height="18" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M12.6001 2C9.9801 2 7.8501 4.13 7.8501 6.75C7.8501 9.32 9.8601 11.4 12.4801 11.49C12.5601 11.48 12.6401 11.48 12.7001 11.49C12.7201 11.49 12.7301 11.49 12.7501 11.49C12.7601 11.49 12.7601 11.49 12.7701 11.49C15.3301 11.4 17.3401 9.32 17.3501 6.75C17.3501 4.13 15.2201 2 12.6001 2Z"
                 fill="currentColor"
@@ -80,13 +84,13 @@ export default function Doctor({ name, device, patient, usage, isChecked, handle
                 fill="currentColor"
               />
             </svg>
-
             <p className="font-bold text-sm">{canceledPatient}</p>
           </div>
         )}
-        {/* Usage */}
-        <div className="flex">
-          <svg width="20" height="20" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+        {/* Usage - 2 columns */}
+        <div className={`${isInDoctorsPage ? "col-span-2" : "col-span-4"} flex items-center justify-center gap-1`}>
+          <svg width="18" height="18" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               opacity="0.4"
               d="M12.5 22.5C18.0228 22.5 22.5 18.0228 22.5 12.5C22.5 6.97715 18.0228 2.5 12.5 2.5C6.97715 2.5 2.5 6.97715 2.5 12.5C2.5 18.0228 6.97715 22.5 12.5 22.5Z"
@@ -107,10 +111,15 @@ export default function Doctor({ name, device, patient, usage, isChecked, handle
           </svg>
           <p className="font-bold text-sm">{usage}</p>
         </div>
-        {isInDoctorsPage ? (
-          <div>
-            {/* It's For Doctors Page box that when you click => contains Assign Permissions, Information, Delete Btns */}
-            <button type="button">
+
+        {/* Action Button - 1 column */}
+        <div className="col-span-1 flex justify-center">
+          {isInDoctorsPage ? (
+            <button
+              type="button"
+              className={`rounded-full p-1.5 hover:bg-gray-200 cursor-pointer ${
+                isChecked ? "stroke-gray-100" : "stroke-gray-800"
+              }`}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
                   d="M12 22.75C6.07 22.75 1.25 17.93 1.25 12C1.25 6.07 6.07 1.25 12 1.25C17.93 1.25 22.75 6.07 22.75 12C22.75 17.93 17.93 22.75 12 22.75ZM12 2.75C6.9 2.75 2.75 6.9 2.75 12C2.75 17.1 6.9 21.25 12 21.25C17.1 21.25 21.25 17.1 21.25 12C21.25 6.9 17.1 2.75 12 2.75Z"
@@ -130,27 +139,27 @@ export default function Doctor({ name, device, patient, usage, isChecked, handle
                 />
               </svg>
             </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => navigate("/doctors")}
-            className={`rounded-full p-1.5 hover:bg-gray-200 cursor-pointer ${
-              isChecked ? "bg-gray-500" : "bg-gray-300"
-            }`}>
-            <svg width="25" height="25" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                opacity="0.4"
-                d="M26.5625 11.4371C23.675 6.89961 19.45 4.28711 15 4.28711C12.775 4.28711 10.6125 4.93711 8.6375 6.14961C6.6625 7.37461 4.8875 9.16211 3.4375 11.4371C2.1875 13.3996 2.1875 16.5871 3.4375 18.5496C6.325 23.0996 10.55 25.6996 15 25.6996C17.225 25.6996 19.3875 25.0496 21.3625 23.8371C23.3375 22.6121 25.1125 20.8246 26.5625 18.5496C27.8125 16.5996 27.8125 13.3996 26.5625 11.4371ZM15 20.0496C12.2 20.0496 9.95 17.7871 9.95 14.9996C9.95 12.2121 12.2 9.94961 15 9.94961C17.8 9.94961 20.05 12.2121 20.05 14.9996C20.05 17.7871 17.8 20.0496 15 20.0496Z"
-                fill="currentColor"
-              />
-              <path
-                d="M15 11.4248C13.0375 11.4248 11.4375 13.0248 11.4375 14.9998C11.4375 16.9623 13.0375 18.5623 15 18.5623C16.9625 18.5623 18.575 16.9623 18.575 14.9998C18.575 13.0373 16.9625 11.4248 15 11.4248Z"
-                fill="currentColor"
-              />
-            </svg>
-          </button>
-        )}
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate("/doctors")}
+              className={`rounded-full p-1.5 hover:bg-gray-200 cursor-pointer ${
+                isChecked ? "bg-gray-500" : "bg-gray-300"
+              }`}>
+              <svg width="20" height="20" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  opacity="0.4"
+                  d="M26.5625 11.4371C23.675 6.89961 19.45 4.28711 15 4.28711C12.775 4.28711 10.6125 4.93711 8.6375 6.14961C6.6625 7.37461 4.8875 9.16211 3.4375 11.4371C2.1875 13.3996 2.1875 16.5871 3.4375 18.5496C6.325 23.0996 10.55 25.6996 15 25.6996C17.225 25.6996 19.3875 25.0496 21.3625 23.8371C23.3375 22.6121 25.1125 20.8246 26.5625 18.5496C27.8125 16.5996 27.8125 13.3996 26.5625 11.4371ZM15 20.0496C12.2 20.0496 9.95 17.7871 9.95 14.9996C9.95 12.2121 12.2 9.94961 15 9.94961C17.8 9.94961 20.05 12.2121 20.05 14.9996C20.05 17.7871 17.8 20.0496 15 20.0496Z"
+                  fill="currentColor"
+                />
+                <path
+                  d="M15 11.4248C13.0375 11.4248 11.4375 13.0248 11.4375 14.9998C11.4375 16.9623 13.0375 18.5623 15 18.5623C16.9625 18.5623 18.575 16.9623 18.575 14.9998C18.575 13.0373 16.9625 11.4248 15 11.4248Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -10,7 +10,7 @@ export default function Layout() {
   return (
     <div className="grid grid-cols-12 min-h-screen overflow-y-clip">
       <Sidebar />
-      <main className="col-span-10 max-h-screen overflow-y-auto">
+      <main className="col-span-10 max-h-screen">
         {!isOverview && <Header />}
         <Outlet />
       </main>
