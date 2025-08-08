@@ -4,35 +4,25 @@ import Modal from "../../UI/Modal";
 import Button from "../../UI/Button";
 import DashedHr from "../../UI/DashedHr";
 import Doctor from "../../components/Doctor";
-import DoctorTitle from "../../UI/DoctorsTitle"
+import DoctorTitle from "../../UI/DoctorsTitle";
+import { doctors } from "../../constant";
 
 export default function Doctors() {
   const [addDoctor, setAddDoctor] = useState(false);
   const [deleteDocModal, setDeleteDocModal] = useState(false);
-  const [selectedDoctorId, setSelectedDoctorId] = useState(null);
-
-  // Mock doctors data - replace with your actual data
-  const doctors = [
-    { id: 1, name: "Will Smith" },
-    { id: 2, name: "John Doe" },
-    { id: 3, name: "Jane Smith" },
-    { id: 4, name: "Mike Johnson" },
-    { id: 5, name: "Sarah Wilson" },
-    { id: 6, name: "David Brown" },
-    { id: 7, name: "Lisa Davis" },
-    { id: 8, name: "Tom Wilson" },
-    { id: 9, name: "Emily Clark" },
-    { id: 10, name: "Robert Taylor" },
-    { id: 11, name: "Emilia Markson" }
-  ];
+  const [selectedDoctorIds, setSelectedDoctorIds] = useState([]);
 
   const handleDoctorCheck = (doctorId) => {
-    // If the same doctor is clicked, uncheck it; otherwise, select the new doctor
-    setSelectedDoctorId(prevId => prevId === doctorId ? null : doctorId);
+    setSelectedDoctorIds((prevIds) => {
+      if (prevIds.includes(doctorId)) {
+        return prevIds.filter((id) => id !== doctorId);
+      } else {
+        return [...prevIds, doctorId];
+      }
+    });
   };
 
-  // Count of selected doctors (0 or 1 since only one can be selected)
-  const selectedDocCount = selectedDoctorId ? 1 : 0;
+  const selectedDocCount = selectedDoctorIds.length;
 
   return (
     <section className="px-8 h-full flex flex-col">
@@ -69,11 +59,7 @@ export default function Doctors() {
         </Button>
       </div>
 
-      <TopMenu 
-        selectedDoc={selectedDocCount} 
-        deleteDocModal={deleteDocModal} 
-        setDeleteDocModal={setDeleteDocModal} 
-      />
+      <TopMenu selectedDoc={selectedDocCount} deleteDocModal={deleteDocModal} setDeleteDocModal={setDeleteDocModal} />
 
       <DashedHr />
 
@@ -82,14 +68,14 @@ export default function Doctors() {
       {/* Scrollable doctors list container */}
       <div className="flex-1 overflow-y-auto mb-32 bg-gray-50 rounded-lg">
         {doctors.map((doc) => (
-          <Doctor 
-            key={doc.id} 
-            name={doc.name} 
-            device={8} 
-            patient={150} 
-            usage={25} 
-            canceledPatient={25} 
-            isChecked={selectedDoctorId === doc.id}
+          <Doctor
+            key={doc.id}
+            name={doc.name}
+            device={8}
+            patient={150}
+            usage={25}
+            canceledPatient={25}
+            isChecked={selectedDoctorIds.includes(doc.id)}
             handleCheck={() => handleDoctorCheck(doc.id)}
           />
         ))}

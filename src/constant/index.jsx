@@ -217,3 +217,39 @@ export const subscriptionPlan = [
     ],
   },
 ];
+
+export const doctors = [
+  { id: 1, name: "Will Smith" },
+  { id: 2, name: "John Doe" },
+  { id: 3, name: "Jane Smith" },
+  { id: 4, name: "Mike Johnson" },
+  { id: 5, name: "Sarah Wilson" },
+  { id: 6, name: "David Brown" },
+  { id: 7, name: "Lisa Davis" },
+  { id: 8, name: "Tom Wilson" },
+  { id: 9, name: "Emily Clark" },
+  { id: 10, name: "Robert Taylor" },
+  { id: 11, name: "Emilia Markson" },
+];
+
+// Filters
+export const specialtyOptions = [
+  "Cardiology",
+  "Dermatology",
+  "Neurology",
+  "Pediatrics",
+  "Orthopedics",
+  "Gynecology",
+  "Psychiatry",
+  "Radiology",
+];
+
+export const experienceOptions = ["0-2 years", "3-5 years", "6-10 years", "11-15 years", "16+ years"];
+
+export const availabilityOptions = [
+  "Available now",
+  "Available today",
+  "Available this week",
+  "On vacation",
+  "Emergency only",
+];
