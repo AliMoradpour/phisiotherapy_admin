@@ -1,11 +1,10 @@
-import { useLocation } from "react-router-dom";
+import useDoctorPage from "../hooks/useDoctorPage";
 
 export default function DoctorsTitle() {
-  const location = useLocation();
-  const isInDoctorsPage = location.pathname === "/doctors";
+  const isDoctorPage = useDoctorPage()
   
   return (
-    <div className="w-full grid grid-cols-12 items-center gap-4 my-2 opacity-60 px-2 rounded-lg text-black text-xs font-medium">
+    <div className="w-full grid grid-cols-12 items-center gap-4 my-2 opacity-60 px-2 rounded-lg uppercase text-black text-xs font-medium">
       
       {/* Checkbox space - 1 column */}
       <div className="col-span-1"></div>
@@ -27,14 +26,14 @@ export default function DoctorsTitle() {
       </div>
 
       {/* Canceled Patients - 2 columns (conditional) */}
-      {isInDoctorsPage && (
+      {isDoctorPage && (
         <div className="col-span-2 flex justify-center">
           <p>Canceled</p>
         </div>
       )}
 
       {/* Usage - 2 columns (4 when not on doctors page) */}
-      <div className={`${isInDoctorsPage ? 'col-span-2' : 'col-span-4'} flex justify-center`}>
+      <div className={`${isDoctorPage ? 'col-span-2' : 'col-span-4'} flex justify-center`}>
         <p>Usage %</p>
       </div>
 

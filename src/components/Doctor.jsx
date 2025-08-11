@@ -3,11 +3,12 @@ import { useState, useRef, useEffect } from "react";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
 import Device from "./Device";
+import useDoctorPage from "../hooks/useDoctorPage";
 
 export default function Doctor({ name, device, patient, usage, canceledPatient, isChecked, handleCheck }) {
-  const location = useLocation();
   const navigate = useNavigate();
-  const isInDoctorsPage = location.pathname === "/doctors";
+  const isDoctorPage = useDoctorPage();
+
   const [deleteDocModal, setDeleteDocModal] = useState(false);
   const [assignmentModal, setAssignmentModal] = useState(false);
   const [isToggled, setIsToggled] = useState(false);
@@ -106,7 +107,7 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
         </div>
 
         {/* Canceled Patient - 2 columns (conditional) */}
-        {isInDoctorsPage && (
+        {isDoctorPage && (
           <div className="col-span-2 flex items-center justify-center gap-1">
             <svg width="18" height="18" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
@@ -128,7 +129,7 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
         )}
 
         {/* Usage - 2 columns */}
-        <div className={`${isInDoctorsPage ? "col-span-2" : "col-span-4"} flex items-center justify-center gap-1`}>
+        <div className={`${isDoctorPage ? "col-span-2" : "col-span-4"} flex items-center justify-center gap-1`}>
           <svg width="18" height="18" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               opacity="0.4"
@@ -194,12 +195,12 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
           </div>
         </Modal>
         <Modal open={assignmentModal} onClose={() => setAssignmentModal(false)} title="Assing Permission" size="lg">
-          <Device isToggled={isToggled} setIsToggled={() => setIsToggled(!isToggled)} />
+          <Device name={"Device Testing name"} doctorUsing={5} deviceID={"0x12483ad49"} isToggled={isToggled} setIsToggled={() => setIsToggled(!isToggled)}/>
         </Modal>
 
         {/* Action Button - 1 column */}
         <div className="col-span-1 flex justify-center relative">
-          {isInDoctorsPage ? (
+          {isDoctorPage ? (
             <>
               <button
                 ref={buttonRef}

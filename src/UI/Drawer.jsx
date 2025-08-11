@@ -1,4 +1,6 @@
+import { useLocation } from "react-router-dom";
 import Button from "./Button";
+import useDoctorPage from "../hooks/useDoctorPage";
 
 export default function Drawer({
   isDrawerOpen,
@@ -19,6 +21,8 @@ export default function Drawer({
   toggleExperience,
   toggleAvailability,
 }) {
+  const isDoctorPage = useDoctorPage()
+
   return (
     <div
       className={`fixed top-0 right-0 h-full w-96 bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out ${
@@ -27,7 +31,7 @@ export default function Drawer({
       <div className="flex flex-col h-full">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Filter Doctors</h3>
+          <h3 className="text-lg font-semibold text-gray-900">Filter {isDoctorPage ? "Doctors" : "Devices"}</h3>
           <button
             onClick={() => setIsDrawerOpen(false)}
             className="p-2 hover:bg-gray-100 rounded-full transition-colors">

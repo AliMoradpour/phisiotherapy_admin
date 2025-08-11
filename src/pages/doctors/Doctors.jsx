@@ -1,5 +1,5 @@
 import { useState } from "react";
-import TopMenu from "./_components/TopMenu";
+import TopMenu from "../../components/TopMenu";
 import Modal from "../../UI/Modal";
 import Button from "../../UI/Button";
 import DashedHr from "../../UI/DashedHr";
@@ -60,7 +60,6 @@ export default function Doctors() {
                   <TextInput name={"Full Name"} />
                   <TextInput name={"Room Number"} />
                 </div>
-                
               </div>
             </div>
 
@@ -68,7 +67,7 @@ export default function Doctors() {
 
             {/* Information Box */}
             <div className="flex justify-end">
-              <Textarea name="information"/>
+              <Textarea name="information" />
             </div>
           </div>
 
@@ -110,7 +109,8 @@ export default function Doctors() {
               strokeLinejoin="round"
             />
           </svg>
-          Add Doctor
+          <span className="hidden sm:inline">Add Doctor</span>
+          <span className="sm:hidden">Add</span>
         </Button>
       </div>
 

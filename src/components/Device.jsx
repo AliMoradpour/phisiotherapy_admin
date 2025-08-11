@@ -1,11 +1,62 @@
+import { useState } from "react";
 import Button from "../UI/Button";
+import Modal from "../UI/Modal";
+import useDoctorPage from "../hooks/useDoctorPage";
 
-export default function Device({ isToggled, setIsToggled }) {
+export default function Device({ isToggled, setIsToggled, name, doctorUsing, deviceID, usage }) {
+  const isDoctorPage = useDoctorPage();
+
+  const [deleteDeviceModal, setDeleteDeviceModal] = useState(false);
+
   return (
-    <div className="flex items-center justify-around bg-gray-300 rounded-lg p-2">
-      <div className="flex items-center gap-8">
-        <Button>
-          <svg width="30" height="31" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <div className="grid grid-cols-12 gap-4 items-center bg-gray-300 rounded-lg p-4 my-2">
+      {/* Delete Device Modal */}
+      <Modal open={deleteDeviceModal} onClose={() => setDeleteDeviceModal(false)}>
+        <div className="w-full flex flex-col gap-6 items-center">
+          <div className="border-3 p-4 rounded-full">
+            <svg width="84" height="84" viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M73.7451 18.305C68.1101 17.745 62.4751 17.325 56.8051 17.01V16.975L56.0351 12.425C55.5101 9.205 54.7401 4.375 46.5501 4.375H37.3801C29.2251 4.375 28.4551 8.995 27.8951 12.39L27.1601 16.87C23.9051 17.08 20.6501 17.29 17.3951 17.605L10.2551 18.305C8.78506 18.445 7.73506 19.74 7.87506 21.175C8.01506 22.61 9.27506 23.66 10.7451 23.52L17.8851 22.82C36.2251 21 54.7051 21.7 73.2551 23.555C73.3601 23.555 73.4301 23.555 73.5351 23.555C74.8651 23.555 76.0201 22.54 76.1601 21.175C76.2651 19.74 75.2151 18.445 73.7451 18.305Z"
+                fill="#121212"
+              />
+              <path
+                opacity="0.3991"
+                d="M67.3051 28.49C66.4651 27.615 65.3101 27.125 64.1201 27.125H19.8801C18.6901 27.125 17.5001 27.615 16.6951 28.49C15.8901 29.365 15.4351 30.555 15.5051 31.78L17.6751 67.69C18.0601 73.01 18.5501 79.66 30.7651 79.66H53.2351C65.4501 79.66 65.9401 73.045 66.3251 67.69L68.4951 31.815C68.5651 30.555 68.1101 29.365 67.3051 28.49Z"
+                fill="#121212"
+              />
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M33.53 59.5C33.53 58.0503 34.7053 56.875 36.155 56.875H47.81C49.2598 56.875 50.435 58.0503 50.435 59.5C50.435 60.9497 49.2598 62.125 47.81 62.125H36.155C34.7053 62.125 33.53 60.9497 33.53 59.5Z"
+                fill="#121212"
+              />
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M30.625 45.5C30.625 44.0503 31.8003 42.875 33.25 42.875H50.75C52.1997 42.875 53.375 44.0503 53.375 45.5C53.375 46.9497 52.1997 48.125 50.75 48.125H33.25C31.8003 48.125 30.625 46.9497 30.625 45.5Z"
+                fill="#121212"
+              />
+            </svg>
+          </div>
+          <div>
+            <h5 className="font-semibold text-lg">You Want To Delete "{name}"</h5>
+            <p className="font-light text-sm">Are you sure?</p>
+          </div>
+          <div className="flex gap-4">
+            <Button varient="outline" onClick={() => setDeleteDeviceModal(false)} className="!px-2 !py-1.5">
+              Cancel
+            </Button>
+            <Button varient="primary" className="bg-red-500 text-white">
+              Delete
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Delete Button */}
+      <div className="col-span-1 flex justify-center">
+        <Button className="p-1" onClick={() => setDeleteDeviceModal(true)}>
+          <svg width="24" height="24" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M26.3376 7.0375C24.3251 6.8375 22.3126 6.6875 20.2876 6.575V6.5625L20.0126 4.9375C19.8251 3.7875 19.5501 2.0625 16.6251 2.0625H13.3501C10.4376 2.0625 10.1626 3.7125 9.96257 4.925L9.70008 6.525C8.53757 6.6 7.37507 6.675 6.21257 6.7875L3.66257 7.0375C3.13757 7.0875 2.76257 7.55 2.81257 8.0625C2.86257 8.575 3.31257 8.95 3.83757 8.9L6.38758 8.65C12.9376 8 19.5376 8.25 26.1626 8.9125C26.2001 8.9125 26.2251 8.9125 26.2626 8.9125C26.7376 8.9125 27.1501 8.55 27.2001 8.0625C27.2376 7.55 26.8626 7.0875 26.3376 7.0375Z"
               fill="#121212"
@@ -29,8 +80,12 @@ export default function Device({ isToggled, setIsToggled }) {
             />
           </svg>
         </Button>
-        <div className="flex items-center gap-2">
-          <svg width="35" height="35" viewBox="0 0 45 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+      </div>
+
+      {/* Device Icon and Name */}
+      <div className="col-span-4 flex items-center gap-3">
+        <div className="flex-shrink-0">
+          <svg width="32" height="32" viewBox="0 0 45 45" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               opacity="0.4"
               d="M31.5 3.75H11.6438C7.2938 3.75 3.7688 7.275 3.7688 11.6063V23.1938V23.55C3.7688 27.9 7.2938 31.4063 11.625 31.4063H18.375C19.4063 31.4063 20.25 32.25 20.25 33.2813V34.8188C20.25 35.85 19.4063 36.6938 18.375 36.6938H14.1563C13.425 36.6938 12.825 37.2938 12.825 38.025C12.825 38.7563 13.425 39.3563 14.1563 39.3563H29.025C29.7563 39.3563 30.3563 38.7563 30.3563 38.025C30.3563 37.2938 29.7563 36.6938 29.025 36.6938H24.8063C23.775 36.6938 22.9313 35.85 22.9313 34.8188V33.2813C22.9313 32.25 23.775 31.4063 24.8063 31.4063H31.5C35.85 31.4063 39.3563 27.8813 39.3563 23.55V23.1938V11.6063C39.3563 7.275 35.8313 3.75 31.5 3.75Z"
@@ -46,58 +101,123 @@ export default function Device({ isToggled, setIsToggled }) {
               fill="#171717"
             />
           </svg>
-          <span className="text-sm font-medium">Device Name</span>
+        </div>
+        <div className="min-w-0">
+          <h3 className="text-sm font-medium text-gray-800 truncate">{name}</h3>
         </div>
       </div>
 
-      <p className="text-sm font-mono">0x12483ad49</p>
-
-      {/* Toggle Button */}
-      <button
-        onClick={setIsToggled}
-        className={`transition-all duration-300 ease-in-out transform hover:scale-105 ${
-          isToggled ? "text-gray-800" : "text-gray-400"
-        }`}
-        aria-label={`Toggle device ${isToggled ? "off" : "on"}`}>
-        {isToggled ? (
-          <svg
-            width="30"
-            height="31"
-            viewBox="0 0 30 31"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="transition-colors duration-300">
-            <path
-              d="M17.325 5.3252H12.675C7.0625 5.3252 2.5 9.8877 2.5 15.5002C2.5 21.1127 7.0625 25.6752 12.675 25.6752H17.325C22.9375 25.6752 27.5 21.1127 27.5 15.5002C27.5 9.8877 22.9375 5.3252 17.325 5.3252ZM17.325 21.0252C14.275 21.0252 11.8 18.5502 11.8 15.5002C11.8 12.4502 14.275 9.9752 17.325 9.9752C20.375 9.9752 22.85 12.4502 22.85 15.5002C22.85 18.5502 20.375 21.0252 17.325 21.0252Z"
-              fill="currentColor"
-            />
-          </svg>
-        ) : (
-          <svg
-            width="30"
-            height="31"
-            viewBox="0 0 30 31"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="transition-colors duration-300">
-            <path
-              d="M12.5 5.5H17.5C23.025 5.5 27.5 9.975 27.5 15.5C27.5 21.025 23.025 25.5 17.5 25.5H12.5C6.975 25.5 2.5 21.025 2.5 15.5C2.5 9.975 6.975 5.5 12.5 5.5Z"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+      {/* Doctor Using - (conditional) */}
+      {!isDoctorPage ? (
+        <div className="col-span-2 flex items-center gap-2 justify-center">
+          <svg width="18" height="18" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               opacity="0.4"
-              d="M12.5 20.5C15.2614 20.5 17.5 18.2614 17.5 15.5C17.5 12.7386 15.2614 10.5 12.5 10.5C9.73858 10.5 7.5 12.7386 7.5 15.5C7.5 18.2614 9.73858 20.5 12.5 20.5Z"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              d="M12.25 2C9.63 2 7.5 4.13 7.5 6.75C7.5 9.32 9.51 11.4 12.13 11.49C12.21 11.48 12.29 11.48 12.35 11.49C12.37 11.49 12.38 11.49 12.4 11.49C12.41 11.49 12.41 11.49 12.42 11.49C14.98 11.4 16.99 9.32 17 6.75C17 4.13 14.87 2 12.25 2Z"
+              fill="#171717"
+            />
+            <path
+              d="M17.33 14.1499C14.54 12.2899 9.98996 12.2899 7.17996 14.1499C5.90996 14.9999 5.20996 16.1499 5.20996 17.3799C5.20996 18.6099 5.90996 19.7499 7.16996 20.5899C8.56996 21.5299 10.41 21.9999 12.25 21.9999C14.09 21.9999 15.93 21.5299 17.33 20.5899C18.59 19.7399 19.29 18.5999 19.29 17.3599C19.28 16.1299 18.59 14.9899 17.33 14.1499Z"
+              fill="#171717"
             />
           </svg>
-        )}
-      </button>
+          <span className="text-sm font-medium text-gray-700">{doctorUsing}</span>
+        </div>
+      ) : (
+        <div className="col-span-2"></div>
+      )}
+
+      {/* Device ID */}
+      <div className="col-span-2 text-center">
+        <p className="text-xs font-mono text-gray-600 bg-gray-200 px-2 py-1 rounded truncate">{deviceID}</p>
+      </div>
+
+      {/* Device Usage - (conditional) */}
+      {!isDoctorPage ? (
+        <div className="col-span-2 flex items-center gap-2 justify-center">
+          <svg width="18" height="18" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              opacity="0.4"
+              d="M12.75 22C18.2728 22 22.75 17.5228 22.75 12C22.75 6.47715 18.2728 2 12.75 2C7.22715 2 2.75 6.47715 2.75 12C2.75 17.5228 7.22715 22 12.75 22Z"
+              fill="#121212"
+            />
+            <path
+              d="M9.06976 16.0201C8.87976 16.0201 8.68977 15.9501 8.53977 15.8001C8.24977 15.5101 8.24977 15.0301 8.53977 14.7401L15.0898 8.19016C15.3798 7.90016 15.8598 7.90016 16.1498 8.19016C16.4398 8.48016 16.4398 8.96015 16.1498 9.25015L9.59976 15.8001C9.44976 15.9501 9.25976 16.0201 9.06976 16.0201Z"
+              fill="#121212"
+            />
+            <path
+              d="M9.48001 7.66016C8.67001 7.66016 8 8.32017 8 9.14017C8 9.95017 8.66001 10.6201 9.48001 10.6201C10.29 10.6201 10.96 9.96017 10.96 9.14017C10.95 8.32017 10.29 7.66016 9.48001 7.66016Z"
+              fill="#121212"
+            />
+            <path
+              d="M16.02 13.3906C15.21 13.3906 14.54 14.0506 14.54 14.8706C14.54 15.6806 15.2 16.3506 16.02 16.3506C16.83 16.3506 17.5 15.6906 17.5 14.8706C17.5 14.0506 16.84 13.3906 16.02 13.3906Z"
+              fill="#121212"
+            />
+          </svg>
+          <div className="flex flex-col items-center">
+            <span className="text-sm font-medium text-gray-700">{usage}%</span>
+            <div className="w-12 h-1 bg-gray-400 rounded-full mt-1">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  usage > 80 ? "bg-red-500" : usage > 60 ? "bg-yellow-500" : "bg-green-500"
+                }`}
+                style={{ width: `${usage}%` }}></div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="col-span-2"></div>
+      )}
+
+      {/* Toggle Button */}
+      <div className="col-span-1 flex justify-center">
+        <button
+          onClick={setIsToggled}
+          className={`transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 rounded-full p-1 ${
+            isToggled ? "text-gray-800" : "text-gray-400"
+          }`}
+          aria-label={`Toggle device ${isToggled ? "off" : "on"}`}
+          title={`Turn device ${isToggled ? "off" : "on"}`}>
+          {isToggled ? (
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 30 31"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="transition-colors duration-300">
+              <path
+                d="M17.325 5.3252H12.675C7.0625 5.3252 2.5 9.8877 2.5 15.5002C2.5 21.1127 7.0625 25.6752 12.675 25.6752H17.325C22.9375 25.6752 27.5 21.1127 27.5 15.5002C27.5 9.8877 22.9375 5.3252 17.325 5.3252ZM17.325 21.0252C14.275 21.0252 11.8 18.5502 11.8 15.5002C11.8 12.4502 14.275 9.9752 17.325 9.9752C20.375 9.9752 22.85 12.4502 22.85 15.5002C22.85 18.5502 20.375 21.0252 17.325 21.0252Z"
+                fill="currentColor"
+              />
+            </svg>
+          ) : (
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 30 31"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="transition-colors duration-300">
+              <path
+                d="M12.5 5.5H17.5C23.025 5.5 27.5 9.975 27.5 15.5C27.5 21.025 23.025 25.5 17.5 25.5H12.5C6.975 25.5 2.5 21.025 2.5 15.5C2.5 9.975 6.975 5.5 12.5 5.5Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                opacity="0.4"
+                d="M12.5 20.5C15.2614 20.5 17.5 18.2614 17.5 15.5C17.5 12.7386 15.2614 10.5 12.5 10.5C9.73858 10.5 7.5 12.7386 7.5 15.5C7.5 18.2614 9.73858 20.5 12.5 20.5Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+        </button>
+      </div>
     </div>
   );
 }

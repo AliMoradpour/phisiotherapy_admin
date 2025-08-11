@@ -63,23 +63,23 @@ const Modal = ({
                   <path
                     d="M13.373 21.6272L21.6272 13.373"
                     stroke="#292D32"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
                   <path
                     d="M21.6272 21.6272L13.373 13.373"
                     stroke="#292D32"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
                   <path
                     d="M13.1248 32.0837H21.8748C29.1665 32.0837 32.0832 29.167 32.0832 21.8753V13.1253C32.0832 5.83366 29.1665 2.91699 21.8748 2.91699H13.1248C5.83317 2.91699 2.9165 5.83366 2.9165 13.1253V21.8753C2.9165 29.167 5.83317 32.0837 13.1248 32.0837Z"
                     stroke="#292D32"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
                 </svg>
               </button>

@@ -1,9 +1,11 @@
 import { useState } from "react";
-import Button from "../../../UI/Button";
-import Modal from "../../../UI/Modal";
-import Select from "../../../UI/Select";
-import { specialtyOptions, availabilityOptions, experienceOptions } from "../../../constant";
-import Drawer from "../../../UI/Drawer";
+import Button from "../UI/Button";
+import Modal from "../UI/Modal";
+import Select from "../UI/Select";
+import { specialtyOptions, availabilityOptions, experienceOptions } from "../constant";
+import Drawer from "../UI/Drawer";
+import { useLocation } from "react-router-dom";
+import useDoctorPage from "../hooks/useDoctorPage";
 
 const selectOptions = [
   {
@@ -21,6 +23,8 @@ const selectOptions = [
 ];
 
 export default function TopMenu({ selectedDoc, deleteDocModal, setDeleteDocModal }) {
+  const isDoctorPage = useDoctorPage()
+
   const [lastDoctor, setLastDoctor] = useState(selectOptions[0]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -74,7 +78,7 @@ export default function TopMenu({ selectedDoc, deleteDocModal, setDeleteDocModal
       <div className="flex flex-col gap-8 xl:gap-0  xl:flex-row xl:items-center justify-between my-8">
         {/* title & delete btn */}
         <div className="flex gap-4">
-          <h2 className="text-xl font-bold">Doctors List</h2>
+          <h2 className="text-xl font-bold">{isDoctorPage ? "Doctors" : "Devices"} List</h2>
           {selectedDoc > 0 && (
             <>
               <Modal open={deleteDocModal} onClose={() => setDeleteDocModal(false)}>
@@ -144,15 +148,17 @@ export default function TopMenu({ selectedDoc, deleteDocModal, setDeleteDocModal
         <div className="flex items-center justify-between gap-2">
           <input
             type="text"
-            placeholder="search for doctors"
+            placeholder={`search for ${isDoctorPage ? "doctors" : "devices"}`}
             className="p-2 w-lg border border-gray-400 outline-none text-sm focus:border-gray-200  duration-150 rounded-lg"
           />
-          <Select
-            options={selectOptions}
-            value={lastDoctor}
-            setValue={setLastDoctor}
-            className="text-xs border rounded-lg p-2.5"
-          />
+          {isDoctorPage && (
+            <Select
+              options={selectOptions}
+              value={lastDoctor}
+              setValue={setLastDoctor}
+              className="text-xs border rounded-lg p-2.5"
+            />
+          )}
           <Button varient="outline" className="flex items-center gap-1 p-1" onClick={() => setIsDrawerOpen(true)}>
             Filter
             <svg
