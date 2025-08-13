@@ -7,7 +7,6 @@ import Doctor from "../../components/Doctor";
 import DoctorTitle from "../../UI/DoctorsTitle";
 import { doctors } from "../../constant";
 import TextInput from "../../UI/TextInput";
-import Textarea from "../../UI/TextArea";
 
 export default function Doctors() {
   const [addDoctor, setAddDoctor] = useState(false);
