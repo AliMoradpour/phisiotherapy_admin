@@ -21,7 +21,7 @@ export default function Statistics() {
   const [timeRange, setTimeRange] = useState(selectOptions[0].value);
 
   return (
-    <div className="col-span-2 bg-[#EFEFEF] h-screen py-10 px-2 w-full">
+    <div className=" w-full">
       <div className="px-2">
         <h2 className="lg:text-xl font-bold mb-24">Overview</h2>
 

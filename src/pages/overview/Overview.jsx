@@ -8,10 +8,12 @@ import DoctorsTitle from "../../UI/DoctorsTitle";
 
 export default function Overview() {
   return (
-    <div className="grid grid-cols-10 h-screen overflow-hidden">
-      <Statistics />
+    <div className="grid grid-cols-12 h-screen overflow-hidden">
+      <div className="col-span-3 bg-[#EFEFEF] py-10 px-4">
+        <Statistics />
+      </div>
 
-      <div className="col-span-8 px-8 pt-8 flex flex-col h-full overflow-hidden">
+      <div className="col-span-9 px-7 pt-8 flex flex-col h-full overflow-hidden">
         <div className="w-full flex justify-end flex-shrink-0">
           <UserInfo />
         </div>
@@ -33,7 +35,7 @@ export default function Overview() {
           <DashedHr />
         </div>
 
-        <section className="flex-1 flex flex-col overflow-hidden" style={{minHeight: 0}}>
+        <section className="flex-1 flex flex-col overflow-hidden" style={{ minHeight: 0 }}>
           {/* title & viewAll BTN */}
           <div className="flex justify-between flex-shrink-0 mb-4">
             <h2 className="text-xl font-bold">Doctors</h2>
@@ -57,7 +59,7 @@ export default function Overview() {
             <DoctorsTitle />
           </div>
 
-          <div className="flex-1 overflow-y-auto" style={{minHeight: 0}}>
+          <div className="flex-1 overflow-y-auto" style={{ minHeight: 0 }}>
             <div className="pb-8">
               <DoctorList />
             </div>
