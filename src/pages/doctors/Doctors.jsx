@@ -27,9 +27,9 @@ export default function Doctors() {
   const selectedDocCount = selectedDoctorIds.length;
 
   return (
-    <section className="px-8 h-full flex flex-col">
+    <section className="px-8 h-full flex flex-col overflow-hidden" style={{height: 'calc(100vh - 80px)'}}>
       {/* add doctor */}
-      <div className="flex justify-end">
+      <div className="flex justify-end flex-shrink-0">
         <Modal open={addDoctor} onClose={() => setAddDoctor(false)} title="Add New Doctor" size="lg">
           <div className="px-5">
             {/* Top Section */}
@@ -41,9 +41,9 @@ export default function Doctors() {
                   <path
                     d="M21.3229 11.0674V30.847M31.2127 20.9572H11.4331"
                     stroke="white"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
                 </svg>
                 <span className="text-gray-400 text-xs mb-2 mt-4">Profile Image</span>
@@ -77,9 +77,9 @@ export default function Doctors() {
               <path
                 d="M17.75 8.75L21.5 12.5M21.5 12.5L17.75 16.25M21.5 12.5H3.5"
                 stroke="white"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
             </svg>
           </Button>
@@ -114,26 +114,34 @@ export default function Doctors() {
         </Button>
       </div>
 
-      <TopMenu selectedDoc={selectedDocCount} deleteDocModal={deleteDocModal} setDeleteDocModal={setDeleteDocModal} />
+      <div className="flex-shrink-0">
+        <TopMenu selectedDoc={selectedDocCount} deleteDocModal={deleteDocModal} setDeleteDocModal={setDeleteDocModal} />
+      </div>
 
-      <DashedHr />
+      <div className="flex-shrink-0">
+        <DashedHr />
+      </div>
 
-      <DoctorTitle />
+      <div className="flex-shrink-0">
+        <DoctorTitle />
+      </div>
 
-      {/* Scrollable doctors list container */}
-      <div className="flex-1 overflow-y-auto mb-32 bg-gray-50 rounded-lg">
-        {doctors.map((doc) => (
-          <Doctor
-            key={doc.id}
-            name={doc.name}
-            device={8}
-            patient={150}
-            usage={25}
-            canceledPatient={25}
-            isChecked={selectedDoctorIds.includes(doc.id)}
-            handleCheck={() => handleDoctorCheck(doc.id)}
-          />
-        ))}
+      {/* Scrollable doctors list container with proper height calculation */}
+      <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
+        <div className="space-y-2 p-4 pb-20">
+          {doctors.map((doc) => (
+            <Doctor
+              key={doc.id}
+              name={doc.name}
+              device={8}
+              patient={150}
+              usage={25}
+              canceledPatient={25}
+              isChecked={selectedDoctorIds.includes(doc.id)}
+              handleCheck={() => handleDoctorCheck(doc.id)}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

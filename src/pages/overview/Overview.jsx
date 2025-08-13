@@ -8,32 +8,34 @@ import DoctorsTitle from "../../UI/DoctorsTitle";
 
 export default function Overview() {
   return (
-    <div className="grid grid-cols-10">
+    <div className="grid grid-cols-10 h-screen overflow-hidden">
       <Statistics />
 
-      <div className="col-span-8 max-h-screen overflow-y-clip px-8 pt-8">
-        <div className="w-full flex justify-end">
+      <div className="col-span-8 px-8 pt-8 flex flex-col h-full overflow-hidden">
+        <div className="w-full flex justify-end flex-shrink-0">
           <UserInfo />
         </div>
 
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-2 flex-shrink-0">
           <h2 className="text-xl font-bold">Subscription</h2>
           <p className="text-sm text-gray-600">
             420 hours left, <strong>20</strong> days left
           </p>
         </div>
 
-        <div className="flex items-center justify-around">
+        <div className="flex items-center justify-around flex-shrink-0">
           <SubscriptionOverview progress={20} label="Device Left" />
           <SubscriptionOverview progress={90} label="Patient Left" />
           <SubscriptionOverview progress={60} label="Hours Left" />
         </div>
 
-        <DashedHr />
+        <div className="flex-shrink-0">
+          <DashedHr />
+        </div>
 
-        <section className="h-[444px]">
+        <section className="flex-1 flex flex-col overflow-hidden" style={{minHeight: 0}}>
           {/* title & viewAll BTN */}
-          <div className="flex justify-between">
+          <div className="flex justify-between flex-shrink-0 mb-4">
             <h2 className="text-xl font-bold">Doctors</h2>
             <Link to={"/doctors"} className="flex items-center text-xs">
               View All
@@ -51,10 +53,14 @@ export default function Overview() {
             </Link>
           </div>
 
-          <DoctorsTitle />
+          <div className="flex-shrink-0">
+            <DoctorsTitle />
+          </div>
 
-          <div className="max-h-[85%] overflow-y-auto">
-            <DoctorList />
+          <div className="flex-1 overflow-y-auto" style={{minHeight: 0}}>
+            <div className="pb-8">
+              <DoctorList />
+            </div>
           </div>
         </section>
       </div>

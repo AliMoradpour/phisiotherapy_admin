@@ -129,27 +129,15 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
         )}
 
         {/* Usage - 2 columns */}
-        <div className={`${isDoctorPage ? "col-span-2" : "col-span-4"} flex items-center justify-center gap-1`}>
-          <svg width="18" height="18" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              opacity="0.4"
-              d="M12.5 22.5C18.0228 22.5 22.5 18.0228 22.5 12.5C22.5 6.97715 18.0228 2.5 12.5 2.5C6.97715 2.5 2.5 6.97715 2.5 12.5C2.5 18.0228 6.97715 22.5 12.5 22.5Z"
-              fill="currentColor"
-            />
-            <path
-              d="M8.82001 16.5201C8.63001 16.5201 8.44001 16.4501 8.29001 16.3001C8.00001 16.0101 8.00001 15.5301 8.29001 15.2401L14.84 8.69016C15.13 8.40016 15.61 8.40016 15.9 8.69016C16.19 8.98016 16.19 9.46015 15.9 9.75015L9.35001 16.3001C9.20001 16.4501 9.01001 16.5201 8.82001 16.5201Z"
-              fill="currentColor"
-            />
-            <path
-              d="M9.23001 8.16016C8.42001 8.16016 7.75 8.82017 7.75 9.64017C7.75 10.4502 8.41001 11.1201 9.23001 11.1201C10.04 11.1201 10.71 10.4602 10.71 9.64017C10.7 8.82017 10.04 8.16016 9.23001 8.16016Z"
-              fill="currentColor"
-            />
-            <path
-              d="M15.77 13.8906C14.96 13.8906 14.29 14.5506 14.29 15.3706C14.29 16.1806 14.95 16.8506 15.77 16.8506C16.58 16.8506 17.25 16.1906 17.25 15.3706C17.25 14.5506 16.59 13.8906 15.77 13.8906Z"
-              fill="currentColor"
-            />
-          </svg>
-          <p className="font-bold text-sm">{usage}</p>
+        <div className={`${isDoctorPage ? "col-span-2" : "col-span-4"} flex flex-col items-center `}>
+          <span className={`${isChecked ? "text-white" : " text-black"} text-sm font-medium`}>{usage}%</span>
+          <div className="w-12 h-1 bg-gray-400 rounded-full mt-1">
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${
+                usage > 80 ? "bg-red-500" : usage > 60 ? "bg-yellow-500" : "bg-green-500"
+              }`}
+              style={{ width: `${usage}%` }}></div>
+          </div>
         </div>
 
         {/* === Modals === */}
@@ -195,7 +183,13 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
           </div>
         </Modal>
         <Modal open={assignmentModal} onClose={() => setAssignmentModal(false)} title="Assing Permission" size="lg">
-          <Device name={"Device Testing name"} doctorUsing={5} deviceID={"0x12483ad49"} isToggled={isToggled} setIsToggled={() => setIsToggled(!isToggled)}/>
+          <Device
+            name={"Device Testing name"}
+            doctorUsing={5}
+            deviceID={"0x12483ad49"}
+            isToggled={isToggled}
+            setIsToggled={() => setIsToggled(!isToggled)}
+          />
         </Modal>
 
         {/* Action Button - 1 column */}

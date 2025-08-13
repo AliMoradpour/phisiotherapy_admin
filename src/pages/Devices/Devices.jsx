@@ -6,150 +6,7 @@ import TopMenu from "../../components/TopMenu";
 import DashedHr from "../../UI/DashedHr";
 import Device from "../../components/Device";
 import DeviceTitle from "./_components/DeviceTitle";
-
-// mock device data
-const initialDevices = [
-  {
-    deviceID: "0x12483ad49",
-    name: "Device name number1",
-    doctorUsing: 5,
-    usage: 25,
-    isToggled: true,
-  },
-  {
-    deviceID: "0x98765def2",
-    name: "Ultrasound Machine Pro",
-    doctorUsing: 3,
-    usage: 78,
-    isToggled: false,
-  },
-  {
-    deviceID: "0x45abc1234",
-    name: "X-Ray Digital Scanner",
-    doctorUsing: 8,
-    usage: 92,
-    isToggled: true,
-  },
-  {
-    deviceID: "0x67890cdef",
-    name: "MRI Scanner Advanced",
-    doctorUsing: 2,
-    usage: 45,
-    isToggled: false,
-  },
-  {
-    deviceID: "0x13579bdf8",
-    name: "CT Scan Machine",
-    doctorUsing: 6,
-    usage: 67,
-    isToggled: true,
-  },
-  {
-    deviceID: "0x24681ace9",
-    name: "Defibrillator Unit",
-    doctorUsing: 4,
-    usage: 33,
-    isToggled: false,
-  },
-  {
-    deviceID: "0x87654bcd1",
-    name: "Electrocardiogram Machine",
-    doctorUsing: 7,
-    usage: 55,
-    isToggled: true,
-  },
-  {
-    deviceID: "0x34567efg2",
-    name: "Blood Pressure Monitor",
-    doctorUsing: 12,
-    usage: 88,
-    isToggled: false,
-  },
-  {
-    deviceID: "0x56789hij3",
-    name: "Ventilator System",
-    doctorUsing: 3,
-    usage: 95,
-    isToggled: true,
-  },
-  {
-    deviceID: "0x78901klm4",
-    name: "Digital Thermometer",
-    doctorUsing: 15,
-    usage: 42,
-    isToggled: false,
-  },
-  {
-    deviceID: "0x90123nop5",
-    name: "Pulse Oximeter",
-    doctorUsing: 9,
-    usage: 73,
-    isToggled: true,
-  },
-  {
-    deviceID: "0x23456qrs6",
-    name: "Infusion Pump",
-    doctorUsing: 5,
-    usage: 61,
-    isToggled: false,
-  },
-  {
-    deviceID: "0x45678tuv7",
-    name: "Anesthesia Machine",
-    doctorUsing: 4,
-    usage: 84,
-    isToggled: true,
-  },
-  {
-    deviceID: "0x67890wxy8",
-    name: "Endoscopy System",
-    doctorUsing: 6,
-    usage: 39,
-    isToggled: false,
-  },
-  {
-    deviceID: "0x89012zab9",
-    name: "Surgical Laser",
-    doctorUsing: 2,
-    usage: 76,
-    isToggled: true,
-  },
-  {
-    deviceID: "0x01234cde0",
-    name: "Patient Monitor",
-    doctorUsing: 11,
-    usage: 58,
-    isToggled: false,
-  },
-  {
-    deviceID: "0x12345fgh1",
-    name: "Dialysis Machine",
-    doctorUsing: 3,
-    usage: 91,
-    isToggled: true,
-  },
-  {
-    deviceID: "0x23456ijk2",
-    name: "Mammography Unit",
-    doctorUsing: 4,
-    usage: 47,
-    isToggled: false,
-  },
-  {
-    deviceID: "0x34567lmn3",
-    name: "Bone Densitometer",
-    doctorUsing: 2,
-    usage: 29,
-    isToggled: true,
-  },
-  {
-    deviceID: "0x45678opq4",
-    name: "Fluoroscopy Machine",
-    doctorUsing: 5,
-    usage: 82,
-    isToggled: false,
-  },
-];
+import {initialDevices} from "../../constant/index";
 
 export default function Devices() {
   const [addDevice, setAddDevice] = useState(false);
@@ -157,19 +14,15 @@ export default function Devices() {
 
   // Function to handle toggle for a specific device
   const handleDeviceToggle = (deviceID) => {
-    setDevices(prevDevices => 
-      prevDevices.map(device => 
-        device.deviceID === deviceID 
-          ? { ...device, isToggled: !device.isToggled }
-          : device
-      )
+    setDevices((prevDevices) =>
+      prevDevices.map((device) => (device.deviceID === deviceID ? { ...device, isToggled: !device.isToggled } : device))
     );
   };
 
   return (
-    <div className="h-full flex flex-col px-8">
+    <div className="h-full flex flex-col px-8 overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
       {/* Add device button */}
-      <div className="flex justify-end">
+      <div className="flex justify-end flex-shrink-0">
         <Modal open={addDevice} onClose={() => setAddDevice(false)} title="Add New Device" size="lg">
           <form className="space-y-6">
             <div className="w-full lg:w-48 xl:w-64">
@@ -205,10 +58,7 @@ export default function Devices() {
           </form>
         </Modal>
 
-        <Button
-          varient="primary"
-          className="flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base"
-          onClick={() => setAddDevice(true)}>
+        <Button varient="primary" className="flex items-center gap-1" onClick={() => setAddDevice(true)}>
           <svg
             width="16"
             height="16"
@@ -243,31 +93,39 @@ export default function Devices() {
         </Button>
       </div>
 
-      <TopMenu />
+      <div className="flex-shrink-0">
+        <TopMenu />
+      </div>
 
-      <DashedHr />
+      <div className="flex-shrink-0">
+        <DashedHr />
+      </div>
 
-      <DeviceTitle />
+      <div className="flex-shrink-0">
+        <DeviceTitle />
+      </div>
 
       {/* Scrollable Device List */}
-      <div className="flex-1 overflow-y-auto max-h-[] pr-2">
-        {devices.length > 0 ? (
-          devices.map((dev) => (
-            <Device
-              key={dev.deviceID}
-              deviceID={dev.deviceID}
-              doctorUsing={dev.doctorUsing}
-              name={dev.name}
-              usage={dev.usage}
-              isToggled={dev.isToggled}
-              setIsToggled={() => handleDeviceToggle(dev.deviceID)}
-            />
-          ))
-        ) : (
-          <div className="flex items-center justify-center h-32 text-gray-500">
-            <p>There is No Device Available!</p>
-          </div>
-        )}
+      <div className="flex-1 overflow-y-auto">
+        <div className="pb-20">
+          {devices.length > 0 ? (
+            devices.map((dev) => (
+              <Device
+                key={dev.deviceID}
+                deviceID={dev.deviceID}
+                doctorUsing={dev.doctorUsing}
+                name={dev.name}
+                usage={dev.usage}
+                isToggled={dev.isToggled}
+                setIsToggled={() => handleDeviceToggle(dev.deviceID)}
+              />
+            ))
+          ) : (
+            <div className="flex items-center justify-center h-32 text-gray-500">
+              <p>There is No Device Available!</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ export default function Layout() {
   const isOverview = pathname === "/";
 
   return (
-    <div className="grid grid-cols-12 min-h-screen overflow-y-clip">
+    <div className="grid grid-cols-12 max-h-screen overflow-y-hidden">
       <Sidebar />
       <main className="col-span-10 max-h-screen">
         {!isOverview && <Header />}

@@ -134,27 +134,7 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
 
       {/* Device Usage - (conditional) */}
       {!isDoctorPage ? (
-        <div className="col-span-2 flex items-center gap-2 justify-center">
-          <svg width="18" height="18" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              opacity="0.4"
-              d="M12.75 22C18.2728 22 22.75 17.5228 22.75 12C22.75 6.47715 18.2728 2 12.75 2C7.22715 2 2.75 6.47715 2.75 12C2.75 17.5228 7.22715 22 12.75 22Z"
-              fill="#121212"
-            />
-            <path
-              d="M9.06976 16.0201C8.87976 16.0201 8.68977 15.9501 8.53977 15.8001C8.24977 15.5101 8.24977 15.0301 8.53977 14.7401L15.0898 8.19016C15.3798 7.90016 15.8598 7.90016 16.1498 8.19016C16.4398 8.48016 16.4398 8.96015 16.1498 9.25015L9.59976 15.8001C9.44976 15.9501 9.25976 16.0201 9.06976 16.0201Z"
-              fill="#121212"
-            />
-            <path
-              d="M9.48001 7.66016C8.67001 7.66016 8 8.32017 8 9.14017C8 9.95017 8.66001 10.6201 9.48001 10.6201C10.29 10.6201 10.96 9.96017 10.96 9.14017C10.95 8.32017 10.29 7.66016 9.48001 7.66016Z"
-              fill="#121212"
-            />
-            <path
-              d="M16.02 13.3906C15.21 13.3906 14.54 14.0506 14.54 14.8706C14.54 15.6806 15.2 16.3506 16.02 16.3506C16.83 16.3506 17.5 15.6906 17.5 14.8706C17.5 14.0506 16.84 13.3906 16.02 13.3906Z"
-              fill="#121212"
-            />
-          </svg>
-          <div className="flex flex-col items-center">
+          <div className="col-span-2 flex flex-col items-center">
             <span className="text-sm font-medium text-gray-700">{usage}%</span>
             <div className="w-12 h-1 bg-gray-400 rounded-full mt-1">
               <div
@@ -164,7 +144,6 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
                 style={{ width: `${usage}%` }}></div>
             </div>
           </div>
-        </div>
       ) : (
         <div className="col-span-2"></div>
       )}

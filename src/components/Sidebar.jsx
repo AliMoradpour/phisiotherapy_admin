@@ -7,13 +7,13 @@ export default function Sidebar() {
   const logoutTab = sidebarTabs[2]; //logout
 
   return (
-    <aside className="col-span-2 bg-black text-white py-8 max-h-screen">
+    <aside className="col-span-2 bg-black text-white py-8 h-screen w-full">
       {/* logo */}
       <div className="w-full">
         <img src="/assets/logo.png" alt="logo" className="w-14 lg:w-18 mx-auto" />
       </div>
 
-      <ul className="flex flex-col justify-around h-full">
+      <ul className="flex flex-col justify-around h-full px-2">
         {/* main navigation tab  */}
         <div>
           {navigationTab.map((tab) => (
@@ -48,7 +48,7 @@ export default function Sidebar() {
             <li key={tab.id}>
               <NavLink
                 to={tab.url}
-                className={({ isActive }) => `flex items-center gap-4 ${isActive ? "opacity-100" : "opacity-50"}`}>
+                className={({ isActive }) => `flex items-center gap-4 py-3 ${isActive ? "opacity-100" : "opacity-50"}`}>
                 {({ isActive }) => (
                   <>
                     <div className={isActive ? "visible" : "invisible"}>
@@ -73,7 +73,7 @@ export default function Sidebar() {
         {/* logout  */}
         <div>
           {logoutTab.map((tab) => (
-            <li key={tab.id} className="ml-11 py-3 opacity-50">
+            <li key={tab.id} className="ml-9 py-3 opacity-50">
               <button type="button" className="flex items-center gap-3 cursor-pointer">
                 <span className="text-white">{tab.icon}</span>
                 <p className="hidden lg:block">{tab.name}</p>
