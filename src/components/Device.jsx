@@ -7,6 +7,15 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
   const isDoctorPage = useDoctorPage();
 
   const [deleteDeviceModal, setDeleteDeviceModal] = useState(false);
+  const [doctorDeviceUsage, setDoctorDeviceUsage] = useState(false);
+
+  // mock doctors
+  const doctorsDeviceUsage = [
+    { id: 1, name: "john Smith", usage: 25 },
+    { id: 2, name: "john Smith2", usage: 45 },
+    { id: 3, name: "john Smith3", usage: 65 },
+    { id: 4, name: "john Smith4", usage: 95 },
+  ];
 
   return (
     <div className="grid grid-cols-12 gap-4 items-center bg-gray-300 rounded-lg p-4 my-2">
@@ -50,6 +59,51 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
               Delete
             </Button>
           </div>
+        </div>
+      </Modal>
+      {/* Device Doctor Usage Modal */}
+      <Modal open={doctorDeviceUsage} onClose={() => setDoctorDeviceUsage(false)} title={"Doctor Using This Device"}>
+        <div className="space-y-3">
+          {doctorsDeviceUsage.map((doc) => (
+            <div key={doc.id} className="flex items-center justify-between py-2 px-8 w-full bg-gray-200 rounded-lg">
+              <button type="button" className="cursor-pointer">
+                <svg width="24" height="24" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M26.3376 7.0375C24.3251 6.8375 22.3126 6.6875 20.2876 6.575V6.5625L20.0126 4.9375C19.8251 3.7875 19.5501 2.0625 16.6251 2.0625H13.3501C10.4376 2.0625 10.1626 3.7125 9.96257 4.925L9.70008 6.525C8.53757 6.6 7.37507 6.675 6.21257 6.7875L3.66257 7.0375C3.13757 7.0875 2.76257 7.55 2.81257 8.0625C2.86257 8.575 3.31257 8.95 3.83757 8.9L6.38758 8.65C12.9376 8 19.5376 8.25 26.1626 8.9125C26.2001 8.9125 26.2251 8.9125 26.2626 8.9125C26.7376 8.9125 27.1501 8.55 27.2001 8.0625C27.2376 7.55 26.8626 7.0875 26.3376 7.0375Z"
+                    fill="#121212"
+                  />
+                  <path
+                    opacity="0.3991"
+                    d="M24.0374 10.675C23.7374 10.3625 23.3249 10.1875 22.8999 10.1875H7.09993C6.67493 10.1875 6.24993 10.3625 5.96243 10.675C5.67493 10.9875 5.51243 11.4125 5.53743 11.85L6.31243 24.675C6.44993 26.575 6.62493 28.95 10.9874 28.95H19.0124C23.3749 28.95 23.5499 26.5875 23.6874 24.675L24.4624 11.8625C24.4874 11.4125 24.3249 10.9875 24.0374 10.675Z"
+                    fill="#121212"
+                  />
+                  <path
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                    d="M11.9751 21.75C11.9751 21.2322 12.3948 20.8125 12.9126 20.8125H17.0751C17.5929 20.8125 18.0126 21.2322 18.0126 21.75C18.0126 22.2678 17.5929 22.6875 17.0751 22.6875H12.9126C12.3948 22.6875 11.9751 22.2678 11.9751 21.75Z"
+                    fill="#121212"
+                  />
+                  <path
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                    d="M10.9375 16.75C10.9375 16.2322 11.3572 15.8125 11.875 15.8125H18.125C18.6428 15.8125 19.0625 16.2322 19.0625 16.75C19.0625 17.2678 18.6428 17.6875 18.125 17.6875H11.875C11.3572 17.6875 10.9375 17.2678 10.9375 16.75Z"
+                    fill="#121212"
+                  />
+                </svg>
+              </button>
+              <div>{doc.name}</div>
+              <div className="col-span-2 flex flex-col items-center">
+                <span className="text-sm font-medium text-gray-700">{doc.usage}%</span>
+                <div className="w-12 h-1 bg-gray-400 rounded-full mt-1">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      doc.usage > 80 ? "bg-red-500" : doc.usage > 60 ? "bg-yellow-500" : "bg-green-500"
+                    }`}
+                    style={{ width: `${doc.usage}%` }}></div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </Modal>
 
@@ -109,19 +163,23 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
 
       {/* Doctor Using - (conditional) */}
       {!isDoctorPage ? (
-        <div className="col-span-2 flex items-center gap-2 justify-center">
-          <svg width="18" height="18" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              opacity="0.4"
-              d="M12.25 2C9.63 2 7.5 4.13 7.5 6.75C7.5 9.32 9.51 11.4 12.13 11.49C12.21 11.48 12.29 11.48 12.35 11.49C12.37 11.49 12.38 11.49 12.4 11.49C12.41 11.49 12.41 11.49 12.42 11.49C14.98 11.4 16.99 9.32 17 6.75C17 4.13 14.87 2 12.25 2Z"
-              fill="#171717"
-            />
-            <path
-              d="M17.33 14.1499C14.54 12.2899 9.98996 12.2899 7.17996 14.1499C5.90996 14.9999 5.20996 16.1499 5.20996 17.3799C5.20996 18.6099 5.90996 19.7499 7.16996 20.5899C8.56996 21.5299 10.41 21.9999 12.25 21.9999C14.09 21.9999 15.93 21.5299 17.33 20.5899C18.59 19.7399 19.29 18.5999 19.29 17.3599C19.28 16.1299 18.59 14.9899 17.33 14.1499Z"
-              fill="#171717"
-            />
-          </svg>
-          <span className="text-sm font-medium text-gray-700">{doctorUsing}</span>
+        <div className="col-span-2 flex justify-center">
+          <button
+            className="flex bg-gray-200 rounded-md px-1 py-0.5 cursor-pointer"
+            onClick={() => setDoctorDeviceUsage(true)}>
+            <svg width="18" height="18" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                opacity="0.4"
+                d="M12.25 2C9.63 2 7.5 4.13 7.5 6.75C7.5 9.32 9.51 11.4 12.13 11.49C12.21 11.48 12.29 11.48 12.35 11.49C12.37 11.49 12.38 11.49 12.4 11.49C12.41 11.49 12.41 11.49 12.42 11.49C14.98 11.4 16.99 9.32 17 6.75C17 4.13 14.87 2 12.25 2Z"
+                fill="#171717"
+              />
+              <path
+                d="M17.33 14.1499C14.54 12.2899 9.98996 12.2899 7.17996 14.1499C5.90996 14.9999 5.20996 16.1499 5.20996 17.3799C5.20996 18.6099 5.90996 19.7499 7.16996 20.5899C8.56996 21.5299 10.41 21.9999 12.25 21.9999C14.09 21.9999 15.93 21.5299 17.33 20.5899C18.59 19.7399 19.29 18.5999 19.29 17.3599C19.28 16.1299 18.59 14.9899 17.33 14.1499Z"
+                fill="#171717"
+              />
+            </svg>
+            <span className="text-sm font-medium text-gray-700">{doctorUsing}</span>
+          </button>
         </div>
       ) : (
         <div className="col-span-2"></div>
@@ -134,16 +192,16 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
 
       {/* Device Usage - (conditional) */}
       {!isDoctorPage ? (
-          <div className="col-span-2 flex flex-col items-center">
-            <span className="text-sm font-medium text-gray-700">{usage}%</span>
-            <div className="w-12 h-1 bg-gray-400 rounded-full mt-1">
-              <div
-                className={`h-full rounded-full transition-all duration-300 ${
-                  usage > 80 ? "bg-red-500" : usage > 60 ? "bg-yellow-500" : "bg-green-500"
-                }`}
-                style={{ width: `${usage}%` }}></div>
-            </div>
+        <div className="col-span-2 flex flex-col items-center">
+          <span className="text-sm font-medium text-gray-700">{usage}%</span>
+          <div className="w-12 h-1 bg-gray-400 rounded-full mt-1">
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${
+                usage > 80 ? "bg-red-500" : usage > 60 ? "bg-yellow-500" : "bg-green-500"
+              }`}
+              style={{ width: `${usage}%` }}></div>
           </div>
+        </div>
       ) : (
         <div className="col-span-2"></div>
       )}
