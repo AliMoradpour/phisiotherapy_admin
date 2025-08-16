@@ -1,7 +1,7 @@
-export default function DashedHr() {
+export default function DashedHr({ className }) {
   return (
     <div
-      className="w-full border-t opacity-15 border-dashed"
+      className={`w-full border-t opacity-15 border-dashed ${className}`}
       style={{
         borderStyle: "dashed",
         borderImage:

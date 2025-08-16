@@ -53,20 +53,24 @@ export default function Doctors() {
               {/* Input fields */}
               <div className="flex items-center gap-4">
                 <div className="flex flex-col items-center justify-center gap-4">
-                  <TextInput name={"Age"} />
-                  <TextInput name={"Phone Number"} />
+                  <TextInput label={"Age"} />
+                  <TextInput label={"Phone Number"} />
                 </div>
                 <div className="flex flex-col items-center justify-center gap-4">
-                  <TextInput name={"Full Name"} />
-                  <TextInput name={"Room Number"} />
+                  <TextInput label={"Full Name"} />
+                  <TextInput label={"Room Number"} />
                 </div>
               </div>
             </div>
 
-            <DashedHr />
+            <DashedHr className="my-4" />
 
             {/* Information Box */}
-            <div className="flex justify-end">
+            <div className="flex justify-between items-center">
+              <div className="space-y-8">
+                <TextInput label={"National ID"} />
+                <TextInput label={"Password"} type="password" />
+              </div>
               <Textarea name="information" />
             </div>
           </div>
