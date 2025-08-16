@@ -165,7 +165,7 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
       {!isDoctorPage ? (
         <div className="col-span-2 flex justify-center">
           <button
-            className="flex bg-gray-200 rounded-md px-1 py-0.5 cursor-pointer"
+            className="flex bg-gray-200 rounded-md px-2 py-0.5 cursor-pointer"
             onClick={() => setDoctorDeviceUsage(true)}>
             <svg width="18" height="18" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
@@ -187,7 +187,7 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
 
       {/* Device ID */}
       <div className="col-span-2 text-center">
-        <p className="text-xs font-mono text-gray-600 bg-gray-200 px-2 py-1 rounded truncate">{deviceID}</p>
+        <p className="text-xs font-mono text-gray-600 px-2 py-1 rounded truncate">{deviceID}</p>
       </div>
 
       {/* Device Usage - (conditional) */}
