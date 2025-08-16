@@ -102,13 +102,13 @@ export default function Subscription() {
       </Modal>
 
       <div className="text-sm lg:text-base lg:-ml-[20%]">
-        <p>
-          Subscribe now to unlock full access to all features and services. <br /> By purchasing a plan, you confirm
-          that you have read and agreed to our
-        </p>
-        <button type="button" className="text-blue-300 cursor-pointer" onClick={() => setOpen(true)}>
-          [Terms and Conditions]
-        </button>
+          <span>
+            Subscribe now to unlock full access to all features and services. <br /> By purchasing a plan, you confirm
+            that you have read and agreed to our
+          </span>
+          <button type="button" className="text-blue-300 cursor-pointer" onClick={() => setOpen(true)}>
+            [Terms and Conditions]
+          </button>
       </div>
     </section>
   );
