@@ -18,7 +18,7 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
   ];
 
   return (
-    <div className="grid grid-cols-12 gap-4 items-center bg-gray-300 rounded-lg p-4 my-2">
+    <div className="grid grid-cols-12 gap-4 items-center rounded-lg p-4 my-2">
       {/* Delete Device Modal */}
       <Modal open={deleteDeviceModal} onClose={() => setDeleteDeviceModal(false)}>
         <div className="w-full flex flex-col gap-6 items-center">

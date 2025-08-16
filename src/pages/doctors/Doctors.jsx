@@ -7,7 +7,7 @@ import Doctor from "../../components/Doctor";
 import DoctorTitle from "../../UI/DoctorsTitle";
 import { doctors } from "../../constant";
 import TextInput from "../../UI/TextInput";
-import Textarea from "../../UI/Textarea"
+import Textarea from "../../UI/Textarea";
 
 export default function Doctors() {
   const [addDoctor, setAddDoctor] = useState(false);
@@ -27,7 +27,7 @@ export default function Doctors() {
   const selectedDocCount = selectedDoctorIds.length;
 
   return (
-    <section className="px-8 h-full flex flex-col overflow-hidden" style={{height: 'calc(100vh - 80px)'}}>
+    <section className="px-8 h-full flex flex-col overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
       {/* add doctor */}
       <div className="flex justify-end flex-shrink-0">
         <Modal open={addDoctor} onClose={() => setAddDoctor(false)} title="Add New Doctor" size="lg">
@@ -129,18 +129,24 @@ export default function Doctors() {
       {/* Scrollable doctors list container with proper height calculation */}
       <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
         <div className="space-y-2 p-4 pb-20">
-          {doctors.map((doc) => (
-            <Doctor
-              key={doc.id}
-              name={doc.name}
-              device={8}
-              patient={150}
-              usage={25}
-              canceledPatient={25}
-              isChecked={selectedDoctorIds.includes(doc.id)}
-              handleCheck={() => handleDoctorCheck(doc.id)}
-            />
-          ))}
+          {doctors && doctors.length > 0 ? (
+            doctors.map((doc) => (
+              <Doctor
+                key={doc.id}
+                name={doc.name}
+                device={8}
+                patient={150}
+                usage={25}
+                canceledPatient={25}
+                isChecked={selectedDoctorIds.includes(doc.id)}
+                handleCheck={() => handleDoctorCheck(doc.id)}
+              />
+            ))
+          ) : (
+            <div className="flex items-center justify-center h-32 text-gray-500">
+              <p>There is No Doctor Available!</p>
+            </div>
+          )}
         </div>
       </div>
     </section>

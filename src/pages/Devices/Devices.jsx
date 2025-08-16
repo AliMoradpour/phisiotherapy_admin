@@ -6,7 +6,7 @@ import TopMenu from "../../components/TopMenu";
 import DashedHr from "../../UI/DashedHr";
 import Device from "../../components/Device";
 import DeviceTitle from "./_components/DeviceTitle";
-import {initialDevices} from "../../constant/index";
+import { initialDevices } from "../../constant/index";
 
 export default function Devices() {
   const [addDevice, setAddDevice] = useState(false);
@@ -108,7 +108,7 @@ export default function Devices() {
       {/* Scrollable Device List */}
       <div className="flex-1 overflow-y-auto">
         <div className="pb-20">
-          {devices.length > 0 ? (
+          {devices && devices.length > 0 ? (
             devices.map((dev) => (
               <Device
                 key={dev.deviceID}
