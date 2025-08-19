@@ -1,6 +1,6 @@
 import Button from "../../../UI/Button";
 
-export default function SubscriptionCard({ popular, inUse, title, price, off, options }) {
+export default function SubscriptionCard({ popular, inUse, title, price, off, options, setOpen }) {
   return (
     <div className="my-8">
       {popular && (
@@ -10,7 +10,9 @@ export default function SubscriptionCard({ popular, inUse, title, price, off, op
       )}
 
       <div
-        className={`bg-[#000] text-white w-62 min-h-[400px] ${popular ? "-mt-4" : ""} rounded-2xl p-4 flex flex-col`}>
+        className={`bg-[#000] text-white  w-50 lg:w-58 xl:w-62 min-h-[400px] ${
+          popular ? "-mt-4" : ""
+        } rounded-2xl p-4 flex flex-col`}>
         <div className="flex-grow">
           <h5 className="font-semibold text-lg">{title}</h5>
 
@@ -40,7 +42,8 @@ export default function SubscriptionCard({ popular, inUse, title, price, off, op
             className={`w-full transform transition-all duration-200 ${
               !inUse ? "hover:scale-105 active:scale-95" : ""
             }`}
-            disabled={inUse}>
+            disabled={inUse}
+            onClick={() => setOpen(true)}>
             {inUse ? "Already In Use" : "Buy Now"}
           </Button>
         </div>

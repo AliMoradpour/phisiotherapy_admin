@@ -34,7 +34,7 @@ export default function Subscription() {
       {customeSub ? (
         <CustomePlan />
       ) : (
-        <div className="flex flex-col lg:flex-row items-end lg:gap-12">
+        <div className="flex gap-4 lg:flex-row items-end lg:gap-12">
           {subscriptionPlan.map(({ id, popular, inUse, title, price, off, options }) => (
             <SubscriptionCard
               key={id}
@@ -44,6 +44,7 @@ export default function Subscription() {
               price={price}
               off={off}
               options={options}
+              setOpen={setOpen}
             />
           ))}
         </div>
@@ -101,7 +102,7 @@ export default function Subscription() {
         </div>
       </Modal>
 
-      <div className="text-sm lg:text-base lg:-ml-[20%]">
+      <div className="text-xs lg:text-sm xl:text-base lg:-ml-[20%]">
           <span>
             Subscribe now to unlock full access to all features and services. <br /> By purchasing a plan, you confirm
             that you have read and agreed to our
