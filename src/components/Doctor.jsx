@@ -46,7 +46,7 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
   };
 
   return (
-    <Link to={docUrl}>
+    <div>
       <div
         className={`w-full grid grid-cols-12 items-center gap-4 my-2 py-3 px-2 rounded-lg ${
           isChecked ? "text-white bg-black" : "bg-white text-black"
@@ -58,7 +58,6 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
             className="w-3.5 cursor-pointer accent-gray-400"
             checked={isChecked}
             onChange={handleCheck}
-            onClick={(e) => e.stopPropagation()}
           />
         </div>
 
@@ -266,23 +265,25 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
                       Assign Permission
                     </Button>
 
-                    <Button className="flex items-center gap-1 text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200">
-                      <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M10 7.27539V11.3004" stroke="#171717" strokeLinecap="round" strokeLinejoin="round" />
-                        <path
-                          d="M3.5334 5.66706C3.5334 4.78372 4.2584 4.05872 5.14173 4.05872H6.5834C6.91673 4.05872 7.3834 3.88372 7.6334 3.67539L8.95006 2.55039C9.5334 2.05872 10.4751 2.05872 11.0417 2.55039L12.3584 3.67539C12.6084 3.88372 13.0834 4.05872 13.4167 4.05872H14.8334C15.7167 4.05872 16.4417 4.78372 16.4417 5.66706V7.08372C16.4417 7.41706 16.6167 7.88372 16.8251 8.13372L17.9501 9.45039C18.4417 10.0337 18.4417 10.9754 17.9501 11.5421L16.8251 12.8587C16.6167 13.1087 16.4417 13.5754 16.4417 13.9087V15.3254C16.4417 16.2087 15.7167 16.9337 14.8334 16.9337H13.4167C13.0834 16.9337 12.6167 17.1087 12.3667 17.3171L11.0501 18.4421C10.4667 18.9337 9.52506 18.9337 8.9584 18.4421L7.64173 17.3171C7.39173 17.1087 6.91673 16.9337 6.59173 16.9337H5.14173C4.2584 16.9337 3.5334 16.2087 3.5334 15.3254V13.9004C3.5334 13.5754 3.36673 13.1004 3.1584 12.8587L2.0334 11.5337C1.55007 10.9587 1.55007 10.0254 2.0334 9.45039L2.50007 8.90039"
-                          stroke="#171717"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M9.99536 13.833H10.0028"
-                          stroke="#171717"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      Information
+                    <Button className="text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200">
+                      <Link to={docUrl} className="flex items-center gap-1">
+                        <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M10 7.27539V11.3004" stroke="#171717" strokeLinecap="round" strokeLinejoin="round" />
+                          <path
+                            d="M3.5334 5.66706C3.5334 4.78372 4.2584 4.05872 5.14173 4.05872H6.5834C6.91673 4.05872 7.3834 3.88372 7.6334 3.67539L8.95006 2.55039C9.5334 2.05872 10.4751 2.05872 11.0417 2.55039L12.3584 3.67539C12.6084 3.88372 13.0834 4.05872 13.4167 4.05872H14.8334C15.7167 4.05872 16.4417 4.78372 16.4417 5.66706V7.08372C16.4417 7.41706 16.6167 7.88372 16.8251 8.13372L17.9501 9.45039C18.4417 10.0337 18.4417 10.9754 17.9501 11.5421L16.8251 12.8587C16.6167 13.1087 16.4417 13.5754 16.4417 13.9087V15.3254C16.4417 16.2087 15.7167 16.9337 14.8334 16.9337H13.4167C13.0834 16.9337 12.6167 17.1087 12.3667 17.3171L11.0501 18.4421C10.4667 18.9337 9.52506 18.9337 8.9584 18.4421L7.64173 17.3171C7.39173 17.1087 6.91673 16.9337 6.59173 16.9337H5.14173C4.2584 16.9337 3.5334 16.2087 3.5334 15.3254V13.9004C3.5334 13.5754 3.36673 13.1004 3.1584 12.8587L2.0334 11.5337C1.55007 10.9587 1.55007 10.0254 2.0334 9.45039L2.50007 8.90039"
+                            stroke="#171717"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M9.99536 13.833H10.0028"
+                            stroke="#171717"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        Information
+                      </Link>
                     </Button>
 
                     <Button
@@ -342,6 +343,6 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
           )}
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
