@@ -1,11 +1,11 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
 import Device from "./Device";
 import useDoctorPage from "../hooks/useDoctorPage";
 
-export default function Doctor({ name, device, patient, usage, canceledPatient, isChecked, handleCheck }) {
+export default function Doctor({ name, device, patient, usage, canceledPatient, isChecked, handleCheck, docUrl }) {
   const navigate = useNavigate();
   const isDoctorPage = useDoctorPage();
 
@@ -46,7 +46,7 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
   };
 
   return (
-    <div>
+    <Link to={docUrl}>
       <div
         className={`w-full grid grid-cols-12 items-center gap-4 my-2 py-3 px-2 rounded-lg ${
           isChecked ? "text-white bg-black" : "bg-white text-black"
@@ -337,6 +337,6 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
           )}
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

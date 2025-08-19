@@ -144,6 +144,7 @@ export default function Doctors() {
                 canceledPatient={25}
                 isChecked={selectedDoctorIds.includes(doc.id)}
                 handleCheck={() => handleDoctorCheck(doc.id)}
+                docUrl={`/doctors/${doc.name.replace(" ", "-")}`}
               />
             ))
           ) : (
