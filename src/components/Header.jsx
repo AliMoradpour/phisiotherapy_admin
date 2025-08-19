@@ -55,18 +55,24 @@ export const UserInfo = () => {
   );
 };
 
+
 export default function Header() {
   const { pathname } = useLocation();
+
+  let title = pageTitle[pathname];
+
+  if (!title && pathname.startsWith("/doctors/")) {
+    const doctorName = pathname.split("/doctors/")[1].replace("-", " ");
+    title = "Dr." + doctorName;
+  }
 
   return (
     <header className="col-span-3 m-8">
       <div className="flex justify-between items-center">
-        {/* Title & Back btn */}
         <div>
-          <h2 className="font-bold text-2xl">{pageTitle[pathname]}</h2>
+          <h2 className="font-bold text-2xl">{title}</h2>
           <MoveBack />
         </div>
-        {/* Date, admin info, notfication */}
         <UserInfo />
       </div>
     </header>

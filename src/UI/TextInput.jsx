@@ -7,6 +7,7 @@ export default function TextInput({ label, error, className, value, type = "text
           type={type}
           className="w-full h-full border-none outline-none text-sm pr-8"
           placeholder={`Enter ${label?.toLowerCase()}`}
+          value={value}
           {...rest}
         />
       </div>

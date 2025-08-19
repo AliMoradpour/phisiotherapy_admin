@@ -58,12 +58,17 @@ export default function Doctor({ name, device, patient, usage, canceledPatient, 
             className="w-3.5 cursor-pointer accent-gray-400"
             checked={isChecked}
             onChange={handleCheck}
+            onClick={(e) => e.stopPropagation()}
           />
         </div>
 
         {/* Doctor profile & name - 4 columns */}
         <div className="col-span-4 flex items-center gap-3">
-          <img src="assets/doctorProfile.png" alt="doctor Image" className="w-10 h-10 rounded-full flex-shrink-0" />
+          <img
+            src="assets/doctorProfile.jpg"
+            alt="doctor Image"
+            className="w-10 h-10 rounded-full flex-shrink-0 object-cover"
+          />
           <p className="text-sm font-bold truncate">
             <span className="text-xs font-light mr-1">Dr.</span>
             {name}
