@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+
 import TopMenu from "../../components/TopMenu";
 import Modal from "../../UI/Modal";
 import Button from "../../UI/Button";
@@ -9,7 +13,45 @@ import { doctors } from "../../constant";
 import TextInput from "../../UI/TextInput";
 import Textarea from "../../UI/Textarea";
 
+const schema = yup.object({
+  age: yup
+    .number()
+    .typeError("Age must be a number")
+    .required("Age is required")
+    .positive("Age must be positive")
+    .integer("Age must be an integer")
+    .min(1, "Age must be at least 1")
+    .max(120, "Age seems too high"),
+  phoneNumber: yup
+    .string()
+    .required("Phone Number is Required")
+    .matches(/^(\+98|0)?9\d{9}$/, "Phone number is not valid"),
+  fullName: yup.string().required("Name Is Required").min(5, "Name must be at least 5 characters"),
+  roomNumber: yup
+    .number()
+    .typeError("Room number must be a number")
+    .required("Room Number Is Required")
+    .positive("Room number must be positive")
+    .integer("Room number must be an integer")
+    .max(250, "Room number cannot exceed 250"),
+  nationalId: yup
+    .string()
+    .required("National ID is Required")
+    .matches(/^\d{10}$/, "National ID must be exactly 10 digits"),
+  password: yup.string().required("Password Is Required").min(8, "Password must be at least 8 characters"),
+  information: yup.string().max(500, "Information cannot exceed 500 characters"),
+});
+
 export default function Doctors() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm({
+    resolver: yupResolver(schema),
+  });
+
   const [addDoctor, setAddDoctor] = useState(false);
   const [deleteDocModal, setDeleteDocModal] = useState(false);
   const [selectedDoctorIds, setSelectedDoctorIds] = useState([]);
@@ -26,16 +68,28 @@ export default function Doctors() {
 
   const selectedDocCount = selectedDoctorIds.length;
 
+  const onSubmit = (data) => {
+    console.log("Form Data: ", data);
+    // Reset form and close modal on success
+    reset();
+    setAddDoctor(false);
+  };
+
+  const handleModalClose = () => {
+    reset(); // Reset form when closing modal
+    setAddDoctor(false);
+  };
+
   return (
     <section className="px-8 h-full flex flex-col overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
       {/* add doctor */}
       <div className="flex justify-end flex-shrink-0">
-        <Modal open={addDoctor} onClose={() => setAddDoctor(false)} title="Add New Doctor" size="lg">
-          <div className="px-5">
+        <Modal open={addDoctor} onClose={handleModalClose} title="Add New Doctor" size="lg">
+          <form className="px-5" onSubmit={handleSubmit(onSubmit)}>
             {/* Top Section */}
             <div className="flex items-center justify-center gap-6">
               {/* Profile Image Upload */}
-              <label className="w-30 h-28 border-2 border-black/40 rounded-2xl flex flex-col items-center justify-end cursor-pointer">
+              <div className="w-30 h-28 border-2 border-black/40 rounded-2xl flex flex-col items-center justify-end cursor-pointer">
                 <svg width="43" height="42" viewBox="0 0 43 42" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect x="0.552979" y="0.188477" width="41.5371" height="41.5371" rx="5" fill="#121212" />
                   <path
@@ -46,19 +100,21 @@ export default function Doctors() {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <span className="text-gray-400 text-xs mb-2 mt-4">Profile Image</span>
-                <input type="file" className="hidden" accept="image/*" />
-              </label>
+                <label htmlFor="profile" className="text-gray-400 text-xs mb-2 mt-4">
+                  Profile Image
+                </label>
+                <input id="profile" type="file" className="hidden" accept="image/*" {...register("profileImage")} />
+              </div>
 
               {/* Input fields */}
               <div className="flex items-center gap-4">
                 <div className="flex flex-col items-center justify-center gap-4">
-                  <TextInput label={"Age"} />
-                  <TextInput label={"Phone Number"} />
+                  <TextInput label={"Age"} name="age" register={register} error={errors.age} />
+                  <TextInput label={"Phone Number"} name="phoneNumber" register={register} error={errors.phoneNumber} />
                 </div>
                 <div className="flex flex-col items-center justify-center gap-4">
-                  <TextInput label={"Full Name"} />
-                  <TextInput label={"Room Number"} />
+                  <TextInput label={"Full Name"} name="fullName" register={register} error={errors.fullName} />
+                  <TextInput label={"Room Number"} name="roomNumber" register={register} error={errors.roomNumber} />
                 </div>
               </div>
             </div>
@@ -68,25 +124,35 @@ export default function Doctors() {
             {/* Information Box */}
             <div className="flex justify-between items-center">
               <div className="space-y-8">
-                <TextInput label={"National ID"} />
-                <TextInput label={"Password"} type="password" />
+                <TextInput label={"National ID"} name="nationalId" register={register} error={errors.nationalId} />
+                <TextInput
+                  label={"Password"}
+                  name="password"
+                  register={register}
+                  type="password"
+                  error={errors.password}
+                />
               </div>
-              <Textarea name="information" />
-            </div>
-          </div>
-
-          <Button varient="primary" className="ml-auto mt-8 flex items-center gap-2">
-            Next Step
-            <svg width="20" height="20" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M17.75 8.75L21.5 12.5M21.5 12.5L17.75 16.25M21.5 12.5H3.5"
-                stroke="white"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+              <Textarea
+                label="Information"
+                name="information"
+                register={register}
+                error={errors.information}
               />
-            </svg>
-          </Button>
+            </div>
+            <Button type="submit" varient="primary" className="ml-auto mt-8 flex items-center gap-2">
+              Next Step
+              <svg width="20" height="20" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M17.75 8.75L21.5 12.5M21.5 12.5L17.75 16.25M21.5 12.5H3.5"
+                  stroke="white"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Button>
+          </form>
         </Modal>
 
         <Button varient="primary" className="flex items-center gap-1" onClick={() => setAddDoctor(true)}>

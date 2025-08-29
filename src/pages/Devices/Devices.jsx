@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+
 import Modal from "../../UI/Modal";
 import TextInput from "../../UI/TextInput";
 import Button from "../../UI/Button";
@@ -8,9 +12,30 @@ import Device from "../../components/Device";
 import DeviceTitle from "./_components/DeviceTitle";
 import { initialDevices } from "../../constant/index";
 
+const schema = yup.object({
+  deviceName: yup
+    .string("اسم باید به حروف باشد")
+    .required("نام دستگاه الزامی است")
+    .min(4, "حداقل 4 کاراکتر نیاز است")
+    .max(8, "نباید بیشتر از 8 کاراکتر باشد"),
+  deviceId: yup.string().required("آیدی برای دستگاه الزامی است").length(8, "آیدی ها 8 کاراکتری هستن"),
+});
+
 export default function Devices() {
   const [addDevice, setAddDevice] = useState(false);
   const [devices, setDevices] = useState(initialDevices);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(schema),
+  });
+
+  const onSubmit = (data) => {
+    console.log("Form Data: ", data);
+  };
 
   // Function to handle toggle for a specific device
   const handleDeviceToggle = (deviceID) => {
@@ -24,12 +49,12 @@ export default function Devices() {
       {/* Add device button */}
       <div className="flex justify-end flex-shrink-0">
         <Modal open={addDevice} onClose={() => setAddDevice(false)} title="Add New Device" size="lg">
-          <form className="space-y-6">
+          <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
             <div className="w-full lg:w-48 xl:w-64">
-              <TextInput name="deviceName" label="Device Name" className="w-full" />
+              <TextInput label="Device Name" name="deviceName" register={register} error={errors.deviceName} />
             </div>
             <div className="w-full">
-              <TextInput name="deviceId" label="Device ID" className="w-full" />
+              <TextInput label="Device ID" name="deviceId" register={register} error={errors.deviceId} />
             </div>
 
             <div className="w-full flex justify-end">
