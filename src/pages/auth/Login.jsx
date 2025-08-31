@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../../redux/slices/userSlice";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Button from "../../UI/Button";
 
 export default function Login() {
@@ -252,11 +252,15 @@ export default function Login() {
               </div>
             </div>
 
+            <Link className="mb-20">
+              <p className="font-extralight text-xs">Forget Password?</p>
+            </Link>
+
             {/* Error Message */}
             {error && (
               <div className="bg-red-500/20 border border-red-500/30 rounded-lg p-3 text-red-200 text-sm">{error}</div>
             )}
-            <p className="text-xs text-center ">
+            <p className="text-xs text-center -mb-6 mt-10">
               Powered By <span className="font-bold">Partotap Rayan</span>
             </p>
           </div>
