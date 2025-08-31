@@ -5,8 +5,12 @@ import DoctorList from "./_components/DoctorList";
 import Statistics from "./_components/Statistics";
 import SubscriptionOverview from "./_components/SubscriptionOverview";
 import DoctorsTitle from "../../UI/DoctorsTitle";
+import { useSelector } from "react-redux";
+import SchedulingTable from "./_components/SchedulingTable";
 
 export default function Overview() {
+  const { error, currentUser } = useSelector((state) => state.user);
+
   return (
     <div className="grid grid-cols-12 h-screen overflow-hidden">
       <div className="col-span-3 bg-[#EFEFEF] py-10 px-4">
@@ -18,18 +22,34 @@ export default function Overview() {
           <UserInfo />
         </div>
 
-        <div className="flex items-end gap-2 flex-shrink-0">
-          <h2 className="text-xl font-bold">Subscription</h2>
-          <p className="text-sm text-gray-600">
-            420 hours left, <strong>20</strong> days left
-          </p>
-        </div>
+        {/* admin - title */}
+        {currentUser?.role == "admin" && (
+          <div className="flex items-end gap-2 flex-shrink-0">
+            <h2 className="text-xl font-bold">Subscription</h2>
+            <p className="text-sm text-gray-600">
+              420 hours left, <strong>20</strong> days left
+            </p>
+          </div>
+        )}
 
-        <div className="flex items-center justify-around flex-shrink-0">
-          <SubscriptionOverview progress={20} label="Device Left" />
-          <SubscriptionOverview progress={90} label="Patient Left" />
-          <SubscriptionOverview progress={60} label="Hours Left" />
-        </div>
+        {/* doctor - title */}
+        {currentUser?.role == "doctor" && (
+          <div className="flex items-end gap-2 flex-shrink-0 my-4">
+            <h2 className="text-xl font-bold">Today Schedule</h2>
+          </div>
+        )}
+
+        {/* admin - subscription Detail */}
+        {currentUser?.role == "admin" && (
+          <div className="flex items-center justify-around flex-shrink-0">
+            <SubscriptionOverview progress={20} label="Device Left" />
+            <SubscriptionOverview progress={90} label="Patient Left" />
+            <SubscriptionOverview progress={60} label="Hours Left" />
+          </div>
+        )}
+        
+        {/* doctor - Schedule Table */}
+        {currentUser?.role == "doctor" && <SchedulingTable />}
 
         <div className="flex-shrink-0">
           <DashedHr />
