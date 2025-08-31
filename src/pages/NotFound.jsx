@@ -25,7 +25,7 @@ export default function NotFound() {
           <h5 className="text-white text-base sm:text-lg md:text-xl lg:text-2xl font-medium drop-shadow-md">
             We're working on it!
           </h5>
-          <img src="../../public/assets/Data analyse.svg" alt="data analyst" className="md:w-1/2 xl:w-full mx-auto" />
+          <img src="/assets/Data analyse.svg" alt="data analyst" className="md:w-1/2 xl:w-full mx-auto" />
         </div>
 
         {/* Go Back Button */}
