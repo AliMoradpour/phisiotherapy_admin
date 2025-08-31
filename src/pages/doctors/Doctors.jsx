@@ -17,14 +17,12 @@ const schema = yup.object({
   age: yup
     .number()
     .typeError("Age must be a number")
-    .required("Age is required")
     .positive("Age must be positive")
     .integer("Age must be an integer")
     .min(1, "Age must be at least 1")
     .max(120, "Age seems too high"),
   phoneNumber: yup
     .string()
-    .required("Phone Number is Required")
     .matches(/^(\+98|0)?9\d{9}$/, "Phone number is not valid"),
   fullName: yup.string().required("Name Is Required").min(5, "Name must be at least 5 characters"),
   roomNumber: yup
