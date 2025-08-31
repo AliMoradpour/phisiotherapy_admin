@@ -10,14 +10,14 @@ export default function Subscription() {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="w-full flex flex-col items-center ">
+    <section className="w-full flex flex-col items-center">
       <h1 className="text-4xl font-bold">Choose Your Plan</h1>
       <div className="bg-gray-300 py-0.75 px-0.75 shadow-[inset_0_4px_8px_0_rgb(0,0,0,0.2)] rounded-full text-black text-sm space-x-3 my-4">
         <button
           type="button"
           onClick={() => setCustomeSub(false)}
           className={`px-1.5 py-1 cursor-pointer transition-all duration-300 ${
-            customeSub ? "text-gray-400 font-light" : "bg-white rounded-full font-medium"
+            customeSub ? "text-gray-400" : "bg-white rounded-full"
           }`}>
           Suggestion
         </button>
@@ -25,9 +25,9 @@ export default function Subscription() {
           type="button"
           onClick={() => setCustomeSub(true)}
           className={`px-1.5 py-1 cursor-pointer transition-all duration-300 ${
-            customeSub ? "bg-white rounded-full font-medium" : "text-gray-400 font-light"
+            customeSub ? "bg-white rounded-full" : "text-gray-400"
           }`}>
-          Customeize
+          Customize
         </button>
       </div>
 
@@ -102,7 +102,7 @@ export default function Subscription() {
         </div>
       </Modal>
 
-      <div className="text-xs lg:text-sm xl:text-base lg:-ml-[20%]">
+      <div className="text-xs lg:text-sm xl:text-base  absolute bottom-10 left-[20%]">
           <span>
             Subscribe now to unlock full access to all features and services. <br /> By purchasing a plan, you confirm
             that you have read and agreed to our

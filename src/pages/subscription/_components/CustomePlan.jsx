@@ -3,7 +3,7 @@ import Button from "../../../UI/Button";
 
 export default function CustomePlan() {
   return (
-    <div className="bg-[#000] text-white rounded-xl p-8 w-[28rem] h-[31rem] my-4 animate-fadeIn">
+    <div className="bg-[#000] text-white rounded-xl p-8 w-[28rem] h-[28rem] my-4 animate-fadeIn">
       <h3 className="font-semibold text-lg animate-slideDown">Customize Your Plan</h3>
       <div className="flex justify-center items-center mt-16">
         <div className="border-l pl-10 border-dashed relative">
