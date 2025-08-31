@@ -131,8 +131,8 @@ export default function Devices() {
       </div>
 
       {/* Scrollable Device List */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="pb-20">
+      <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
+        <div className="pb-20 p-4 space-y-2">
           {devices && devices.length > 0 ? (
             devices.map((dev) => (
               <Device

@@ -2,6 +2,7 @@ import { useState } from "react";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
 import useDoctorPage from "../hooks/useDoctorPage";
+import { useLocation } from "react-router-dom";
 
 export default function Device({ isToggled, setIsToggled, name, doctorUsing, deviceID, usage }) {
   const isDoctorPage = useDoctorPage();
@@ -18,7 +19,10 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
   ];
 
   return (
-    <div className="grid grid-cols-12 gap-4 items-center rounded-lg p-4 my-2">
+    <div
+      className={`grid grid-cols-12 gap-4 items-center rounded-lg p-4 my-2 ${
+        isDoctorPage ? "bg-gray-100" : "bg-white"
+      }`}>
       {/* Delete Device Modal */}
       <Modal open={deleteDeviceModal} onClose={() => setDeleteDeviceModal(false)}>
         <div className="w-full flex flex-col gap-6 items-center">
@@ -108,33 +112,35 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
       </Modal>
 
       {/* Delete Button */}
-      <div className="col-span-1 flex justify-center">
-        <Button className="p-1" onClick={() => setDeleteDeviceModal(true)}>
-          <svg width="24" height="24" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M26.3376 7.0375C24.3251 6.8375 22.3126 6.6875 20.2876 6.575V6.5625L20.0126 4.9375C19.8251 3.7875 19.5501 2.0625 16.6251 2.0625H13.3501C10.4376 2.0625 10.1626 3.7125 9.96257 4.925L9.70008 6.525C8.53757 6.6 7.37507 6.675 6.21257 6.7875L3.66257 7.0375C3.13757 7.0875 2.76257 7.55 2.81257 8.0625C2.86257 8.575 3.31257 8.95 3.83757 8.9L6.38758 8.65C12.9376 8 19.5376 8.25 26.1626 8.9125C26.2001 8.9125 26.2251 8.9125 26.2626 8.9125C26.7376 8.9125 27.1501 8.55 27.2001 8.0625C27.2376 7.55 26.8626 7.0875 26.3376 7.0375Z"
-              fill="#121212"
-            />
-            <path
-              opacity="0.3991"
-              d="M24.0374 10.675C23.7374 10.3625 23.3249 10.1875 22.8999 10.1875H7.09993C6.67493 10.1875 6.24993 10.3625 5.96243 10.675C5.67493 10.9875 5.51243 11.4125 5.53743 11.85L6.31243 24.675C6.44993 26.575 6.62493 28.95 10.9874 28.95H19.0124C23.3749 28.95 23.5499 26.5875 23.6874 24.675L24.4624 11.8625C24.4874 11.4125 24.3249 10.9875 24.0374 10.675Z"
-              fill="#121212"
-            />
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M11.9751 21.75C11.9751 21.2322 12.3948 20.8125 12.9126 20.8125H17.0751C17.5929 20.8125 18.0126 21.2322 18.0126 21.75C18.0126 22.2678 17.5929 22.6875 17.0751 22.6875H12.9126C12.3948 22.6875 11.9751 22.2678 11.9751 21.75Z"
-              fill="#121212"
-            />
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M10.9375 16.75C10.9375 16.2322 11.3572 15.8125 11.875 15.8125H18.125C18.6428 15.8125 19.0625 16.2322 19.0625 16.75C19.0625 17.2678 18.6428 17.6875 18.125 17.6875H11.875C11.3572 17.6875 10.9375 17.2678 10.9375 16.75Z"
-              fill="#121212"
-            />
-          </svg>
-        </Button>
-      </div>
+      {!isDoctorPage && (
+        <div className="col-span-1 flex justify-center">
+          <Button className="p-1" onClick={() => setDeleteDeviceModal(true)}>
+            <svg width="24" height="24" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M26.3376 7.0375C24.3251 6.8375 22.3126 6.6875 20.2876 6.575V6.5625L20.0126 4.9375C19.8251 3.7875 19.5501 2.0625 16.6251 2.0625H13.3501C10.4376 2.0625 10.1626 3.7125 9.96257 4.925L9.70008 6.525C8.53757 6.6 7.37507 6.675 6.21257 6.7875L3.66257 7.0375C3.13757 7.0875 2.76257 7.55 2.81257 8.0625C2.86257 8.575 3.31257 8.95 3.83757 8.9L6.38758 8.65C12.9376 8 19.5376 8.25 26.1626 8.9125C26.2001 8.9125 26.2251 8.9125 26.2626 8.9125C26.7376 8.9125 27.1501 8.55 27.2001 8.0625C27.2376 7.55 26.8626 7.0875 26.3376 7.0375Z"
+                fill="#121212"
+              />
+              <path
+                opacity="0.3991"
+                d="M24.0374 10.675C23.7374 10.3625 23.3249 10.1875 22.8999 10.1875H7.09993C6.67493 10.1875 6.24993 10.3625 5.96243 10.675C5.67493 10.9875 5.51243 11.4125 5.53743 11.85L6.31243 24.675C6.44993 26.575 6.62493 28.95 10.9874 28.95H19.0124C23.3749 28.95 23.5499 26.5875 23.6874 24.675L24.4624 11.8625C24.4874 11.4125 24.3249 10.9875 24.0374 10.675Z"
+                fill="#121212"
+              />
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M11.9751 21.75C11.9751 21.2322 12.3948 20.8125 12.9126 20.8125H17.0751C17.5929 20.8125 18.0126 21.2322 18.0126 21.75C18.0126 22.2678 17.5929 22.6875 17.0751 22.6875H12.9126C12.3948 22.6875 11.9751 22.2678 11.9751 21.75Z"
+                fill="#121212"
+              />
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M10.9375 16.75C10.9375 16.2322 11.3572 15.8125 11.875 15.8125H18.125C18.6428 15.8125 19.0625 16.2322 19.0625 16.75C19.0625 17.2678 18.6428 17.6875 18.125 17.6875H11.875C11.3572 17.6875 10.9375 17.2678 10.9375 16.75Z"
+                fill="#121212"
+              />
+            </svg>
+          </Button>
+        </div>
+      )}
 
       {/* Device Icon and Name */}
       <div className="col-span-4 flex items-center gap-3">
