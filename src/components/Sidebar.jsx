@@ -1,10 +1,14 @@
 import { NavLink } from "react-router-dom";
 import { sidebarTabs } from "../constant/index";
+import { useDispatch } from "react-redux";
+import { logout } from "../redux/slices/userSlice";
 
 export default function Sidebar() {
   const navigationTab = sidebarTabs[0]; //main navigation
   const middleTab = sidebarTabs[1]; //about us
   const logoutTab = sidebarTabs[2]; //logout
+
+  const dispatch = useDispatch();
 
   return (
     <aside className="col-span-2 bg-black text-white py-8 h-screen w-full">
@@ -73,8 +77,11 @@ export default function Sidebar() {
         {/* logout  */}
         <div>
           {logoutTab.map((tab) => (
-            <li key={tab.id} className="py-3 opacity-50">
-              <button type="button" className="flex items-center gap-3 cursor-pointer">
+            <li key={tab.id} className="py-3 opacity-50 hover:opacity-100">
+              <button
+                type="button"
+                className="flex items-center gap-3 cursor-pointer"
+                onClick={() => dispatch(logout())}>
                 <span className="text-white">{tab.icon}</span>
                 <p className="hidden lg:block">{tab.name}</p>
               </button>
