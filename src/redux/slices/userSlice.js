@@ -1,8 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const users = [
-  { email: "admin@test.com", password: "123456", role: "admin" },
-  { email: "doctor@test.com", password: "123456", role: "doctor" },
+  { username: "admin@test.com", password: "123456", role: "admin" },
+  { username: "doctor@test.com", password: "123456", role: "doctor" },
 ];
 
 const userSlice = createSlice({
@@ -13,16 +13,16 @@ const userSlice = createSlice({
   },
   reducers: {
     login: (state, action) => {
-      const { email, password } = action.payload;
+      const { username, password } = action.payload;
       const foundUser = users.find(
-        (u) => u.email === email && u.password === password
+        (u) => u.username === username && u.password === password
       );
 
       if (foundUser) {
         state.currentUser = foundUser;
         state.error = null;
       } else {
-        state.error = "Invalid email or password!";
+        state.error = "Invalid username or password!";
         state.currentUser = null;
       }
     },
