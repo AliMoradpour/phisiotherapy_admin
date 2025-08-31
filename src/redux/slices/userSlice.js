@@ -1,8 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const users = [
-  { username: "admin@test.com", password: "123456", role: "admin" },
-  { username: "doctor@test.com", password: "123456", role: "doctor" },
+  { username: "adminuser", password: "123456", role: "admin" },
+  { username: "doctoruser", password: "123456", role: "doctor" },
 ];
 
 const userSlice = createSlice({
