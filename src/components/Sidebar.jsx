@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { sidebarTabs } from "../constant/index";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../redux/slices/userSlice";
 
 export default function Sidebar() {
@@ -9,6 +9,7 @@ export default function Sidebar() {
   const logoutTab = sidebarTabs[2]; //logout
 
   const dispatch = useDispatch();
+  const { error, currentUser } = useSelector((state) => state.user);
 
   return (
     <aside className="col-span-2 bg-black text-white py-8 h-screen w-full">
@@ -20,7 +21,7 @@ export default function Sidebar() {
       <ul className="flex flex-col justify-around items-center h-full px-2">
         {/* main navigation tab  */}
         <div>
-          {navigationTab.map((tab) => (
+          {navigationTab.filter((tab)=> tab.roles.includes(currentUser?.role)).map((tab) => (
             <li key={tab.id}>
               <NavLink
                 to={tab.url}
@@ -48,11 +49,11 @@ export default function Sidebar() {
         </div>
         {/* Middle tab => about us */}
         <div>
-          {middleTab.map((tab) => (
+          {middleTab.filter((tab)=> tab.roles.includes(currentUser?.role)).map((tab) => (
             <li key={tab.id}>
               <NavLink
                 to={tab.url}
-                className={({ isActive }) => `flex items-center ${isActive ? "opacity-100" : "opacity-50"}`}>
+                className={({ isActive }) => `flex items-center py-3 ${isActive ? "opacity-100" : "opacity-50"}`}>
                 {({ isActive }) => (
                   <>
                     <div className={`${isActive ? "visible" : "invisible"} absolute left-0`}>
@@ -76,7 +77,7 @@ export default function Sidebar() {
         </div>
         {/* logout  */}
         <div>
-          {logoutTab.map((tab) => (
+          {logoutTab.filter((tab)=> tab.roles.includes(currentUser?.role)).map((tab) => (
             <li key={tab.id} className="py-3 opacity-50 hover:opacity-100">
               <button
                 type="button"

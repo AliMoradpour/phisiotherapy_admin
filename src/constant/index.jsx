@@ -1,3 +1,5 @@
+import { useSelector } from "react-redux";
+
 export const pageTitle = {
   "/doctors": "Doctors",
   "/devices": "Devices",
@@ -11,6 +13,7 @@ export const sidebarTabs = [
     {
       id: 1,
       name: "Overview",
+      roles: ["admin", "doctor"],
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path
@@ -40,7 +43,48 @@ export const sidebarTabs = [
     },
     {
       id: 2,
+      name: "Patients",
+      roles: ["doctor"],
+      icon: (
+        <svg width="24" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M10.6256 10.87C10.5096 10.86 10.3704 10.86 10.2428 10.87C7.48201 10.79 5.28961 8.84 5.28961 6.44C5.28961 3.99 7.58641 2 10.44 2C13.282 2 15.5904 3.99 15.5904 6.44C15.5788 8.84 13.3864 10.79 10.6256 10.87Z"
+            stroke="white"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            opacity="0.4"
+            d="M19.0356 4C21.286 4 23.0956 5.57 23.0956 7.5C23.0956 9.39 21.3556 10.93 19.1864 11C19.0936 10.99 18.9892 10.99 18.8848 11"
+            stroke="white"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M4.82562 14.56C2.01841 16.18 2.01841 18.82 4.82562 20.43C8.01562 22.27 13.2472 22.27 16.4372 20.43C19.2444 18.81 19.2444 16.17 16.4372 14.56C13.2588 12.73 8.02722 12.73 4.82562 14.56Z"
+            stroke="white"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            opacity="0.4"
+            d="M21.2744 20C22.1096 19.85 22.8984 19.56 23.548 19.13C25.3576 17.96 25.3576 16.03 23.548 14.86C22.91 14.44 22.1328 14.16 21.3092 14"
+            stroke="#121212"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      ),
+      url: "/patients",
+    },
+    {
+      id: 3,
       name: "Doctors",
+      roles: ["admin"],
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path
@@ -78,8 +122,9 @@ export const sidebarTabs = [
       url: "/doctors",
     },
     {
-      id: 3,
+      id: 4,
       name: "Devices",
+      roles: ["admin", "doctor"],
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path
@@ -94,8 +139,9 @@ export const sidebarTabs = [
       url: "/devices",
     },
     {
-      id: 4,
+      id: 5,
       name: "Subscription",
+      roles: ["admin"],
       icon: (
         <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path
@@ -119,8 +165,9 @@ export const sidebarTabs = [
   // Group 2: About Us
   [
     {
-      id: 5,
+      id: 6,
       name: "About us",
+      roles: ["admin", "doctor"],
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path
@@ -133,12 +180,40 @@ export const sidebarTabs = [
       ),
       url: "/about-us",
     },
+    {
+      id: 7,
+      name: "Setting",
+      roles: ["doctor"],
+      icon: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            opacity="0.34"
+            d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z"
+            stroke="white"
+            stroke-width="1.5"
+            stroke-miterlimit="10"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M2 12.8801V11.1201C2 10.0801 2.85 9.22006 3.9 9.22006C5.71 9.22006 6.45 7.94006 5.54 6.37006C5.02 5.47006 5.33 4.30006 6.24 3.78006L7.97 2.79006C8.76 2.32006 9.78 2.60006 10.25 3.39006L10.36 3.58006C11.26 5.15006 12.74 5.15006 13.65 3.58006L13.76 3.39006C14.23 2.60006 15.25 2.32006 16.04 2.79006L17.77 3.78006C18.68 4.30006 18.99 5.47006 18.47 6.37006C17.56 7.94006 18.3 9.22006 20.11 9.22006C21.15 9.22006 22.01 10.0701 22.01 11.1201V12.8801C22.01 13.9201 21.16 14.7801 20.11 14.7801C18.3 14.7801 17.56 16.0601 18.47 17.6301C18.99 18.5401 18.68 19.7001 17.77 20.2201L16.04 21.2101C15.25 21.6801 14.23 21.4001 13.76 20.6101L13.65 20.4201C12.75 18.8501 11.27 18.8501 10.36 20.4201L10.25 20.6101C9.78 21.4001 8.76 21.6801 7.97 21.2101L6.24 20.2201C5.33 19.7001 5.02 18.5301 5.54 17.6301C6.45 16.0601 5.71 14.7801 3.9 14.7801C2.85 14.7801 2 13.9201 2 12.8801Z"
+            stroke="white"
+            stroke-width="1.5"
+            stroke-miterlimit="10"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      ),
+      url: "/setting",
+    },
   ],
   // Group 3: Logout
   [
     {
-      id: 6,
+      id: 8,
       name: "logout",
+      roles: ["admin", "doctor"],
       icon: (
         <svg width="29" height="24" viewBox="0 0 29 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path
