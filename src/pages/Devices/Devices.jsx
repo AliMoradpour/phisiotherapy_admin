@@ -14,11 +14,11 @@ import { initialDevices } from "../../constant/index";
 
 const schema = yup.object({
   deviceName: yup
-    .string("اسم باید به حروف باشد")
-    .required("نام دستگاه الزامی است")
-    .min(4, "حداقل 4 کاراکتر نیاز است")
-    .max(8, "نباید بیشتر از 8 کاراکتر باشد"),
-  deviceId: yup.string().required("آیدی برای دستگاه الزامی است").length(8, "آیدی ها 8 کاراکتری هستن"),
+    .string()
+    .required("Device Name is Required")
+    .min(4, "At Least 4 Character")
+    .max(8, "Should not be more than 8 char"),
+  deviceId: yup.string().required("Device ID is Required.").length(8, "ID Must be 8 character"),
 });
 
 export default function Devices() {
