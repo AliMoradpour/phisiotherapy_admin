@@ -1,0 +1,223 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+
+import TopMenu from "../../components/TopMenu";
+import Modal from "../../UI/Modal";
+import Button from "../../UI/Button";
+import DashedHr from "../../UI/DashedHr";
+import Patient from "../../components/Patient";
+import { patients } from "../../constant";
+import TextInput from "../../UI/TextInput";
+import Textarea from "../../UI/Textarea";
+import PatientsTitle from "../../UI/DoctorsTitle";
+
+const schema = yup.object({
+  age: yup
+    .number()
+    .typeError("Age must be a number")
+    .positive("Age must be positive")
+    .integer("Age must be an integer")
+    .min(1, "Age must be at least 1")
+    .max(120, "Age seems too high"),
+  phoneNumber: yup
+    .string()
+    .matches(/^(\+98|0)?9\d{9}$/, "Phone number is not valid"),
+  fullName: yup.string().required("Name Is Required").min(5, "Name must be at least 5 characters"),
+  patientNumber: yup
+    .number()
+    .typeError("Patient number must be a number")
+    .required("Patient Number Is Required")
+    .positive("Patient number must be positive")
+    .integer("Patient number must be an integer")
+    .max(250, "Patient number cannot exceed 250"),
+  disease: yup
+    .string()
+    .required("Disease is Required")
+    .min(3, "Disease name must be at least 3 characters"),
+  password: yup.string().required("Password Is Required").min(8, "Password must be at least 8 characters"),
+  information: yup.string().max(500, "Information cannot exceed 500 characters"),
+});
+
+export default function Patients() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm({
+    resolver: yupResolver(schema),
+  });
+
+  const [addPatient, setAddPatient] = useState(false);
+  const [deletePatientModal, setDeletePatientModal] = useState(false);
+  const [selectedPatientIds, setSelectedPatientIds] = useState([]);
+
+  const handlePatientCheck = (patientId) => {
+    setSelectedPatientIds((prevIds) => {
+      if (prevIds.includes(patientId)) {
+        return prevIds.filter((id) => id !== patientId);
+      } else {
+        return [...prevIds, patientId];
+      }
+    });
+  };
+
+  const selectedPatientCount = selectedPatientIds.length;
+
+  const onSubmit = (data) => {
+    console.log("Form Data: ", data);
+    // Reset form and close modal on success
+    reset();
+    setAddPatient(false);
+  };
+
+  const handleModalClose = () => {
+    reset(); // Reset form when closing modal
+    setAddPatient(false);
+  };
+
+  return (
+    <section className="px-8 h-full flex flex-col overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
+      {/* add patient */}
+      <div className="flex justify-end flex-shrink-0">
+        <Modal open={addPatient} onClose={handleModalClose} title="Add New Patient" size="lg">
+          <form className="px-5" onSubmit={handleSubmit(onSubmit)}>
+            {/* Top Section */}
+            <div className="flex items-center justify-center gap-6">
+              {/* Profile Image Upload */}
+              <div className="w-30 h-28 border-2 border-black/40 rounded-2xl flex flex-col items-center justify-end cursor-pointer">
+                <svg width="43" height="42" viewBox="0 0 43 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0.552979" y="0.188477" width="41.5371" height="41.5371" rx="5" fill="#121212" />
+                  <path
+                    d="M21.3229 11.0674V30.847M31.2127 20.9572H11.4331"
+                    stroke="white"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <label htmlFor="profile" className="text-gray-400 text-xs mb-2 mt-4">
+                  Profile Image
+                </label>
+                <input id="profile" type="file" className="hidden" accept="image/*" {...register("profileImage")} />
+              </div>
+
+              {/* Input fields */}
+              <div className="flex items-center gap-4">
+                <div className="flex flex-col items-center justify-center gap-4">
+                  <TextInput label={"Age"} name="age" register={register} error={errors.age} />
+                  <TextInput label={"Phone Number"} name="phoneNumber" register={register} error={errors.phoneNumber} />
+                </div>
+                <div className="flex flex-col items-center justify-center gap-4">
+                  <TextInput label={"Full Name"} name="fullName" register={register} error={errors.fullName} />
+                  <TextInput label={"Patient Number"} name="patientNumber" register={register} error={errors.patientNumber} />
+                </div>
+              </div>
+            </div>
+
+            <DashedHr className="my-4" />
+
+            {/* Information Box */}
+            <div className="flex justify-between items-center">
+              <div className="space-y-8">
+                <TextInput label={"Disease"} name="disease" register={register} error={errors.disease} />
+                <TextInput
+                  label={"Password"}
+                  name="password"
+                  register={register}
+                  type="password"
+                  error={errors.password}
+                />
+              </div>
+              <Textarea
+                label="Information"
+                name="information"
+                register={register}
+                error={errors.information}
+              />
+            </div>
+            <Button type="submit" varient="primary" className="ml-auto mt-8 flex items-center gap-2">
+              Add Patient
+              <svg width="20" height="20" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M17.75 8.75L21.5 12.5M21.5 12.5L17.75 16.25M21.5 12.5H3.5"
+                  stroke="white"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Button>
+          </form>
+        </Modal>
+
+        <Button varient="primary" className="flex items-center gap-1" onClick={() => setAddPatient(true)}>
+          <svg width="20" height="20" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M8.19336 13H16.3867"
+              stroke="white"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M12.29 17.0967V8.90332"
+              stroke="white"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M9.21751 23.2411H15.3625C20.4833 23.2411 22.5317 21.1928 22.5317 16.072V9.92698C22.5317 4.80615 20.4833 2.75781 15.3625 2.75781H9.21751C4.09667 2.75781 2.04834 4.80615 2.04834 9.92698V16.072C2.04834 21.1928 4.09667 23.2411 9.21751 23.2411Z"
+              stroke="white"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="hidden sm:inline">Add Patient</span>
+          <span className="sm:hidden">Add</span>
+        </Button>
+      </div>
+
+      <div className="flex-shrink-0">
+        <TopMenu selectedPatient={selectedPatientCount} deletePatientModal={deletePatientModal} setDeletePatientModal={setDeletePatientModal} />
+      </div>
+
+      <div className="flex-shrink-0">
+        <DashedHr />
+      </div>
+
+      <div className="flex-shrink-0">
+        <PatientsTitle />
+      </div>
+
+      {/* Scrollable patients list container with proper height calculation */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="space-y-2 pb-20">
+          {patients && patients.length > 0 ? (
+            patients.map((pat) => (
+              <Patient
+                key={pat.id}
+                name={pat.name}
+                device={8}
+                patient={150}
+                usage={25}
+                canceledPatient={25}
+                isChecked={selectedPatientIds.includes(pat.id)}
+                handleCheck={() => handlePatientCheck(pat.id)}
+                patUrl={`/patients/${pat.name.replace(" ", "-")}`}
+              />
+            ))
+          ) : (
+            <div className="flex items-center justify-center h-32 text-gray-500">
+              <p>There is No Patient Available!</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

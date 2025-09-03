@@ -4,28 +4,28 @@ import Modal from "../UI/Modal";
 import Select from "../UI/Select";
 import { specialtyOptions, availabilityOptions, experienceOptions } from "../constant";
 import Drawer from "../UI/Drawer";
-import { useLocation } from "react-router-dom";
-import useDoctorPage from "../hooks/useDoctorPage";
+import { useDoctorPage, usePatientPage } from "../hooks/useLocationPage";
 
 const selectOptions = [
   {
     value: 100,
-    name: "Last 100 Patient",
+    name: "Last 100",
   },
   {
     value: 80,
-    name: "Last 80 Patient",
+    name: "Last 80",
   },
   {
     value: 50,
-    name: "Last 50 Patient",
+    name: "Last 50",
   },
 ];
 
-export default function TopMenu({ selectedDoc, deleteDocModal, setDeleteDocModal }) {
-  const isDoctorPage = useDoctorPage()
+export default function TopMenu({ selectedCount, deleteModal, setDeleteModal }) {
+  const isDoctorPage = useDoctorPage();
+  const isPatientPage = usePatientPage();
 
-  const [lastDoctor, setLastDoctor] = useState(selectOptions[0]);
+  const [last, setLast] = useState(selectOptions[0]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   // Filter states
@@ -75,16 +75,18 @@ export default function TopMenu({ selectedDoc, deleteDocModal, setDeleteDocModal
 
   return (
     <>
-      <div className="flex flex-col gap-8 xl:gap-0  xl:flex-row xl:items-center justify-between my-8">
+      <div className="flex flex-col gap-8 xl:gap-0  xl:flex-row xl:items-center justify-between my-8">
         {/* title & delete btn */}
         <div className="flex gap-4">
-          <h2 className="text-xl font-bold">{isDoctorPage ? "Doctors" : "Devices"} List</h2>
-          {selectedDoc > 0 && (
+          <h2 className="text-xl font-bold">
+            {isDoctorPage ? "Doctors" : isPatientPage ? "Patients" : "Devices"} List
+          </h2>
+          {selectedCount > 0 && (
             <>
-              <Modal open={deleteDocModal} onClose={() => setDeleteDocModal(false)}>
+              <Modal open={deleteModal} onClose={() => setDeleteModal(false)}>
                 <div className="w-full flex flex-col gap-6 items-center">
                   <div className="border-3 p-4 rounded-full">
-                    <svg width="84" height="84" viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg width="84" height="84" viewBox="0 0 0 84" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
                         d="M73.7451 18.305C68.1101 17.745 62.4751 17.325 56.8051 17.01V16.975L56.0351 12.425C55.5101 9.205 54.7401 4.375 46.5501 4.375H37.3801C29.2251 4.375 28.4551 8.995 27.8951 12.39L27.1601 16.87C23.9051 17.08 20.6501 17.29 17.3951 17.605L10.2551 18.305C8.78506 18.445 7.73506 19.74 7.87506 21.175C8.01506 22.61 9.27506 23.66 10.7451 23.52L17.8851 22.82C36.2251 21 54.7051 21.7 73.2551 23.555C73.3601 23.555 73.4301 23.555 73.5351 23.555C74.8651 23.555 76.0201 22.54 76.1601 21.175C76.2651 19.74 75.2151 18.445 73.7451 18.305Z"
                         fill="#121212"
@@ -109,11 +111,14 @@ export default function TopMenu({ selectedDoc, deleteDocModal, setDeleteDocModal
                     </svg>
                   </div>
                   <div>
-                    <h5 className="font-semibold text-xl">You Want To Delete {selectedDoc} Doctor</h5>
+                    <h5 className="font-semibold text-xl">
+                      You Want To Delete {selectedCount} {isDoctorPage ? "Doctor" : "Patient"}
+                      {selectedCount >= 2 && "s"}
+                    </h5>
                     <p className="font-light text-sm">Are you sure?</p>
                   </div>
                   <div className="flex gap-4">
-                    <Button varient="outline" onClick={() => setDeleteDocModal(false)} className="!px-2 !py-1.5">
+                    <Button varient="outline" onClick={() => setDeleteModal(false)} className="!px-2 !py-1.5">
                       Cancel
                     </Button>
                     <Button varient="primary" className="bg-red-500 text-white">
@@ -125,7 +130,7 @@ export default function TopMenu({ selectedDoc, deleteDocModal, setDeleteDocModal
               <Button
                 varient="outline"
                 className="text-red-500 border-red-500 text-xs flex items-center gap-1"
-                onClick={() => setDeleteDocModal(true)}>
+                onClick={() => setDeleteModal(true)}>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
@@ -139,7 +144,8 @@ export default function TopMenu({ selectedDoc, deleteDocModal, setDeleteDocModal
                     d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
                   />
                 </svg>
-                Delete {selectedDoc} Doctor{selectedDoc >= 2 && "s"}
+                Delete {selectedCount} {isDoctorPage ? "Doctor" : "Patient"}
+                {selectedCount >= 2 && "s"}
               </Button>
             </>
           )}
@@ -148,14 +154,14 @@ export default function TopMenu({ selectedDoc, deleteDocModal, setDeleteDocModal
         <div className="flex items-center justify-between gap-2">
           <input
             type="text"
-            placeholder={`search for ${isDoctorPage ? "doctors" : "devices"}`}
-            className="p-2 w-lg border border-gray-400 outline-none text-sm focus:border-gray-200  duration-150 rounded-lg"
+            placeholder={`search for ${isDoctorPage ? "doctors" : "patients"}`}
+            className="p-2 w-lg border border-gray-400 outline-none text-sm focus:border-gray-200  duration-150 rounded-lg"
           />
           {isDoctorPage && (
             <Select
               options={selectOptions}
-              value={lastDoctor}
-              setValue={setLastDoctor}
+              value={last}
+              setValue={setLast}
               className="text-xs border rounded-lg p-2.5"
             />
           )}

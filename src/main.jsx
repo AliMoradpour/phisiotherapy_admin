@@ -14,6 +14,7 @@ import ProtectedRoute from "./ProtectedRoute.jsx";
 import { Provider } from "react-redux";
 import store from "./redux/store.js";
 import Auth from "./pages/auth/Auth.jsx";
+import Patients from "./pages/patients/Patients.jsx";
 
 const router = createBrowserRouter([
   {
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Overview /> },
       { path: "doctors", element: <Doctors /> },
+      { path: "patients", element: <Patients /> },
       { path: "doctors/:doctorName", element: <DoctorProfile /> },
       { path: "devices", element: <Devices /> },
       { path: "subscription", element: <Subscription /> },

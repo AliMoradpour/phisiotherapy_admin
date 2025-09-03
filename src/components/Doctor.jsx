@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
 import Device from "./Device";
-import useDoctorPage from "../hooks/useDoctorPage";
+import { useDoctorPage } from "../hooks/useLocationPage";
 
 export default function Doctor({ name, device, patient, usage, canceledPatient, isChecked, handleCheck, docUrl }) {
   const navigate = useNavigate();

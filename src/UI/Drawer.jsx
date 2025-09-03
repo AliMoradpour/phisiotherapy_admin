@@ -1,6 +1,5 @@
-import { useLocation } from "react-router-dom";
 import Button from "./Button";
-import useDoctorPage from "../hooks/useDoctorPage";
+import {useDoctorPage} from "../hooks/useLocationPage";
 
 export default function Drawer({
   isDrawerOpen,
@@ -21,7 +20,7 @@ export default function Drawer({
   toggleExperience,
   toggleAvailability,
 }) {
-  const isDoctorPage = useDoctorPage()
+  const isDoctorPage = useDoctorPage();
 
   return (
     <div

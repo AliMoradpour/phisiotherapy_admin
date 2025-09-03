@@ -1,8 +1,7 @@
 import { useState } from "react";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
-import useDoctorPage from "../hooks/useDoctorPage";
-import { useLocation } from "react-router-dom";
+import {useDoctorPage} from "../hooks/useLocationPage"
 
 export default function Device({ isToggled, setIsToggled, name, doctorUsing, deviceID, usage }) {
   const isDoctorPage = useDoctorPage();

@@ -1,4 +1,4 @@
-import useDoctorPage from "../../../hooks/useDoctorPage";
+import { useDoctorPage } from "../../../hooks/useLocationPage";
 
 export default function DeviceTitle() {
   const isDoctorPage = useDoctorPage();
