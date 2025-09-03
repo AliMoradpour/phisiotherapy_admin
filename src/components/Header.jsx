@@ -24,7 +24,7 @@ export const UserInfo = () => {
         <p dir="rtl">{toLocalDateString()}</p>
       </div>
       <div className="flex items-center gap-2 cursor-pointer p-1 rounded-lg hover:bg-gray-100">
-        <p className="font-semibold text-xs uppercase">{currentUser.role} {currentUser.name}</p>
+        <p className="font-semibold text-sm">{currentUser.role === "doctor" ? <span className="text-xs font-extralight">Dr.</span>: <span></span>} {currentUser.name}</p>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"

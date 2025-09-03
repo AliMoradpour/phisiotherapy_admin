@@ -195,8 +195,8 @@ export default function Doctors() {
       </div>
 
       {/* Scrollable doctors list container with proper height calculation */}
-      <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
-        <div className="space-y-2 p-4 pb-20">
+      <div className="flex-1 overflow-y-auto">
+        <div className="space-y-2 pb-20">
           {doctors && doctors.length > 0 ? (
             doctors.map((doc) => (
               <Doctor
