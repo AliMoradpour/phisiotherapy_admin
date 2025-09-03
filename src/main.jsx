@@ -11,9 +11,9 @@ import Devices from "./pages/Devices/Devices.jsx";
 import Subscription from "./pages/subscription/Subscription.jsx";
 import AboutUs from "./pages/aboutus/AboutUs.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
-import Login from "./pages/auth/Login.jsx";
 import { Provider } from "react-redux";
 import store from "./redux/store.js";
+import Auth from "./pages/auth/Auth.jsx";
 
 const router = createBrowserRouter([
   {
@@ -32,7 +32,7 @@ const router = createBrowserRouter([
       { path: "about-us", element: <AboutUs /> },
     ],
   },
-  { path: "/login", element: <Login /> },
+  { path: "/auth", element: <Auth /> },
   { path: "*", element: <NotFound /> },
 ]);
 

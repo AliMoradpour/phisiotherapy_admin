@@ -7,8 +7,8 @@ export default function NotFound() {
       <div className="absolute bottom-0 right-0 w-full h-screen">
         <svg className="w-full h-full" viewBox="0 0 1570 1018" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path
-            fill-rule="evenodd"
-            clip-rule="evenodd"
+            fillRule="evenodd"
+            clipRule="evenodd"
             d="M1186.1 1379.69C1650.41 1413.38 1774.22 977.921 2158.71 947.765C2369.19 931.256 2800.32 949.709 2660.06 333.268C2567.79 -64.4334 2110.11 -94.2003 1707.51 182.039C1585.31 246.795 1478 250.051 1355.04 224.975C1232.07 199.898 1042.85 30.153 759.508 34.5012C-93.1685 47.5881 -552.749 1253.52 1186.1 1379.69Z"
             fill="#121212"
           />

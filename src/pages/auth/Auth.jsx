@@ -1,27 +1,45 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import * as yup from "yup";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+
 import { login } from "../../redux/slices/userSlice";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../../UI/Button";
 
-export default function Login() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+const schema = yup.object({
+  username: yup.string().required("Username is Required!"),
+  password: yup.string().required("Password is Required!"),
+});
+
+export default function Auth() {
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(schema),
+  });
+
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const dispatch = useDispatch();
   const { error, currentUser } = useSelector((state) => state.user);
-
   const navigate = useNavigate();
 
-  const handleLogin = () => {
+  const onSubmit = async (data) => {
     setIsLoading(true);
-    dispatch(login({ username, password }));
-
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
+    try {
+      await dispatch(login({ username: data.username, password: data.password }));
+    } catch (error) {
+      console.error("Login error:", error);
+    } finally {
+      setTimeout(() => {
+        setIsLoading(false);
+      }, 1500);
+    }
   };
 
   useEffect(() => {
@@ -31,9 +49,9 @@ export default function Login() {
   }, [currentUser, navigate]);
 
   return (
-    <div className="min-h-screen bg-[#EFEFEF] flex items-center justify-center p-4">
-      {/* Background Elements */}
-      <div className="absolute bottom-0 overflow-hidden">
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background Decorative SVG */}
+      <div className="absolute bottom-0 left-0 right-0 opacity-20 pointer-events-none">
         <svg width="1920" height="592" viewBox="0 0 1920 592" fill="none" xmlns="http://www.w3.org/2000/svg">
           <g opacity="0.2" clipPath="url(#clip0_222_331)">
             <path
@@ -177,99 +195,103 @@ export default function Login() {
         </svg>
       </div>
 
-      <div className="relative w-full max-w-md">
-        <div className="my-10">
-          <h1 className="font-bold text-3xl">Welcome! ,</h1>
-          <h5>Let's Get You In</h5>
+      <div className="relative w-full max-w-md z-10">
+        <div className="mb-8">
+          <h1 className="font-bold text-3xl text-gray-800">Welcome!</h1>
+          <h5 className="text-gray-600 mt-2">Let's Get You In</h5>
         </div>
+
         {/* Login Card */}
-        <div className="bg-white rounded-2xl">
-          {/* Form */}
-          <div className="space-y-6 p-8">
-            {/* Email Input */}
-            <div className="space-y-2">
-              <input
-                type="text"
-                placeholder="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full pl-4 pr-4 py-3 text-black bg-[#efefef] rounded-lg placeholder:text-sm"
-                required
-              />
-            </div>
-
-            {/* Password Input */}
-            <div className="space-y-2">
-              <div className="relative">
+        <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+          <form onSubmit={handleSubmit(onSubmit)} className="p-8">
+            <div className="space-y-6">
+              {/* Username Input */}
+              <div className="space-y-2">
                 <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-4 pr-12 py-3 text-black bg-[#efefef] rounded-lg placeholder:text-sm"
-                  required
+                  type="text"
+                  placeholder="Username"
+                  {...register("username")}
+                  className={`w-full px-4 py-3 text-black bg-gray-100 rounded-lg placeholder:text-sm border-2 transition-colors ${
+                    errors.username ? "border-red-500 focus:border-red-500" : "border-transparent focus:border-blue-500"
+                  } focus:outline-none`}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer">
-                  {showPassword ? (
-                    <svg className="size-4" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path
-                        d="M30.1041 12.9625C26.8316 7.81996 22.0433 4.85913 16.9999 4.85913C14.4783 4.85913 12.0274 5.5958 9.78908 6.96996C7.55075 8.3583 5.53909 10.3841 3.89575 12.9625C2.47909 15.1866 2.47909 18.7991 3.89575 21.0233C7.16825 26.18 11.9566 29.1266 16.9999 29.1266C19.5216 29.1266 21.9724 28.39 24.2108 27.0158C26.4491 25.6275 28.4608 23.6016 30.1041 21.0233C31.5208 18.8133 31.5208 15.1866 30.1041 12.9625ZM16.9999 22.7233C13.8266 22.7233 11.2766 20.1591 11.2766 17C11.2766 13.8408 13.8266 11.2766 16.9999 11.2766C20.1733 11.2766 22.7233 13.8408 22.7233 17C22.7233 20.1591 20.1733 22.7233 16.9999 22.7233Z"
-                        fill="#171717"
-                      />
-                      <path
-                        d="M16.9999 12.9482C14.7757 12.9482 12.9624 14.7616 12.9624 16.9999C12.9624 19.2241 14.7757 21.0374 16.9999 21.0374C19.2241 21.0374 21.0516 19.2241 21.0516 16.9999C21.0516 14.7757 19.2241 12.9482 16.9999 12.9482Z"
-                        fill="#171717"
-                      />
-                    </svg>
-                  ) : (
-                    <svg className="size-4" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path
-                        d="M30.1325 13.005C29.7216 12.3533 29.2825 11.7442 28.8291 11.1775C28.305 10.5117 27.3133 10.455 26.7183 11.05L22.4683 15.3C22.78 16.235 22.8366 17.3117 22.5533 18.4308C22.0575 20.4283 20.4425 22.0433 18.445 22.5392C17.3258 22.8225 16.2491 22.7658 15.3141 22.4542C15.3141 22.4542 13.2883 24.48 11.8291 25.9392C11.1208 26.6475 11.3475 27.8942 12.2966 28.2625C13.8125 28.8433 15.385 29.1408 17 29.1408C19.5216 29.1408 21.9725 28.4042 24.2108 27.03C26.4916 25.6133 28.5458 23.5308 30.2033 20.8817C31.5491 18.7425 31.4783 15.1442 30.1325 13.005Z"
-                        fill="#171717"
-                      />
-                      <path
-                        d="M19.8616 14.1382L14.1382 19.8616C13.4157 19.1249 12.9482 18.1049 12.9482 16.9999C12.9482 14.7757 14.7616 12.9482 16.9999 12.9482C18.1049 12.9482 19.1249 13.4157 19.8616 14.1382Z"
-                        fill="#171717"
-                      />
-                      <path
-                        d="M25.8541 8.1458L21.0516 12.9483C20.0174 11.9 18.5866 11.2766 16.9999 11.2766C13.8266 11.2766 11.2766 13.8408 11.2766 17C11.2766 18.5866 11.9141 20.0175 12.9483 21.0516L8.15992 25.8541H8.14575C6.57325 24.5791 5.12825 22.95 3.89575 21.0233C2.47909 18.7991 2.47909 15.1866 3.89575 12.9625C5.53909 10.3841 7.55075 8.3583 9.78908 6.96996C12.0274 5.60996 14.4783 4.85913 16.9999 4.85913C20.1591 4.85913 23.2191 6.0208 25.8541 8.1458Z"
-                        fill="#171717"
-                      />
-                      <path
-                        d="M21.0518 17.0001C21.0518 19.2243 19.2384 21.0518 17.0001 21.0518C16.9151 21.0518 16.8443 21.0518 16.7593 21.0234L21.0234 16.7593C21.0518 16.8443 21.0518 16.9151 21.0518 17.0001Z"
-                        fill="#171717"
-                      />
-                      <path
-                        d="M30.8407 3.15908C30.4158 2.73408 29.7216 2.73408 29.2966 3.15908L3.15908 29.3108C2.73408 29.7358 2.73408 30.4299 3.15908 30.8549C3.37158 31.0533 3.64075 31.1666 3.92408 31.1666C4.20742 31.1666 4.47658 31.0533 4.68908 30.8408L30.8407 4.68908C31.2799 4.26408 31.2799 3.58408 30.8407 3.15908Z"
-                        fill="#171717"
-                      />
-                    </svg>
-                  )}
-                </button>
+                {errors.username && (
+                  <span className="text-red-500 text-xs mt-1 block">• {errors.username?.message}</span>
+                )}
               </div>
+
+              {/* Password Input */}
+              <div className="space-y-2">
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Password"
+                    {...register("password")}
+                    className={`w-full px-4 py-3 text-black bg-gray-100 rounded-lg placeholder:text-sm border-2 transition-colors pr-12 ${
+                      errors.password
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-transparent focus:border-blue-500"
+                    } focus:outline-none`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-gray-800 transition-colors">
+                    {showPassword ? (
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                        />
+                      </svg>
+                    ) : (
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                        />
+                      </svg>
+                    )}
+                  </button>
+                </div>
+                {errors.password && <p className="text-red-500 text-xs">• {errors.password?.message}</p>}
+              </div>
+
+              {/* Forgot Password Link */}
+              <div className="text-left">
+                <Link to="/auth/recovery" className="text-xs text-gray-600 hover:text-blue-600 transition-colors">
+                  Forgot Password?
+                </Link>
+              </div>
+
+              {/* Error Message */}
+              {error && (
+                <div className="bg-red-100 border border-red-300 rounded-lg p-3 text-red-700 text-sm">{error}</div>
+              )}
             </div>
 
-            <Link className="mb-20">
-              <p className="font-extralight text-xs">Forget Password?</p>
-            </Link>
-
-            {/* Error Message */}
-            {error && (
-              <div className="bg-red-500/20 border border-red-500/30 rounded-lg p-3 text-red-200 text-sm">{error}</div>
-            )}
-            <p className="text-xs text-center -mb-6 mt-10">
+            {/* Powered By Text */}
+            <p className="text-xs text-center text-gray-500 mt-6 -mb-4">
               Powered By <span className="font-bold">Partotap Rayan</span>
             </p>
-          </div>
+          </form>
+
           {/* Submit Button */}
           <Button
-            type="button"
-            onClick={handleLogin}
+            type="submit"
             disabled={isLoading}
-            className="w-full bg-black text-white text-xl py-5 rounded-t-none rounded-b-xl disabled:from-gray-600 disabled:to-gray-700  transition-all duration-300 transform disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
+            onClick={handleSubmit(onSubmit)}
+            className="w-full bg-black hover:bg-gray-800 text-white text-lg py-6 rounded-none rounded-b-2xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-black">
             {isLoading ? (
               <div className="flex items-center justify-center space-x-2">
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
