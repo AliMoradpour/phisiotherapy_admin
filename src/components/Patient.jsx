@@ -69,8 +69,8 @@ export default function Patient({ name, isChecked, handleCheck, patUrl, imgSrc, 
 
         {/* Appoinment Situation */}
         <div className="col-span-3">
-          <div className={`text-xs inline-flex px-4 py-1 ${isCanceled ? "text-red-500" : " text-green-500"}`}>
-            {isCanceled ? "Canceled" : <span>Appoinment - {lastApp}</span>}
+          <div className={`text-xs ${isCanceled ? "text-red-500" : " text-green-500"}`}>
+            {isCanceled ? "Canceled Appoinmet" : <span>Appoinment Time: {lastApp}</span>}
           </div>
         </div>
 
