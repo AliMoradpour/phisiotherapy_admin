@@ -75,7 +75,7 @@ export default function TopMenu({ selectedCount, deleteModal, setDeleteModal }) 
 
   return (
     <>
-      <div className="flex flex-col gap-8 xl:gap-0 xl:flex-row xl:items-center justify-between my-8">
+      <div className="flex flex-col gap-8 xl:gap-0 xl:flex-row justify-between my-8">
         {/* title & delete btn */}
         <div className="flex gap-4">
           <h2 className="text-xl font-bold">
