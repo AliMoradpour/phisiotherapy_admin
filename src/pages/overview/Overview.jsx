@@ -47,7 +47,7 @@ export default function Overview() {
             <SubscriptionOverview progress={60} label="Hours Left" />
           </div>
         )}
-        
+
         {/* doctor - Schedule Table */}
         {currentUser?.role == "doctor" && <SchedulingTable />}
 

@@ -51,7 +51,7 @@ export default function Patients() {
   });
 
   const [addPatient, setAddPatient] = useState(false);
-  const [deletePatientModal, setDeletePatientModal] = useState(false);
+  const [deletePatModal, setDeletePatModal] = useState(false);
   const [selectedPatientIds, setSelectedPatientIds] = useState([]);
 
   const handlePatientCheck = (patientId) => {
@@ -64,7 +64,7 @@ export default function Patients() {
     });
   };
 
-  const selectedPatientCount = selectedPatientIds.length;
+  const selectedPatCount = selectedPatientIds.length;
 
   const onSubmit = (data) => {
     console.log("Form Data: ", data);
@@ -183,7 +183,7 @@ export default function Patients() {
       </div>
 
       <div className="flex-shrink-0">
-        <TopMenu selectedPatient={selectedPatientCount} deletePatientModal={deletePatientModal} setDeletePatientModal={setDeletePatientModal} />
+        <TopMenu selectedCount={selectedPatCount} deleteModal={deletePatModal} setDeleteModal={setDeletePatModal} />
       </div>
 
       <div className="flex-shrink-0">

@@ -183,7 +183,7 @@ export default function Doctors() {
       </div>
 
       <div className="flex-shrink-0">
-        <TopMenu selectedDoc={selectedDocCount} deleteDocModal={deleteDocModal} setDeleteDocModal={setDeleteDocModal} />
+        <TopMenu selectedCount={selectedDocCount} deleteModal={deleteDocModal} setDeleteModal={setDeleteDocModal} />
       </div>
 
       <div className="flex-shrink-0">
