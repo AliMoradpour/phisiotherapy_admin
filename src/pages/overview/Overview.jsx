@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 import { UserInfo } from "../../components/Header";
 import DashedHr from "../../UI/DashedHr";
-import DoctorList from "./_components/DoctorList";
+import DoctorList from "./_components/OverviewList";
 import Statistics from "./_components/Statistics";
 import SubscriptionOverview from "./_components/SubscriptionOverview";
-import DoctorsTitle from "../../UI/DoctorsTitle";
 import { useSelector } from "react-redux";
 import SchedulingTable from "./_components/SchedulingTable";
+import TableTitle from "../../UI/TableTitle";
 
 export default function Overview() {
   const { error, currentUser } = useSelector((state) => state.user);
@@ -55,11 +55,11 @@ export default function Overview() {
           <DashedHr />
         </div>
 
-        <section className="flex-1 flex flex-col overflow-hidden" style={{ minHeight: 0 }}>
+        <section className="flex-1 flex flex-col overflow-hidden mt-4" style={{ minHeight: 0 }}>
           {/* title & viewAll BTN */}
           <div className="flex justify-between flex-shrink-0 mb-4">
-            <h2 className="text-xl font-bold">Doctors</h2>
-            <Link to={"/doctors"} className="flex items-center text-xs">
+            <h2 className="text-xl font-bold">{currentUser?.role == "admin" ? "Doctor" : "Patient"}</h2>
+            <Link to={currentUser?.role == "admin" ? "/doctors" : "/patient"} className="flex items-center text-xs">
               View All
               <svg width="18" height="19" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
@@ -76,7 +76,7 @@ export default function Overview() {
           </div>
 
           <div className="flex-shrink-0">
-            <DoctorsTitle />
+            <TableTitle />
           </div>
 
           <div className="flex-1 overflow-y-auto" style={{ minHeight: 0 }}>

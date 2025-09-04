@@ -1,14 +1,15 @@
 import Doctor from "../../../components/Doctor";
 import { useState } from "react";
-import { doctors } from "../../../constant/index";
+import { doctors, patients } from "../../../constant/index";
+import { useSelector } from "react-redux";
 
 export default function DoctorList() {
-  const [selectedDoctorIds, setSelectedDoctorIds] = useState([]);
+  const { error, currentUser } = useSelector((state) => state.user);
+  
+  const [selectedIds, setSelectedIds] = useState([]);
 
-  const handleDoctorCheck = (doctorId) => {
-    setSelectedDoctorIds((prev) =>
-      prev.includes(doctorId) ? prev.filter((id) => id !== doctorId) : [...prev, doctorId]
-    );
+  const handleCheck = (doctorId) => {
+    setSelectedIds((prev) => (prev.includes(doctorId) ? prev.filter((id) => id !== doctorId) : [...prev, doctorId]));
   };
 
   return (
@@ -23,8 +24,8 @@ export default function DoctorList() {
               patient={150}
               usage={25}
               canceledPatient={25}
-              isChecked={selectedDoctorIds.includes(doc.id)}
-              handleCheck={() => handleDoctorCheck(doc.id)}
+              isChecked={selectedIds.includes(doc.id)}
+              handleCheck={() => handleCheck(doc.id)}
               docUrl={`/doctors/${doc.name.replace(" ", "-")}`}
             />
           ))

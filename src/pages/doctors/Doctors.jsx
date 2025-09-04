@@ -8,10 +8,10 @@ import Modal from "../../UI/Modal";
 import Button from "../../UI/Button";
 import DashedHr from "../../UI/DashedHr";
 import Doctor from "../../components/Doctor";
-import DoctorTitle from "../../UI/DoctorsTitle";
 import { doctors } from "../../constant";
 import TextInput from "../../UI/TextInput";
 import Textarea from "../../UI/Textarea";
+import TableTitle from "../../UI/TableTitle";
 
 const schema = yup.object({
   age: yup
@@ -191,7 +191,7 @@ export default function Doctors() {
       </div>
 
       <div className="flex-shrink-0">
-        <DoctorTitle />
+        <TableTitle />
       </div>
 
       {/* Scrollable doctors list container with proper height calculation */}

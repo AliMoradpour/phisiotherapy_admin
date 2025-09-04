@@ -1,5 +1,3 @@
-import { useSelector } from "react-redux";
-
 export const pageTitle = {
   "/doctors": "Doctors",
   "/devices": "Devices",
@@ -50,32 +48,32 @@ export const sidebarTabs = [
           <path
             d="M10.6256 10.87C10.5096 10.86 10.3704 10.86 10.2428 10.87C7.48201 10.79 5.28961 8.84 5.28961 6.44C5.28961 3.99 7.58641 2 10.44 2C13.282 2 15.5904 3.99 15.5904 6.44C15.5788 8.84 13.3864 10.79 10.6256 10.87Z"
             stroke="white"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <path
             opacity="0.4"
             d="M19.0356 4C21.286 4 23.0956 5.57 23.0956 7.5C23.0956 9.39 21.3556 10.93 19.1864 11C19.0936 10.99 18.9892 10.99 18.8848 11"
             stroke="white"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <path
             d="M4.82562 14.56C2.01841 16.18 2.01841 18.82 4.82562 20.43C8.01562 22.27 13.2472 22.27 16.4372 20.43C19.2444 18.81 19.2444 16.17 16.4372 14.56C13.2588 12.73 8.02722 12.73 4.82562 14.56Z"
             stroke="white"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <path
             opacity="0.4"
             d="M21.2744 20C22.1096 19.85 22.8984 19.56 23.548 19.13C25.3576 17.96 25.3576 16.03 23.548 14.86C22.91 14.44 22.1328 14.16 21.3092 14"
             stroke="#121212"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -190,18 +188,18 @@ export const sidebarTabs = [
             opacity="0.34"
             d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z"
             stroke="white"
-            stroke-width="1.5"
-            stroke-miterlimit="10"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.5"
+            strokeMiterlimit="10"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <path
             d="M2 12.8801V11.1201C2 10.0801 2.85 9.22006 3.9 9.22006C5.71 9.22006 6.45 7.94006 5.54 6.37006C5.02 5.47006 5.33 4.30006 6.24 3.78006L7.97 2.79006C8.76 2.32006 9.78 2.60006 10.25 3.39006L10.36 3.58006C11.26 5.15006 12.74 5.15006 13.65 3.58006L13.76 3.39006C14.23 2.60006 15.25 2.32006 16.04 2.79006L17.77 3.78006C18.68 4.30006 18.99 5.47006 18.47 6.37006C17.56 7.94006 18.3 9.22006 20.11 9.22006C21.15 9.22006 22.01 10.0701 22.01 11.1201V12.8801C22.01 13.9201 21.16 14.7801 20.11 14.7801C18.3 14.7801 17.56 16.0601 18.47 17.6301C18.99 18.5401 18.68 19.7001 17.77 20.2201L16.04 21.2101C15.25 21.6801 14.23 21.4001 13.76 20.6101L13.65 20.4201C12.75 18.8501 11.27 18.8501 10.36 20.4201L10.25 20.6101C9.78 21.4001 8.76 21.6801 7.97 21.2101L6.24 20.2201C5.33 19.7001 5.02 18.5301 5.54 17.6301C6.45 16.0601 5.71 14.7801 3.9 14.7801C2.85 14.7801 2 13.9201 2 12.8801Z"
             stroke="white"
-            stroke-width="1.5"
-            stroke-miterlimit="10"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.5"
+            strokeMiterlimit="10"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -383,94 +381,107 @@ export const doctors = [
     email: "emilia.markson@example.com",
   },
 ];
+
 export const patients = [
   {
     id: 1,
-    name: "Will Smith",
+    name: "Ali Reza",
+    pain: "Knee Joint Pain",
+    lastAppoinment: "10:30",
+    isCanceled: true,
     location: "Tehran, Iran",
-    phone: "+98 912 345 6781",
-    officePhone: "+98 21 1234 5678",
-    email: "will.smith@example.com",
+    age: 48,
+    imgSrc: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?fm=jpg&q=60&w=1000",
   },
   {
     id: 2,
-    name: "John Doe",
-    location: "Mashhad, Iran",
-    phone: "+98 912 345 6782",
-    officePhone: "+98 51 1234 5678",
-    email: "john.doe@example.com",
+    name: "Sara Hosseini",
+    pain: "Lower Back Pain",
+    lastAppoinment: "14:00",
+    isCanceled: false,
+    location: "Shiraz, Iran",
+    age: 35,
+    imgSrc: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?fm=jpg&q=60&w=1000",
   },
   {
     id: 3,
-    name: "Jane Smith",
+    name: "Mehdi Karimi",
+    pain: "Shoulder Pain",
+    lastAppoinment: "09:15",
+    isCanceled: false,
     location: "Isfahan, Iran",
-    phone: "+98 912 345 6783",
-    officePhone: "+98 31 1234 5678",
-    email: "jane.smith@example.com",
+    age: 42,
+    imgSrc: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?fm=jpg&q=60&w=1000",
   },
   {
     id: 4,
-    name: "Mike Johnson",
-    location: "Shiraz, Iran",
-    phone: "+98 912 345 6784",
-    officePhone: "+98 71 1234 5678",
-    email: "mike.johnson@example.com",
+    name: "Narges Ahmadi",
+    pain: "Migraine",
+    lastAppoinment: "11:45",
+    isCanceled: true,
+    location: "Tabriz, Iran",
+    age: 29,
+    imgSrc: "https://images.unsplash.com/photo-1520813792240-56fc4a3765a7?fm=jpg&q=60&w=1000",
   },
   {
     id: 5,
-    name: "Sarah Wilson",
-    location: "Tabriz, Iran",
-    phone: "+98 912 345 6785",
-    officePhone: "+98 41 1234 5678",
-    email: "sarah.wilson@example.com",
+    name: "Hossein Shams",
+    pain: "Neck Stiffness",
+    lastAppoinment: "16:20",
+    isCanceled: false,
+    location: "Mashhad, Iran",
+    age: 51,
+    imgSrc: "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?fm=jpg&q=60&w=1000",
   },
   {
     id: 6,
-    name: "David Brown",
-    location: "Karaj, Iran",
-    phone: "+98 912 345 6786",
-    officePhone: "+98 26 1234 5678",
-    email: "david.brown@example.com",
+    name: "Fatemeh Mohammadi",
+    pain: "Ankle Sprain",
+    lastAppoinment: "13:10",
+    isCanceled: false,
+    location: "Qom, Iran",
+    age: 22,
+    imgSrc: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?fm=jpg&q=60&w=1000",
   },
   {
     id: 7,
-    name: "Lisa Davis",
-    location: "Ahvaz, Iran",
-    phone: "+98 912 345 6787",
-    officePhone: "+98 61 1234 5678",
-    email: "lisa.davis@example.com",
+    name: "Reza Jafari",
+    pain: "Elbow Pain",
+    lastAppoinment: "15:45",
+    isCanceled: true,
+    location: "Kerman, Iran",
+    age: 38,
+    imgSrc: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?fm=jpg&q=60&w=1000",
   },
   {
     id: 8,
-    name: "Tom Wilson",
-    location: "Qom, Iran",
-    phone: "+98 912 345 6788",
-    officePhone: "+98 25 1234 5678",
-    email: "tom.wilson@example.com",
+    name: "Maryam Ghasemi",
+    pain: "Chronic Fatigue",
+    lastAppoinment: "08:50",
+    isCanceled: false,
+    location: "Rasht, Iran",
+    age: 33,
+    imgSrc: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?fm=jpg&q=60&w=1000",
   },
   {
     id: 9,
-    name: "Emily Clark",
-    location: "Kermanshah, Iran",
-    phone: "+98 912 345 6789",
-    officePhone: "+98 83 1234 5678",
-    email: "emily.clark@example.com",
+    name: "Omid Rahmani",
+    pain: "Hip Joint Pain",
+    lastAppoinment: "12:25",
+    isCanceled: false,
+    location: "Ahvaz, Iran",
+    age: 47,
+    imgSrc: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?fm=jpg&q=60&w=1000",
   },
   {
     id: 10,
-    name: "Robert Taylor",
-    location: "Rasht, Iran",
-    phone: "+98 912 345 6790",
-    officePhone: "+98 13 1234 5678",
-    email: "robert.taylor@example.com",
-  },
-  {
-    id: 11,
-    name: "Emilia Markson",
+    name: "Zahra Tavakoli",
+    pain: "Wrist Pain",
+    lastAppoinment: "17:30",
+    isCanceled: true,
     location: "Yazd, Iran",
-    phone: "+98 912 345 6791",
-    officePhone: "+98 35 1234 5678",
-    email: "emilia.markson@example.com",
+    age: 27,
+    imgSrc: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?fm=jpg&q=60&w=1000",
   },
 ];
 

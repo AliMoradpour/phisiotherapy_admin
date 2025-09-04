@@ -11,7 +11,7 @@ import Patient from "../../components/Patient";
 import { patients } from "../../constant";
 import TextInput from "../../UI/TextInput";
 import Textarea from "../../UI/Textarea";
-import PatientsTitle from "../../UI/DoctorsTitle";
+import TableTitle from "../../UI/TableTitle";
 
 const schema = yup.object({
   age: yup
@@ -191,7 +191,7 @@ export default function Patients() {
       </div>
 
       <div className="flex-shrink-0">
-        <PatientsTitle />
+        <TableTitle />
       </div>
 
       {/* Scrollable patients list container with proper height calculation */}
@@ -202,10 +202,12 @@ export default function Patients() {
               <Patient
                 key={pat.id}
                 name={pat.name}
-                device={8}
-                patient={150}
-                usage={25}
-                canceledPatient={25}
+                imgSrc={pat.imgSrc}
+                isCanceled={pat.isCanceled}
+                lastApp={pat.lastAppoinment}
+                age={pat.age}
+                location={pat.location}
+                pain={pat.pain}
                 isChecked={selectedPatientIds.includes(pat.id)}
                 handleCheck={() => handlePatientCheck(pat.id)}
                 patUrl={`/patients/${pat.name.replace(" ", "-")}`}

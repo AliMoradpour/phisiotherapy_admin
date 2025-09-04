@@ -4,7 +4,7 @@ import Button from "../UI/Button";
 import Modal from "../UI/Modal";
 import { usePatientPage } from "../hooks/useLocationPage";
 
-export default function Patient({ name, device, patient, usage, isChecked, handleCheck, patUrl }) {
+export default function Patient({ name, isChecked, handleCheck, patUrl, imgSrc, pain, lastApp, isCanceled }) {
   const navigate = useNavigate();
   const isPatientPage = usePatientPage();
 
@@ -60,44 +60,23 @@ export default function Patient({ name, device, patient, usage, isChecked, handl
         </div>
 
         {/* Patient profile & name - 4 columns */}
-        <div className="col-span-4 flex items-center gap-3">
-          <img
-            src="assets/patientProfile.jpg"
-            alt="patient Image"
-            className="w-10 h-10 rounded-full flex-shrink-0 object-cover"
-          />
-          <p className="text-sm font-bold truncate">
-            <span className="text-xs font-light mr-1">Patient</span>
-            {name}
-          </p>
+        <div className="col-span-3 flex items-center gap-3">
+          <img src={imgSrc} alt="patient Image" className="w-10 h-10 rounded-full flex-shrink-0 object-cover" />
+          <p className="text-sm font-bold truncate">{name}</p>
         </div>
+        {/* space */}
+        <div className="col-span-1"></div>
 
-        {/* Device number - 1 column */}
-        <div className="col-span-1 flex items-center justify-center gap-1">
-          <svg width="18" height="18" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              opacity="0.4"
-              d="M22.47 6.91V13.41H2.5V6.91C2.5 4.48 4.48 2.5 6.91 2.5H18.06C20.49 2.5 22.47 4.48 22.47 6.91Z"
-              fill="currentColor"
-            />
-            <path
-              d="M2.5 13.4199V13.6199C2.5 16.0599 4.48 18.0299 6.91 18.0299H10.75C11.3 18.0299 11.75 18.4799 11.75 19.0299V19.9999C11.75 20.5499 11.3 20.9999 10.75 20.9999H8.33C7.92 20.9999 7.58 21.3399 7.58 21.7499C7.58 22.1599 7.91 22.4999 8.33 22.4999H16.68C17.09 22.4999 17.43 22.1599 17.43 21.7499C17.43 21.3399 17.09 20.9999 16.68 20.9999H14.26C13.71 20.9999 13.26 20.5499 13.26 19.9999V19.0299C13.26 18.4799 13.71 18.0299 14.26 18.0299H18.07C20.51 18.0299 22.48 16.0499 22.48 13.6199V13.4199H2.5Z"
-              fill="currentColor"
-            />
-          </svg>
-          <p className="font-bold text-sm">{device}</p>
-        </div>
-
-        {/* Usage - 2 columns */}
-        <div className={`col-span-2 flex flex-col items-center `}>
-          <span className={`${isChecked ? "text-white" : " text-black"} text-sm font-medium`}>{usage}%</span>
-          <div className="w-12 h-1 bg-gray-400 rounded-full mt-1">
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                usage > 80 ? "bg-red-500" : usage > 60 ? "bg-yellow-500" : "bg-green-500"
-              }`}
-              style={{ width: `${usage}%` }}></div>
+        {/* Appoinment Situation */}
+        <div className="col-span-3">
+          <div className={`text-xs inline-flex px-4 py-1 ${isCanceled ? "text-red-500" : " text-green-500"}`}>
+            {isCanceled ? "Canceled" : <span>Appoinment - {lastApp}</span>}
           </div>
+        </div>
+
+        {/* pain */}
+        <div className="col-span-2">
+          <p className="text-xs border px-2 py-1 inline-flex rounded-lg">{pain}</p>
         </div>
 
         {/* === Modals === */}
