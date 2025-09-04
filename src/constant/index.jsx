@@ -1,5 +1,6 @@
 export const pageTitle = {
   "/doctors": "Doctors",
+  "/patients": "Patients",
   "/devices": "Devices",
   "/subscription": "Subscription",
   "/about-us": "About Us",

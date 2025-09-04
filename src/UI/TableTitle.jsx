@@ -1,5 +1,5 @@
 import { useSelector } from "react-redux";
-import { useDoctorPage } from "../hooks/useLocationPage";
+import { useDoctorPage, usePatientPage } from "../hooks/useLocationPage";
 
 export default function TableTitle() {
   const isDoctorPage = useDoctorPage();
@@ -37,16 +37,26 @@ export default function TableTitle() {
       )}
 
       {/* Canceled Patients - 2 columns (conditional) */}
-      {(currentUser?.role === "admin") && isDoctorPage && (
+      {currentUser?.role === "admin" && isDoctorPage && (
         <div className="col-span-2 flex justify-center">
           <p>Canceled</p>
         </div>
       )}
 
-      {/* Usage - 2 columns (4 when not on doctors page) */}
-      <div className={`${isDoctorPage ? "col-span-2" : "col-span-4"} flex justify-center`}>
-        <p>Usage %</p>
-      </div>
+      {currentUser?.role === "admin" ? (
+        <>
+          {/* Usage - 2 columns (4 when not on doctors page) */}
+          <div className={`${isDoctorPage ? "col-span-2" : "col-span-4"} flex justify-center`}>
+            <p>Usage %</p>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="col-span-4 flex justify-center">
+            <p>Pain</p>
+          </div>
+        </>
+      )}
 
       {/* Action space - 1 column */}
       <div className="col-span-1"></div>

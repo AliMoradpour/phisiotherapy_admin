@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { UserInfo } from "../../components/Header";
 import DashedHr from "../../UI/DashedHr";
-import DoctorList from "./_components/OverviewList";
+import OverviewList from "./_components/OverviewList";
 import Statistics from "./_components/Statistics";
 import SubscriptionOverview from "./_components/SubscriptionOverview";
 import { useSelector } from "react-redux";
@@ -59,7 +59,7 @@ export default function Overview() {
           {/* title & viewAll BTN */}
           <div className="flex justify-between flex-shrink-0 mb-4">
             <h2 className="text-xl font-bold">{currentUser?.role == "admin" ? "Doctor" : "Patient"}</h2>
-            <Link to={currentUser?.role == "admin" ? "/doctors" : "/patient"} className="flex items-center text-xs">
+            <Link to={currentUser?.role == "admin" ? "/doctors" : "/patients"} className="flex items-center text-xs">
               View All
               <svg width="18" height="19" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
@@ -81,7 +81,7 @@ export default function Overview() {
 
           <div className="flex-1 overflow-y-auto" style={{ minHeight: 0 }}>
             <div className="pb-8">
-              <DoctorList />
+              <OverviewList />
             </div>
           </div>
         </section>
