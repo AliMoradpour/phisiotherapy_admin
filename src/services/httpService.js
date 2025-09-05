@@ -7,26 +7,25 @@ const app = axios.create({
 export const setupInterceptors = (store) => {
   app.interceptors.request.use(
     (config) => {
-      const state = store.getState();
-      const token = state.user?.token;
-      if (token) config.headers.Authorization = `Bearer ${token}`;
+      const token = store.getState().user?.token;
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
       return config;
     },
     (error) => Promise.reject(error)
   );
-};
 
-app.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      console.error("Unauthorized! Please log in again.");
-      store.dispatch({ type: "user/logout" });
-      window.location.href = "/auth";
+  app.interceptors.response.use(
+    (response) => response,
+    (error) => {
+      if (error.response?.status === 401) {
+        console.error("Unauthorized! Please log in again.");
+      }
+      return Promise.reject(error);
     }
-    return Promise.reject(error);
-  }
-);
+  );
+};
 
 const http = {
   get: (url, config) => app.get(url, config),

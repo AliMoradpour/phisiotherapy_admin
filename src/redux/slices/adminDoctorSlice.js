@@ -1,25 +1,48 @@
-// src/redux/slices/adminDoctorSlice.js
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { getAllDoctorsApi } from "../../services/adminService";
+import { getAllDoctorsApi, addDoctorApi } from "../../services/adminService";
 
-const initialState = {
-  loading: false,
-  doctors: [],
-  error: null,
-};
-
-// Async thunk for fetching doctors as admin
 export const fetchAdminDoctors = createAsyncThunk(
   "adminDoctor/fetchAdminDoctors",
   async (_, { rejectWithValue }) => {
     try {
       const res = await getAllDoctorsApi();
-      return res.data; // assume API returns array of doctors
+      return res.data;
     } catch (err) {
       return rejectWithValue(err.response?.data?.detail || "Failed to fetch doctors");
     }
   }
 );
+
+export const addDoctor = createAsyncThunk(
+  "adminDoctor/addDoctor",
+  async (formData, { rejectWithValue }) => {
+    try {
+      const res = await addDoctorApi(formData);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.detail || "Failed to add doctor");
+    }
+  }
+);
+
+export const deleteAdminDoctors = createAsyncThunk(
+  "adminDoctor/deleteAdminDoctors",
+  async (doctorIds, { dispatch, rejectWithValue }) => {
+    try {
+      await deleteDoctorsApi(doctorIds);
+      dispatch(fetchAdminDoctors());
+      return doctorIds;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.detail || "Failed to delete doctors");
+    }
+  }
+);
+
+const initialState = {
+  doctors: [],
+  loading: false,
+  error: null,
+};
 
 const adminDoctorSlice = createSlice({
   name: "adminDoctor",
@@ -36,6 +59,18 @@ const adminDoctorSlice = createSlice({
         state.doctors = action.payload;
       })
       .addCase(fetchAdminDoctors.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(addDoctor.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(addDoctor.fulfilled, (state, action) => {
+        state.loading = false;
+        state.doctors.push(action.payload);
+      })
+      .addCase(addDoctor.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

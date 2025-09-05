@@ -12,9 +12,12 @@ import Subscription from "./pages/subscription/Subscription.jsx";
 import AboutUs from "./pages/aboutus/AboutUs.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import { Provider } from "react-redux";
+import { setupInterceptors } from "./services/httpService.js";
 import store from "./redux/store.js";
 import Auth from "./pages/auth/Auth.jsx";
 import Patients from "./pages/patients/Patients.jsx";
+
+setupInterceptors(store);
 
 const router = createBrowserRouter([
   {

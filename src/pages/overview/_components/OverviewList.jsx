@@ -1,11 +1,12 @@
 import Doctor from "../../../components/Doctor";
 import Patient from "../../../components/Patient";
 import { useState } from "react";
-import { doctors, patients } from "../../../constant/index";
+import { patients } from "../../../constant/index";
 import { useSelector } from "react-redux";
 
 export default function OverviewList() {
-  const { role,doctors } = useSelector((state) => state.user);
+  const { role } = useSelector((state) => state.user);
+  const { doctors } = useSelector((state) => state.doctor);
   console.log(doctors);
   
 
