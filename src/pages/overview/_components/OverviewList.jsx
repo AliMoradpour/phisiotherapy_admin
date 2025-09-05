@@ -5,7 +5,9 @@ import { doctors, patients } from "../../../constant/index";
 import { useSelector } from "react-redux";
 
 export default function OverviewList() {
-  const { error, currentUser } = useSelector((state) => state.user);
+  const { role,doctors } = useSelector((state) => state.user);
+  console.log(doctors);
+  
 
   const [selectedIds, setSelectedIds] = useState([]);
 
@@ -15,7 +17,7 @@ export default function OverviewList() {
     );
   };
 
-  if (currentUser?.role === "admin") {
+  if (role === "admin") {
     return (
       <AdminList 
         selectedIds={selectedIds} 
@@ -25,7 +27,7 @@ export default function OverviewList() {
     );
   }
   
-  if (currentUser?.role === "doctor") {
+  if (role === "doctor") {
     return (
       <DoctorList 
         selectedIds={selectedIds} 
@@ -37,7 +39,7 @@ export default function OverviewList() {
   
   return (
     <div className="flex items-center justify-center h-32 text-gray-500">
-      <p>There is No {currentUser?.role} Available!</p>
+      <p>There is No {role} Available!</p>
     </div>
   );
 }

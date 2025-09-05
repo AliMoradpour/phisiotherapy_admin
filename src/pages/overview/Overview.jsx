@@ -9,7 +9,7 @@ import SchedulingTable from "./_components/SchedulingTable";
 import TableTitle from "../../UI/TableTitle";
 
 export default function Overview() {
-  const { error, currentUser } = useSelector((state) => state.user);
+  const { role } = useSelector((state) => state.user);
 
   return (
     <div className="grid grid-cols-12 h-screen overflow-hidden">
@@ -23,7 +23,7 @@ export default function Overview() {
         </div>
 
         {/* admin - title */}
-        {currentUser?.role == "admin" && (
+        {role == "admin" && (
           <div className="flex items-end gap-2 flex-shrink-0">
             <h2 className="text-xl font-bold">Subscription</h2>
             <p className="text-sm text-gray-600">
@@ -33,14 +33,14 @@ export default function Overview() {
         )}
 
         {/* doctor - title */}
-        {currentUser?.role == "doctor" && (
+        {role == "doctor" && (
           <div className="flex items-end gap-2 flex-shrink-0 my-4">
             <h2 className="text-xl font-bold">Today Schedule</h2>
           </div>
         )}
 
         {/* admin - subscription Detail */}
-        {currentUser?.role == "admin" && (
+        {role == "admin" && (
           <div className="flex items-center justify-around flex-shrink-0">
             <SubscriptionOverview progress={20} label="Device Left" />
             <SubscriptionOverview progress={90} label="Patient Left" />
@@ -49,7 +49,7 @@ export default function Overview() {
         )}
 
         {/* doctor - Schedule Table */}
-        {currentUser?.role == "doctor" && <SchedulingTable />}
+        {role == "doctor" && <SchedulingTable />}
 
         <div className="flex-shrink-0">
           <DashedHr />
@@ -58,8 +58,8 @@ export default function Overview() {
         <section className="flex-1 flex flex-col overflow-hidden mt-4" style={{ minHeight: 0 }}>
           {/* title & viewAll BTN */}
           <div className="flex justify-between flex-shrink-0 mb-4">
-            <h2 className="text-xl font-bold">{currentUser?.role == "admin" ? "Doctor" : "Patient"}</h2>
-            <Link to={currentUser?.role == "admin" ? "/doctors" : "/patients"} className="flex items-center text-xs">
+            <h2 className="text-xl font-bold">{role == "admin" ? "Doctor" : "Patient"}</h2>
+            <Link to={role == "admin" ? "/doctors" : "/patients"} className="flex items-center text-xs">
               View All
               <svg width="18" height="19" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path

@@ -9,7 +9,7 @@ export default function Sidebar() {
   const logoutTab = sidebarTabs[2]; //logout
 
   const dispatch = useDispatch();
-  const { error, currentUser } = useSelector((state) => state.user);
+  const { role } = useSelector((state) => state.user);
 
   return (
     <aside className="col-span-2 bg-black text-white py-8 h-screen w-full">
@@ -21,7 +21,7 @@ export default function Sidebar() {
       <ul className="flex flex-col justify-around items-center h-full px-2">
         {/* main navigation tab  */}
         <div>
-          {navigationTab.filter((tab)=> tab.roles.includes(currentUser?.role)).map((tab) => (
+          {navigationTab.filter((tab)=> tab.roles.includes(role)).map((tab) => (
             <li key={tab.id}>
               <NavLink
                 to={tab.url}
@@ -49,7 +49,7 @@ export default function Sidebar() {
         </div>
         {/* Middle tab => about us */}
         <div>
-          {middleTab.filter((tab)=> tab.roles.includes(currentUser?.role)).map((tab) => (
+          {middleTab.filter((tab)=> tab.roles.includes(role)).map((tab) => (
             <li key={tab.id}>
               <NavLink
                 to={tab.url}
@@ -77,7 +77,7 @@ export default function Sidebar() {
         </div>
         {/* logout  */}
         <div>
-          {logoutTab.filter((tab)=> tab.roles.includes(currentUser?.role)).map((tab) => (
+          {logoutTab.filter((tab)=> tab.roles.includes(role)).map((tab) => (
             <li key={tab.id} className="py-3 opacity-50 hover:opacity-100">
               <button
                 type="button"

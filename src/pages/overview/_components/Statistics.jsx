@@ -20,7 +20,7 @@ const selectOptions = [
 ];
 
 export default function Statistics() {
-  const { error, currentUser } = useSelector((state) => state.user);
+  const { error, currentUser,role } = useSelector((state) => state.user);
 
   const [timeRange, setTimeRange] = useState(selectOptions[0].value);
 
@@ -29,7 +29,7 @@ export default function Statistics() {
       <div className="px-2">
         <h2 className="lg:text-xl font-bold mb-24">Overview</h2>
 
-        {currentUser?.role == "admin" && (
+        {role == "admin" && (
           <div>
             <div className="flex flex-col xl:flex-row justify-between">
               <p className="text-sm lg:text-base">Doctor Statistic</p>
@@ -61,7 +61,7 @@ export default function Statistics() {
             </div>
           </div>
         )}
-        {currentUser?.role == "doctor" && (
+        {role == "doctor" && (
           <div className="space-y-8">
             <div>
               <div className="flex flex-col xl:flex-row justify-between">

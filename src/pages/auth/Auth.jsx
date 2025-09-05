@@ -4,7 +4,7 @@ import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
-import { login } from "../../redux/slices/userSlice";
+import { loginUser } from "../../redux/slices/userSlice";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../../UI/Button";
 
@@ -23,22 +23,18 @@ export default function Auth() {
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
 
   const dispatch = useDispatch();
-  const { error, currentUser } = useSelector((state) => state.user);
+  const { loading, error, currentUser, role } = useSelector((state) => state.user);
+  console.log(currentUser, role);
+
   const navigate = useNavigate();
 
   const onSubmit = async (data) => {
-    setIsLoading(true);
     try {
-      await dispatch(login({ username: data.username, password: data.password }));
-    } catch (error) {
-      console.error("Login error:", error);
-    } finally {
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 1500);
+      await dispatch(loginUser(data)).unwrap();
+    } catch (err) {
+      console.error("Login error:", err);
     }
   };
 
@@ -299,10 +295,10 @@ export default function Auth() {
           {/* Submit Button */}
           <Button
             type="submit"
-            disabled={isLoading}
+            disabled={loading}
             onClick={handleSubmit(onSubmit)}
             className="w-full bg-black hover:bg-gray-800 text-white text-lg py-6 rounded-none rounded-b-2xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-black">
-            {isLoading ? (
+            {loading ? (
               <div className="flex items-center justify-center space-x-2">
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 <span>Signing in...</span>
