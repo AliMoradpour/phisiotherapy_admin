@@ -1,29 +1,32 @@
 import axios from "axios";
-import store from "../redux/store";
-import { setUsername, logoutUser } from "../redux/slices/userSlice";
 
 const http = axios.create({
   baseURL: import.meta.env.VITE_BASE_URL,
-  withCredentials: true, // send cookies
+  withCredentials: true, // ✅ send cookies automatically
 });
 
 http.interceptors.response.use(
-  (res) => res,
-  async (err) => {
-    const originalRequest = err.config;
-    if (err.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
+  (response) => response,
+  async (error) => {
+    const originalConfig = error.config;
+
+    if (error.response?.status === 401 && !originalConfig._retry) {
+      originalConfig._retry = true;
+
       try {
-        const { data } = await http.post("/auth/refresh"); // backend sets access token cookie
-        if (data?.access_token && data?.username) {
-          store.dispatch(setUsername(data.username));
-          return http(originalRequest);
-        }
-      } catch (error) {
-        store.dispatch(logoutUser());
+        await http.post("/auth/refresh", { withCredentials: true });
+
+        // Retry the original request
+        return http(originalConfig);
+      } catch (refreshError) {
+        console.error("Refresh token failed:", refreshError);
+        return Promise.reject(refreshError);
+      } finally {
+        originalConfig._retry = false;
       }
     }
-    return Promise.reject(err);
+
+    return Promise.reject(error);
   }
 );
 

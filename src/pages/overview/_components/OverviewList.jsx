@@ -1,43 +1,40 @@
 import Doctor from "../../../components/Doctor";
 import Patient from "../../../components/Patient";
-import { useState } from "react";
-import { patients } from "../../../constant/index";
-import { useSelector } from "react-redux";
+import { useEffect, useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { fetchAllDoctors } from "../../../redux/slices/adminSlice";
+import { patients } from "../../../constant/index"; // Assuming this still exists for the patient list
 
 export default function OverviewList() {
-  const { role } = useSelector((state) => state.user);
-  const { doctors } = useSelector((state) => state.doctor);
-  console.log(doctors);
+  const dispatch = useDispatch();
+  const { role } = useSelector((state) => state.auth);
   
-
+  // Use the correct state key from your store.js configuration
+  const { doctors, loading, error } = useSelector((state) => state.admin);
+  
   const [selectedIds, setSelectedIds] = useState([]);
 
+  useEffect(() => {
+    // Only dispatch the thunk if the user is an admin
+    if (role === "admin") {
+      dispatch(fetchAllDoctors());
+    }
+  }, [dispatch, role]);
+
   const handleCheck = (id) => {
-    setSelectedIds((prev) => 
+    setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
-
   if (role === "admin") {
-    return (
-      <AdminList 
-        selectedIds={selectedIds} 
-        doctors={doctors} 
-        handleCheck={handleCheck}
-      />
-    );
+    return <AdminList selectedIds={selectedIds} doctors={doctors} loading={loading} error={error} handleCheck={handleCheck} />;
   }
-  
+
   if (role === "doctor") {
-    return (
-      <DoctorList 
-        selectedIds={selectedIds} 
-        patients={patients} 
-        handleCheck={handleCheck}
-      />
-    );
+    // Note: The patient data is still using the mock data.
+    return <DoctorList selectedIds={selectedIds} patients={patients} handleCheck={handleCheck} />;
   }
-  
+
   return (
     <div className="flex items-center justify-center h-32 text-gray-500">
       <p>There is No {role} Available!</p>
@@ -45,19 +42,23 @@ export default function OverviewList() {
   );
 }
 
-const AdminList = ({ selectedIds, doctors, handleCheck }) => {
+const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
   return (
     <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
       <div className="space-y-2 p-4 pb-20">
-        {doctors && doctors.length > 0 ? (
+        {loading ? (
+          <p className="text-center text-gray-500">Loading doctors...</p>
+        ) : error ? (
+          <p className="text-center text-red-500">Error: {error.message || "An unknown error occurred"}</p>
+        ) : doctors && doctors.length > 0 ? (
           doctors.map((doc) => (
             <Doctor
               key={doc.id}
               name={doc.name}
-              device={8}
-              patient={150}
-              usage={25}
-              canceledPatient={25}
+              device={doc.device || 0}
+              patient={doc.patient || 0}
+              usage={doc.usage || 0}
+              canceledPatient={doc.canceledPatient || 0}
               isChecked={selectedIds.includes(doc.id)}
               handleCheck={() => handleCheck(doc.id)}
               docUrl={`/doctors/${doc.name.replace(" ", "-")}`}

@@ -20,7 +20,7 @@ const selectOptions = [
 ];
 
 export default function Statistics() {
-  const { error, currentUser,role } = useSelector((state) => state.user);
+  const { error, username,role } = useSelector((state) => state.auth);
 
   const [timeRange, setTimeRange] = useState(selectOptions[0].value);
 

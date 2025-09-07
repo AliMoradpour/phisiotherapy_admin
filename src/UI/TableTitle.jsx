@@ -4,7 +4,7 @@ import { useDoctorPage } from "../hooks/useLocationPage";
 export default function TableTitle() {
   const isDoctorPage = useDoctorPage();
 
-  const { role } = useSelector((state) => state.user);
+  const { role } = useSelector((state) => state.auth);
 
   return (
     <div className="w-full grid grid-cols-12 items-center gap-4 my-2 opacity-60 px-2 rounded-lg uppercase text-black text-xs font-medium">

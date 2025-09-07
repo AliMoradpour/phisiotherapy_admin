@@ -8,7 +8,7 @@ export default function Sidebar() {
   const logoutTab = sidebarTabs[2]; //logout
 
   const dispatch = useDispatch();
-  const { role } = useSelector((state) => state.user);
+  const { role } = useSelector((state) => state.auth);
 
   return (
     <aside className="col-span-2 bg-black text-white py-8 h-screen w-full">

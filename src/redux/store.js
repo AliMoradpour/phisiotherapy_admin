@@ -1,11 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
-import userReducer from "./slices/userSlice";
-import adminDoctorSlice from "./slices/adminDoctorSlice";
+import authReducer from "./slices/authSlice"
+import adminReducer from "./slices/adminSlice";
 
 const store = configureStore({
   reducer: {
-    user: userReducer,
-    // doctor: adminDoctorSlice,
+    auth: authReducer,
+    admin: adminReducer,
   },
 });
 

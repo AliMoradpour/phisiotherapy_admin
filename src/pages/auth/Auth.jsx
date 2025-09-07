@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
-import { loginUser } from "../../redux/slices/userSlice";
+import { login } from "../../redux/slices/authSlice";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../../UI/Button";
 import { toast } from "react-toastify";
@@ -26,18 +26,17 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false);
 
   const dispatch = useDispatch();
-  const { username, isLoading, error } = useSelector((state) => state.user);
+  const { isLoading, error } = useSelector((state) => state.auth);
 
   const navigate = useNavigate();
 
-  const onSubmit = async (data, event) => {
-    event?.preventDefault();
+  const onSubmit = async (data) => {
     try {
-      await dispatch(loginUser(data)).unwrap();
+      await dispatch(login(data)).unwrap();
       toast.success(`Welcome Dear ${data.username}`);
-          navigate("/");
+      navigate("/");
     } catch (err) {
-      toast.error("Login error:", err);
+      toast.error(error?.message || "Login failed. Please check your credentials.");
     }
   };
 

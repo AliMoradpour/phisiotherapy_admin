@@ -8,8 +8,10 @@ import { useSelector } from "react-redux";
 import SchedulingTable from "./_components/SchedulingTable";
 import TableTitle from "../../UI/TableTitle";
 
+
 export default function Overview() {
-  const { role } = useSelector((state) => state.user);
+  const { role } = useSelector((state) => state.auth);
+
 
   return (
     <div className="grid grid-cols-12 h-screen overflow-hidden">
