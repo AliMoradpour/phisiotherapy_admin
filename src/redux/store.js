@@ -5,7 +5,7 @@ import adminDoctorSlice from "./slices/adminDoctorSlice";
 const store = configureStore({
   reducer: {
     user: userReducer,
-    doctor: adminDoctorSlice,
+    // doctor: adminDoctorSlice,
   },
 });
 

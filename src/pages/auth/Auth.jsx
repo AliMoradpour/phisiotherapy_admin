@@ -7,6 +7,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { loginUser } from "../../redux/slices/userSlice";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../../UI/Button";
+import { toast } from "react-toastify";
 
 const schema = yup.object({
   username: yup.string().required("Username is Required!"),
@@ -25,24 +26,20 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false);
 
   const dispatch = useDispatch();
-  const { loading, error, currentUser, role } = useSelector((state) => state.user);
-  console.log(currentUser, role);
+  const { username, isLoading, error } = useSelector((state) => state.user);
 
   const navigate = useNavigate();
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data, event) => {
+    event?.preventDefault();
     try {
       await dispatch(loginUser(data)).unwrap();
+      toast.success(`Welcome Dear ${data.username}`);
+          navigate("/");
     } catch (err) {
-      console.error("Login error:", err);
+      toast.error("Login error:", err);
     }
   };
-
-  useEffect(() => {
-    if (currentUser) {
-      navigate("/");
-    }
-  }, [currentUser, navigate]);
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 relative overflow-hidden">
@@ -295,10 +292,10 @@ export default function Auth() {
           {/* Submit Button */}
           <Button
             type="submit"
-            disabled={loading}
+            disabled={isLoading}
             onClick={handleSubmit(onSubmit)}
             className="w-full bg-black hover:bg-gray-800 text-white text-lg py-6 rounded-none rounded-b-2xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-black">
-            {loading ? (
+            {isLoading ? (
               <div className="flex items-center justify-center space-x-2">
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 <span>Signing in...</span>

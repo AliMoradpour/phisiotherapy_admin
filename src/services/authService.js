@@ -1,16 +1,21 @@
 import http from "./httpService";
 
-export const loginApi = (username, password) => {
+export const loginApi = async ({ username, password }) => {
   const body = new URLSearchParams({
     grant_type: "password",
     username,
     password,
-    scope: "",
-    client_id: "",
-    client_secret: "",
   });
 
-  return http.post("/auth/login", body, {
+  return await http.post("/auth/login", body, {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
   });
+};
+
+export const logoutApi = async () => {
+  return Promise.resolve();
+};
+
+export const refreshTokenApi = async () => {
+  return await http.post("/auth/refresh");
 };
