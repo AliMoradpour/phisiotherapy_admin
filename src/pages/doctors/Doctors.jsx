@@ -60,11 +60,14 @@ export default function Doctors() {
     resolver: yupResolver(schema),
   });
 
+  // State declarations
   const [addDoctorModal, setAddDoctorModal] = useState(false);
   const [deleteDocModal, setDeleteDocModal] = useState(false);
   const [selectedDoctorIds, setSelectedDoctorIds] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [limitCount, setLimitCount] = useState(100);
 
-  // Fetch doctors when the component mounts and the user is an admin.
+  // Fetch doctors when the component mounts and the user is an admin
   useEffect(() => {
     if (role === "admin") {
       dispatch(fetchAllDoctors());
@@ -78,7 +81,6 @@ export default function Doctors() {
   };
 
   console.log(doctors);
-  
 
   const handleDeleteSelected = async () => {
     try {
@@ -91,7 +93,6 @@ export default function Doctors() {
       setSelectedDoctorIds([]);
     }
   };
-
 
   const onSubmit = async (data) => {
     try {
@@ -120,6 +121,27 @@ export default function Doctors() {
   const handleDeleteModalClose = () => {
     setDeleteDocModal(false);
   };
+
+  // Filter and limit doctors based on search term and limit count
+  let filteredAndLimitedDoctors = [];
+  
+  if (doctors && doctors.length > 0) {
+    // First filter based on search term
+    const filtered = doctors.filter(doc => {
+      const fullName = `${doc.name || ""} ${doc.lastname || ""}`.toLowerCase();
+      const searchLower = searchTerm.toLowerCase();
+      
+      return (
+        fullName.includes(searchLower) ||
+        (doc.nationalId && doc.nationalId.includes(searchTerm)) ||
+        (doc.phoneNumber && doc.phoneNumber.includes(searchTerm)) ||
+        (doc.fullName && doc.fullName.toLowerCase().includes(searchLower))
+      );
+    });
+    
+    // Then apply the limit
+    filteredAndLimitedDoctors = filtered.slice(0, limitCount);
+  }
 
   if (role !== "admin") {
     return (
@@ -218,7 +240,16 @@ export default function Doctors() {
         </div>
       </Modal>
 
-      <TopMenu deleteModal={deleteDocModal} selectedCount={selectedDoctorIds} setDeleteModal={setDeleteDocModal}/>
+      <TopMenu 
+        deleteModal={deleteDocModal} 
+        selectedCount={selectedDoctorIds.length} 
+        setDeleteModal={setDeleteDocModal}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        onDeleteSelected={handleDeleteSelected}
+        limitCount={limitCount}
+        setLimitCount={setLimitCount}
+      />
       <DashedHr />
       <TableTitle />
 
@@ -227,13 +258,13 @@ export default function Doctors() {
           <p>Loading doctors...</p>
         ) : error ? (
           <p className="text-red-500">{error}</p>
-        ) : doctors?.length > 0 ? (
-          doctors.map((doc) => {
+        ) : filteredAndLimitedDoctors.length > 0 ? (
+          filteredAndLimitedDoctors.map((doc) => {
             return (
               <Doctor
                 key={doc.doctor_id}
                 id={doc.doctor_id}
-                name={doc.name + " " +  doc.lastname || ""}
+                name={doc.name + " " + doc.lastname || ""}
                 device={doc.devices || 0}
                 patient={doc.patients || 0}
                 usage={doc.usage || 0}
@@ -244,6 +275,8 @@ export default function Doctors() {
               />
             );
           })
+        ) : searchTerm ? (
+          <p className="text-gray-500 text-center">No doctors found matching "{searchTerm}".</p>
         ) : (
           <p className="text-gray-500 text-center">No doctors available.</p>
         )}

@@ -325,7 +325,7 @@ export default function Doctor({ id, name, device, patient, usage, canceledPatie
           ) : (
             <button
               type="button"
-              onClick={() => navigate("/patients")}
+              onClick={() => navigate(docUrl)}
               className={`rounded-full p-1.5 hover:bg-gray-200 cursor-pointer ${
                 isChecked ? "bg-gray-500" : "bg-gray-300"
               }`}>

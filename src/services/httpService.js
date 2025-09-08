@@ -2,7 +2,7 @@ import axios from "axios";
 
 const http = axios.create({
   baseURL: import.meta.env.VITE_BASE_URL,
-  withCredentials: true, // ✅ send cookies automatically
+  withCredentials: true,
 });
 
 http.interceptors.response.use(
@@ -14,7 +14,7 @@ http.interceptors.response.use(
       originalConfig._retry = true;
 
       try {
-        await http.post("/auth/refresh", { withCredentials: true });
+        await http.post("/auth/refresh", {}, { withCredentials: true });
 
         // Retry the original request
         return http(originalConfig);

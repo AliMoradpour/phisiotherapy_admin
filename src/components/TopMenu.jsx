@@ -21,7 +21,16 @@ const selectOptions = [
   },
 ];
 
-export default function TopMenu({ selectedCount, deleteModal, setDeleteModal }) {
+export default function TopMenu({ 
+  selectedCount, 
+  deleteModal, 
+  setDeleteModal, 
+  searchTerm, 
+  setSearchTerm, 
+  onDeleteSelected,
+  limitCount,
+  setLimitCount
+}) {
   const isDoctorPage = useDoctorPage();
   const isPatientPage = usePatientPage();
 
@@ -34,6 +43,14 @@ export default function TopMenu({ selectedCount, deleteModal, setDeleteModal }) 
   const [selectedAvailability, setSelectedAvailability] = useState([]);
   const [ratingRange, setRatingRange] = useState([0, 5]);
   const [patientCountRange, setPatientCountRange] = useState([0, 1000]);
+
+  // Handle select option change
+  const handleSelectChange = (selectedOption) => {
+    setLast(selectedOption);
+    if (setLimitCount) {
+      setLimitCount(selectedOption.value);
+    }
+  };
 
   const toggleSpecialty = (specialty) => {
     setSelectedSpecialties((prev) =>
@@ -73,6 +90,12 @@ export default function TopMenu({ selectedCount, deleteModal, setDeleteModal }) 
     setIsDrawerOpen(false);
   };
 
+  const handleDeleteClick = () => {
+    if (onDeleteSelected) {
+      onDeleteSelected();
+    }
+  };
+
   return (
     <>
       <div className="flex flex-col gap-8 xl:gap-0 xl:flex-row justify-between my-8">
@@ -86,7 +109,7 @@ export default function TopMenu({ selectedCount, deleteModal, setDeleteModal }) 
               <Modal open={deleteModal} onClose={() => setDeleteModal(false)}>
                 <div className="w-full flex flex-col gap-6 items-center">
                   <div className="border-3 p-4 rounded-full">
-                    <svg width="84" height="84" viewBox="0 0 0 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg width="84" height="84" viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
                         d="M73.7451 18.305C68.1101 17.745 62.4751 17.325 56.8051 17.01V16.975L56.0351 12.425C55.5101 9.205 54.7401 4.375 46.5501 4.375H37.3801C29.2251 4.375 28.4551 8.995 27.8951 12.39L27.1601 16.87C23.9051 17.08 20.6501 17.29 17.3951 17.605L10.2551 18.305C8.78506 18.445 7.73506 19.74 7.87506 21.175C8.01506 22.61 9.27506 23.66 10.7451 23.52L17.8851 22.82C36.2251 21 54.7051 21.7 73.2551 23.555C73.3601 23.555 73.4301 23.555 73.5351 23.555C74.8651 23.555 76.0201 22.54 76.1601 21.175C76.2651 19.74 75.2151 18.445 73.7451 18.305Z"
                         fill="#121212"
@@ -121,7 +144,7 @@ export default function TopMenu({ selectedCount, deleteModal, setDeleteModal }) 
                     <Button varient="outline" onClick={() => setDeleteModal(false)} className="!px-2 !py-1.5">
                       Cancel
                     </Button>
-                    <Button varient="primary" className="bg-red-500 text-white">
+                    <Button varient="primary" className="bg-red-500 text-white" onClick={handleDeleteClick}>
                       Delete
                     </Button>
                   </div>
@@ -155,13 +178,15 @@ export default function TopMenu({ selectedCount, deleteModal, setDeleteModal }) 
           <input
             type="text"
             placeholder={`search for ${isDoctorPage ? "doctors" : "patients"}`}
-            className="p-2 w-lg border border-gray-400 outline-none text-sm focus:border-gray-200  duration-150 rounded-lg"
+            className="p-2 w-lg border border-gray-400 outline-none text-sm focus:border-gray-200  duration-150 rounded-lg"
+            value={searchTerm || ""}
+            onChange={(e) => setSearchTerm && setSearchTerm(e.target.value)}
           />
           {isDoctorPage && (
             <Select
               options={selectOptions}
               value={last}
-              setValue={setLast}
+              setValue={handleSelectChange}
               className="text-xs border rounded-lg p-2.5"
             />
           )}

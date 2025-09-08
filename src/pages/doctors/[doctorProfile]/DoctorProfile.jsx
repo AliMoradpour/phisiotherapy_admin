@@ -7,9 +7,8 @@ import TextInput from "../../../UI/TextInput";
 
 export default function DoctorProfile() {
   const { doctorName } = useParams();
-  const formatedDoctorName = doctorName.replace("-", " ");
 
-  const doctor = doctors.find((d) => d.name === formatedDoctorName);
+  const doctor = doctors.find((d) => d.name === doctorName);
 
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
