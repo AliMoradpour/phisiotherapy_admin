@@ -6,15 +6,14 @@ import { checkAuthStatus } from "./redux/slices/authSlice";
 export default function ProtectedRoute({ children }) {
   const dispatch = useDispatch();
   const { username, isAuthChecked } = useSelector((state) => state.auth);
-  
+
   useEffect(() => {
     const checkAuth = async () => {
       if (!isAuthChecked) {
         try {
-          const res = await dispatch(checkAuthStatus()).unwrap();
-          console.log("Auth check result:", res);
+          await dispatch(checkAuthStatus()).unwrap();
         } catch (err) {
-          console.error("Authentication check failed:", err);
+          console.log(err);
         }
       }
     };
@@ -33,6 +32,6 @@ export default function ProtectedRoute({ children }) {
   if (!username) {
     return <Navigate to="/auth" replace />;
   }
-  
+
   return children;
 }

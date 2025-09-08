@@ -48,7 +48,7 @@ const schema = yup.object({
 
 export default function Doctors() {
   const dispatch = useDispatch();
-  const { doctors, isLoading, error } = useSelector((state) => state.admin);
+  const { doctors, isLoading, error } = useSelector((state) => state.admin || { doctors: [] });
   const { role } = useSelector((state) => state.auth);
 
   const {
@@ -56,7 +56,6 @@ export default function Doctors() {
     handleSubmit,
     formState: { errors },
     reset,
-    setValue,
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -72,36 +71,33 @@ export default function Doctors() {
     }
   }, [dispatch, role]);
 
-  /**
-   * Toggles the selection state of a doctor.
-   * @param {string} doctorId - The ID of the doctor to select/deselect.
-   */
   const handleDoctorCheck = (doctorId) => {
     setSelectedDoctorIds((prev) =>
       prev.includes(doctorId) ? prev.filter((id) => id !== doctorId) : [...prev, doctorId]
     );
   };
 
-  /**
-   * Handles the deletion of selected doctors after confirmation.
-   */
-  const handleDeleteSelected = () => {
-    // Dispatch the delete action and reset the selected IDs.
-    dispatch(deleteDoctors(selectedDoctorIds));
-    setDeleteDocModal(false); // Close the confirmation modal.
-    setSelectedDoctorIds([]);
+  console.log(doctors);
+  
+
+  const handleDeleteSelected = async () => {
+    try {
+      await dispatch(deleteDoctors(selectedDoctorIds)).unwrap();
+      dispatch(fetchAllDoctors());
+    } catch (err) {
+      console.error("Failed to delete doctors:", err);
+    } finally {
+      setDeleteDocModal(false);
+      setSelectedDoctorIds([]);
+    }
   };
 
-  /**
-   * Handles the submission of the Add Doctor form.
-   * @param {Object} data - The validated form data.
-   */
+
   const onSubmit = async (data) => {
     try {
       const formData = new FormData();
       Object.keys(data).forEach((key) => {
-        // Handle file append for the image.
-        if (key === "profileImage" && data[key] instanceof FileList) {
+        if (key === "profileImage" && data[key] && data[key][0]) {
           formData.append(key, data[key][0]);
         } else {
           formData.append(key, data[key]);
@@ -116,17 +112,11 @@ export default function Doctors() {
     }
   };
 
-  /**
-   * Closes the Add Doctor modal and resets the form.
-   */
   const handleAddModalClose = () => {
     reset();
     setAddDoctorModal(false);
   };
 
-  /**
-   * Closes the Delete Doctor confirmation modal.
-   */
   const handleDeleteModalClose = () => {
     setDeleteDocModal(false);
   };
@@ -148,13 +138,6 @@ export default function Doctors() {
         <Button varient="primary" onClick={() => setAddDoctorModal(true)}>
           Add Doctor
         </Button>
-        <Button
-          varient="danger"
-          onClick={() => setDeleteDocModal(true)}
-          disabled={selectedDoctorIds.length === 0}
-        >
-          Delete Selected ({selectedDoctorIds.length})
-        </Button>
       </div>
 
       {/* Add Doctor Modal */}
@@ -172,6 +155,11 @@ export default function Doctors() {
                 accept="image/*"
                 {...register("profileImage")}
               />
+              {errors.profileImage && (
+                <span className="text-red-500 text-xs mt-1 block">
+                  • {errors.profileImage?.message}
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-4">
@@ -230,7 +218,7 @@ export default function Doctors() {
         </div>
       </Modal>
 
-      <TopMenu />
+      <TopMenu deleteModal={deleteDocModal} selectedCount={selectedDoctorIds} setDeleteModal={setDeleteDocModal}/>
       <DashedHr />
       <TableTitle />
 
@@ -239,21 +227,20 @@ export default function Doctors() {
           <p>Loading doctors...</p>
         ) : error ? (
           <p className="text-red-500">{error}</p>
-        ) : doctors.length > 0 ? (
+        ) : doctors?.length > 0 ? (
           doctors.map((doc) => {
-            const doctorId = doc.id; // Assuming `doc.id` is the unique identifier.
             return (
               <Doctor
-                key={doctorId}
-                id={doctorId}
-                name={doc.fullName}
+                key={doc.doctor_id}
+                id={doc.doctor_id}
+                name={doc.name + " " +  doc.lastname || ""}
                 device={doc.devices || 0}
                 patient={doc.patients || 0}
                 usage={doc.usage || 0}
                 canceledPatient={doc.canceledPatients || 0}
-                isChecked={selectedDoctorIds.includes(doctorId)}
+                isChecked={selectedDoctorIds.includes(doc.doctor_id)}
                 handleCheck={handleDoctorCheck}
-                docUrl={`/doctors/${doc.fullName.replace(" ", "-")}`}
+                docUrl={`/doctors/${(doc.fullName || "").replace(" ", "-")}`}
               />
             );
           })

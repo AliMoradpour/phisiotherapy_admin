@@ -1,13 +1,15 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { getAllDoctorsApi, addDoctorApi, updateDoctorApi, deleteDoctorsApi } from "../../services/adminService";
 
+
 const initialState = {
   doctors: [],
   isLoading: false,
   error: null,
 };
 
-export const fetchAllDoctors = createAsyncThunk("admin/fetchAllDoctors", async (_, { rejectWithValue }) => {
+
+export const fetchAllDoctors = createAsyncThunk("adminDoctor/fetchAllDoctors", async (_, { rejectWithValue }) => {
   try {
     const res = await getAllDoctorsApi();
     return res.data;
@@ -16,7 +18,8 @@ export const fetchAllDoctors = createAsyncThunk("admin/fetchAllDoctors", async (
   }
 });
 
-export const addDoctor = createAsyncThunk("admin/addDoctor", async (formData, { rejectWithValue }) => {
+
+export const addDoctor = createAsyncThunk("adminDoctor/addDoctor", async (formData, { rejectWithValue }) => {
   try {
     const res = await addDoctorApi(formData);
     return res.data;
@@ -25,8 +28,9 @@ export const addDoctor = createAsyncThunk("admin/addDoctor", async (formData, { 
   }
 });
 
+
 export const updateDoctor = createAsyncThunk(
-  "admin/updateDoctor",
+  "adminDoctor/updateDoctor",
   async ({ doctorId, formData }, { rejectWithValue }) => {
     try {
       const res = await updateDoctorApi(doctorId, formData);
@@ -37,7 +41,8 @@ export const updateDoctor = createAsyncThunk(
   }
 );
 
-export const deleteDoctors = createAsyncThunk("admin/deleteDoctors", async (doctorIds, { rejectWithValue }) => {
+
+export const deleteDoctors = createAsyncThunk("adminDoctor/deleteDoctors", async (doctorIds, { rejectWithValue }) => {
   try {
     await deleteDoctorsApi(doctorIds);
     return doctorIds;
@@ -47,7 +52,7 @@ export const deleteDoctors = createAsyncThunk("admin/deleteDoctors", async (doct
 });
 
 const adminSlice = createSlice({
-  name: "admin",
+  name: "adminDoctor",
   initialState,
   reducers: {},
   extraReducers: (builder) => {

@@ -8,26 +8,30 @@ import { patients } from "../../../constant/index"; // Assuming this still exist
 export default function OverviewList() {
   const dispatch = useDispatch();
   const { role } = useSelector((state) => state.auth);
-  
-  // Use the correct state key from your store.js configuration
-  const { doctors, loading, error } = useSelector((state) => state.admin);
-  
+
+  const { doctors, isLoading, error } = useSelector((state) => state.admin);
+
   const [selectedIds, setSelectedIds] = useState([]);
 
   useEffect(() => {
-    // Only dispatch the thunk if the user is an admin
     if (role === "admin") {
       dispatch(fetchAllDoctors());
     }
   }, [dispatch, role]);
 
   const handleCheck = (id) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
   if (role === "admin") {
-    return <AdminList selectedIds={selectedIds} doctors={doctors} loading={loading} error={error} handleCheck={handleCheck} />;
+    return (
+      <AdminList
+        selectedIds={selectedIds}
+        doctors={doctors}
+        loading={isLoading}
+        error={error}
+        handleCheck={handleCheck}
+      />
+    );
   }
 
   if (role === "doctor") {
@@ -52,17 +56,17 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
           <p className="text-center text-red-500">Error: {error.message || "An unknown error occurred"}</p>
         ) : doctors && doctors.length > 0 ? (
           doctors.map((doc) => (
-            <Doctor
-              key={doc.id}
-              name={doc.name}
-              device={doc.device || 0}
-              patient={doc.patient || 0}
-              usage={doc.usage || 0}
-              canceledPatient={doc.canceledPatient || 0}
-              isChecked={selectedIds.includes(doc.id)}
-              handleCheck={() => handleCheck(doc.id)}
-              docUrl={`/doctors/${doc.name.replace(" ", "-")}`}
-            />
+              <Doctor
+                key={doc.id}
+                name={doc.name}
+                device={doc.device || 0}
+                patient={doc.patient || 0}
+                usage={doc.usage || 0}
+                canceledPatient={doc.canceledPatient || 0}
+                isChecked={selectedIds.includes(doc.id)}
+                handleCheck={() => handleCheck(doc.id)}
+                docUrl={`/doctors/${doc.name.replace(" ", "-")}`}
+              />
           ))
         ) : (
           <p className="text-center text-gray-500">No doctors available</p>
