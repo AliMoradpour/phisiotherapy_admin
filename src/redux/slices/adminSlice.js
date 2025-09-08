@@ -42,6 +42,7 @@ export const updateDoctor = createAsyncThunk(
 );
 
 
+
 export const deleteDoctors = createAsyncThunk("adminDoctor/deleteDoctors", async (doctorIds, { rejectWithValue }) => {
   try {
     await deleteDoctorsApi(doctorIds);

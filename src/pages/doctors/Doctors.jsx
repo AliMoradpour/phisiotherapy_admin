@@ -13,11 +13,8 @@ import TextInput from "../../UI/TextInput";
 import Textarea from "../../UI/Textarea";
 import TableTitle from "../../UI/TableTitle";
 
-import {
-  fetchAllDoctors,
-  addDoctor,
-  deleteDoctors,
-} from "../../redux/slices/adminSlice";
+import { fetchAllDoctors, addDoctor, deleteDoctors } from "../../redux/slices/adminSlice";
+import { toast } from "react-toastify";
 
 const schema = yup.object({
   age: yup
@@ -27,9 +24,7 @@ const schema = yup.object({
     .integer("Age must be a whole number")
     .min(1)
     .max(120),
-  phoneNumber: yup
-    .string()
-    .matches(/^(\+98|0)?9\d{9}$/, "Phone number not valid"),
+  phoneNumber: yup.string().matches(/^(\+98|0)?9\d{9}$/, "Phone number not valid"),
   fullName: yup.string().required("Full name is required").min(5),
   roomNumber: yup
     .number()
@@ -80,14 +75,12 @@ export default function Doctors() {
     );
   };
 
-  console.log(doctors);
-
   const handleDeleteSelected = async () => {
     try {
       await dispatch(deleteDoctors(selectedDoctorIds)).unwrap();
       dispatch(fetchAllDoctors());
     } catch (err) {
-      console.error("Failed to delete doctors:", err);
+      toast.error(err);
     } finally {
       setDeleteDocModal(false);
       setSelectedDoctorIds([]);
@@ -109,7 +102,7 @@ export default function Doctors() {
       reset();
       setAddDoctorModal(false);
     } catch (err) {
-      console.error("Failed to add doctor:", err);
+      toast.error(err);
     }
   };
 
@@ -124,13 +117,13 @@ export default function Doctors() {
 
   // Filter and limit doctors based on search term and limit count
   let filteredAndLimitedDoctors = [];
-  
+
   if (doctors && doctors.length > 0) {
     // First filter based on search term
-    const filtered = doctors.filter(doc => {
+    const filtered = doctors.filter((doc) => {
       const fullName = `${doc.name || ""} ${doc.lastname || ""}`.toLowerCase();
       const searchLower = searchTerm.toLowerCase();
-      
+
       return (
         fullName.includes(searchLower) ||
         (doc.nationalId && doc.nationalId.includes(searchTerm)) ||
@@ -138,7 +131,7 @@ export default function Doctors() {
         (doc.fullName && doc.fullName.toLowerCase().includes(searchLower))
       );
     });
-    
+
     // Then apply the limit
     filteredAndLimitedDoctors = filtered.slice(0, limitCount);
   }
@@ -152,10 +145,7 @@ export default function Doctors() {
   }
 
   return (
-    <section
-      className="px-8 h-full flex flex-col overflow-hidden"
-      style={{ height: "calc(100vh - 80px)" }}
-    >
+    <section className="px-8 h-full flex flex-col overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
       <div className="flex justify-end flex-shrink-0 gap-2">
         <Button varient="primary" onClick={() => setAddDoctorModal(true)}>
           Add Doctor
@@ -170,28 +160,30 @@ export default function Doctors() {
               <label htmlFor="profileImage" className="text-gray-400 text-xs mb-2 mt-4">
                 Profile Image
               </label>
-              <input
-                id="profileImage"
-                type="file"
-                className="hidden"
-                accept="image/*"
-                {...register("profileImage")}
-              />
+              <input id="profileImage" type="file" className="hidden" accept="image/*" {...register("profileImage")} />
               {errors.profileImage && (
-                <span className="text-red-500 text-xs mt-1 block">
-                  • {errors.profileImage?.message}
-                </span>
+                <span className="text-red-500 text-xs mt-1 block">• {errors.profileImage?.message}</span>
               )}
             </div>
 
             <div className="flex items-center gap-4">
               <div className="flex flex-col gap-4">
                 <TextInput label="Age" name="age" register={register} error={errors.age?.message} />
-                <TextInput label="Phone Number" name="phoneNumber" register={register} error={errors.phoneNumber?.message} />
+                <TextInput
+                  label="Phone Number"
+                  name="phoneNumber"
+                  register={register}
+                  error={errors.phoneNumber?.message}
+                />
               </div>
               <div className="flex flex-col gap-4">
                 <TextInput label="Full Name" name="fullName" register={register} error={errors.fullName?.message} />
-                <TextInput label="Room Number" name="roomNumber" register={register} error={errors.roomNumber?.message} />
+                <TextInput
+                  label="Room Number"
+                  name="roomNumber"
+                  register={register}
+                  error={errors.roomNumber?.message}
+                />
               </div>
             </div>
           </div>
@@ -219,16 +211,9 @@ export default function Doctors() {
       </Modal>
 
       {/* Delete Confirmation Modal */}
-      <Modal
-        open={deleteDocModal}
-        onClose={handleDeleteModalClose}
-        title="Delete Doctors"
-        size="sm"
-      >
+      <Modal open={deleteDocModal} onClose={handleDeleteModalClose} title="Delete Doctors" size="sm">
         <div className="p-4 text-center">
-          <p>
-            Are you sure you want to delete the selected {selectedDoctorIds.length} doctor(s)?
-          </p>
+          <p>Are you sure you want to delete the selected {selectedDoctorIds.length} doctor(s)?</p>
           <div className="mt-6 flex justify-center gap-4">
             <Button varient="secondary" onClick={handleDeleteModalClose}>
               Cancel
@@ -240,9 +225,9 @@ export default function Doctors() {
         </div>
       </Modal>
 
-      <TopMenu 
-        deleteModal={deleteDocModal} 
-        selectedCount={selectedDoctorIds.length} 
+      <TopMenu
+        deleteModal={deleteDocModal}
+        selectedCount={selectedDoctorIds.length}
         setDeleteModal={setDeleteDocModal}
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
@@ -265,13 +250,13 @@ export default function Doctors() {
                 key={doc.doctor_id}
                 id={doc.doctor_id}
                 name={doc.name + " " + doc.lastname || ""}
-                device={doc.devices || 0}
-                patient={doc.patients || 0}
-                usage={doc.usage || 0}
+                device={doc.device_ids.length || 0}
+                patient={doc.patients_count || 0}
+                usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
                 canceledPatient={doc.canceledPatients || 0}
                 isChecked={selectedDoctorIds.includes(doc.doctor_id)}
                 handleCheck={handleDoctorCheck}
-                docUrl={`/doctors/${(doc.fullName || "").replace(" ", "-")}`}
+                docUrl={`/doctors/${doc.lastname}`}
               />
             );
           })
