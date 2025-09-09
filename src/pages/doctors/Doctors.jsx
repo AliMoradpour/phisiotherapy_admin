@@ -1,50 +1,45 @@
 import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { useDispatch, useSelector } from "react-redux";
-
 import TopMenu from "../../components/TopMenu";
 import Modal from "../../UI/Modal";
 import Button from "../../UI/Button";
 import DashedHr from "../../UI/DashedHr";
 import Doctor from "../../components/Doctor";
 import TextInput from "../../UI/TextInput";
-import Textarea from "../../UI/Textarea";
 import TableTitle from "../../UI/TableTitle";
-
 import { fetchAllDoctors, addDoctor, deleteDoctors } from "../../redux/slices/adminSlice";
 import { toast } from "react-toastify";
 
 const schema = yup.object({
-  age: yup
-    .number()
-    .typeError("Age must be a number")
-    .positive("Age must be positive")
-    .integer("Age must be a whole number")
-    .min(1)
-    .max(120),
-  phoneNumber: yup.string().matches(/^(\+98|0)?9\d{9}$/, "Phone number not valid"),
-  fullName: yup.string().required("Full name is required").min(5),
-  roomNumber: yup
-    .number()
-    .typeError("Room must be a number")
-    .positive("Room number must be positive")
-    .integer("Room number must be a whole number")
-    .max(250),
-  nationalId: yup
+  name: yup.string().required("First name is required"),
+  lastname: yup.string().required("Last name is required"),
+  social_security_number: yup
     .string()
-    .required("National ID is required")
-    .matches(/^\d{10}$/, "National ID must be 10 digits"),
+    .required("SSN is required")
+    .matches(/^\d{10}$/, "SSN must be 10 digits"),
+  specialization: yup.string().required("Specialization is required"),
+  phone_number_office: yup
+    .string()
+    .required("Office phone is required")
+    .matches(/^(\+98|0)?9\d{9}$/, "Phone number not valid"),
+  username: yup.string().required("Username is required"),
   password: yup.string().required("Password is required").min(8),
-  information: yup.string().max(500),
-  profileImage: yup.mixed().required("Profile Image required"),
+
 });
 
 export default function Doctors() {
   const dispatch = useDispatch();
   const { doctors, isLoading, error } = useSelector((state) => state.admin || { doctors: [] });
   const { role } = useSelector((state) => state.auth);
+
+  const [addDoctorModal, setAddDoctorModal] = useState(false);
+  const [deleteDocModal, setDeleteDocModal] = useState(false);
+  const [selectedDoctorIds, setSelectedDoctorIds] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [limitCount, setLimitCount] = useState(100);
 
   const {
     register,
@@ -55,14 +50,7 @@ export default function Doctors() {
     resolver: yupResolver(schema),
   });
 
-  // State declarations
-  const [addDoctorModal, setAddDoctorModal] = useState(false);
-  const [deleteDocModal, setDeleteDocModal] = useState(false);
-  const [selectedDoctorIds, setSelectedDoctorIds] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [limitCount, setLimitCount] = useState(100);
-
-  // Fetch doctors when the component mounts and the user is an admin
+  // Fetch all doctors on mount
   useEffect(() => {
     if (role === "admin") {
       dispatch(fetchAllDoctors());
@@ -79,6 +67,7 @@ export default function Doctors() {
     try {
       await dispatch(deleteDoctors(selectedDoctorIds)).unwrap();
       dispatch(fetchAllDoctors());
+      toast.success("Selected doctors deleted!");
     } catch (err) {
       toast.error(err);
     } finally {
@@ -87,22 +76,25 @@ export default function Doctors() {
     }
   };
 
-  const onSubmit = async (data) => {
+  const handleAddDoctor = async (data) => {
     try {
       const formData = new FormData();
-      Object.keys(data).forEach((key) => {
-        if (key === "profileImage" && data[key] && data[key][0]) {
-          formData.append(key, data[key][0]);
-        } else {
-          formData.append(key, data[key]);
-        }
-      });
+      formData.append("name", data.name);
+      formData.append("lastname", data.lastname);
+      formData.append("social_security_number", data.social_security_number);
+      formData.append("specialization", data.specialization);
+      formData.append("phone_number_office", data.phone_number_office);
+      formData.append("username", data.username);
+      formData.append("password", data.password);
+      formData.append("profile_photo", data.profile_photo[0]);
 
       await dispatch(addDoctor(formData)).unwrap();
+      toast.success("Doctor added successfully!");
       reset();
       setAddDoctorModal(false);
+      dispatch(fetchAllDoctors());
     } catch (err) {
-      toast.error(err);
+      toast.error(err || "Failed to add doctor.");
     }
   };
 
@@ -111,42 +103,32 @@ export default function Doctors() {
     setAddDoctorModal(false);
   };
 
-  const handleDeleteModalClose = () => {
-    setDeleteDocModal(false);
-  };
+  const handleDeleteModalClose = () => setDeleteDocModal(false);
 
-  // Filter and limit doctors based on search term and limit count
-  let filteredAndLimitedDoctors = [];
-
-  if (doctors && doctors.length > 0) {
-    // First filter based on search term
-    const filtered = doctors.filter((doc) => {
+  // Filter & limit doctors
+  const filteredAndLimitedDoctors = doctors
+    ?.filter((doc) => {
       const fullName = `${doc.name || ""} ${doc.lastname || ""}`.toLowerCase();
       const searchLower = searchTerm.toLowerCase();
-
       return (
         fullName.includes(searchLower) ||
-        (doc.nationalId && doc.nationalId.includes(searchTerm)) ||
-        (doc.phoneNumber && doc.phoneNumber.includes(searchTerm)) ||
-        (doc.fullName && doc.fullName.toLowerCase().includes(searchLower))
+        (doc.social_security_number && doc.social_security_number.includes(searchTerm)) ||
+        (doc.phone_number_office && doc.phone_number_office.includes(searchTerm))
       );
-    });
-
-    // Then apply the limit
-    filteredAndLimitedDoctors = filtered.slice(0, limitCount);
-  }
+    })
+    .slice(0, limitCount);
 
   if (role !== "admin") {
     return (
-      <div className="flex items-center justify-center h-32 text-gray-500">
-        <p>You do not have permission to view this page.</p>
-      </div>
+      <p className="text-center text-gray-500 h-32 flex items-center justify-center">
+        You do not have permission to view this page.
+      </p>
     );
   }
 
   return (
     <section className="px-8 h-full flex flex-col overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
-      <div className="flex justify-end flex-shrink-0 gap-2">
+      <div className="flex justify-end gap-2 flex-shrink-0 mb-2">
         <Button varient="primary" onClick={() => setAddDoctorModal(true)}>
           Add Doctor
         </Button>
@@ -154,59 +136,52 @@ export default function Doctors() {
 
       {/* Add Doctor Modal */}
       <Modal open={addDoctorModal} onClose={handleAddModalClose} title="Add New Doctor" size="lg">
-        <form onSubmit={handleSubmit(onSubmit)} className="px-5">
-          <div className="flex items-center justify-center gap-6">
-            <div className="w-30 h-28 border-2 border-black/40 rounded-2xl flex flex-col items-center justify-end cursor-pointer">
-              <label htmlFor="profileImage" className="text-gray-400 text-xs mb-2 mt-4">
-                Profile Image
-              </label>
-              <input id="profileImage" type="file" className="hidden" accept="image/*" {...register("profileImage")} />
-              {errors.profileImage && (
-                <span className="text-red-500 text-xs mt-1 block">• {errors.profileImage?.message}</span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="flex flex-col gap-4">
-                <TextInput label="Age" name="age" register={register} error={errors.age?.message} />
-                <TextInput
-                  label="Phone Number"
-                  name="phoneNumber"
-                  register={register}
-                  error={errors.phoneNumber?.message}
-                />
-              </div>
-              <div className="flex flex-col gap-4">
-                <TextInput label="Full Name" name="fullName" register={register} error={errors.fullName?.message} />
-                <TextInput
-                  label="Room Number"
-                  name="roomNumber"
-                  register={register}
-                  error={errors.roomNumber?.message}
-                />
-              </div>
-            </div>
+        <form onSubmit={handleSubmit(handleAddDoctor)} className="px-5 space-y-4">
+          <div className="flex gap-4">
+            <TextInput label="First Name" name="name" register={register} error={errors.name?.message} />
+            <TextInput label="Last Name" name="lastname" register={register} error={errors.lastname?.message} />
           </div>
-
-          <DashedHr className="my-4" />
-
-          <div className="flex justify-between items-center">
-            <div className="space-y-8">
-              <TextInput label="National ID" name="nationalId" register={register} error={errors.nationalId?.message} />
-              <TextInput
-                label="Password"
-                name="password"
-                type="password"
-                register={register}
-                error={errors.password?.message}
-              />
-            </div>
-            <Textarea label="Information" name="information" register={register} error={errors.information?.message} />
+          <TextInput
+            label="Social Security Number"
+            name="social_security_number"
+            register={register}
+            error={errors.social_security_number?.message}
+          />
+          <TextInput
+            label="Specialization"
+            name="specialization"
+            register={register}
+            error={errors.specialization?.message}
+          />
+          <TextInput
+            label="Office Phone"
+            name="phone_number_office"
+            register={register}
+            error={errors.phone_number_office?.message}
+          />
+          <div className="flex gap-4">
+            <TextInput label="Username" name="username" register={register} error={errors.username?.message} />
+            <TextInput
+              type="password"
+              label="Password"
+              name="password"
+              register={register}
+              error={errors.password?.message}
+            />
           </div>
-
-          <Button type="submit" varient="primary" className="ml-auto mt-8">
-            Add Doctor
-          </Button>
+          <div>
+            <label className="block text-sm font-medium mb-1">Profile Photo</label>
+            <input type="file" {...register("profile_photo")} accept="image/*" />
+            {errors.profile_photo && <p className="text-red-500 text-xs mt-1">{errors.profile_photo.message}</p>}
+          </div>
+          <div className="flex justify-end gap-2 mt-4">
+            <Button varient="secondary" onClick={handleAddModalClose}>
+              Cancel
+            </Button>
+            <Button type="submit" varient="primary">
+              Add Doctor
+            </Button>
+          </div>
         </form>
       </Modal>
 
@@ -244,22 +219,20 @@ export default function Doctors() {
         ) : error ? (
           <p className="text-red-500">{error}</p>
         ) : filteredAndLimitedDoctors.length > 0 ? (
-          filteredAndLimitedDoctors.map((doc) => {
-            return (
-              <Doctor
-                key={doc.doctor_id}
-                id={doc.doctor_id}
-                name={doc.name + " " + doc.lastname || ""}
-                device={doc.device_ids.length || 0}
-                patient={doc.patients_count || 0}
-                usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
-                canceledPatient={doc.canceledPatients || 0}
-                isChecked={selectedDoctorIds.includes(doc.doctor_id)}
-                handleCheck={handleDoctorCheck}
-                docUrl={`/doctors/${doc.lastname}`}
-              />
-            );
-          })
+          filteredAndLimitedDoctors.map((doc) => (
+            <Doctor
+              key={doc.doctor_id}
+              id={doc.doctor_id}
+              name={`${doc.name} ${doc.lastname}`}
+              device={doc.device_ids?.length || 0}
+              patient={doc.patients_count || 0}
+              usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
+              canceledPatient={doc.canceledPatients || 0}
+              isChecked={selectedDoctorIds.includes(doc.doctor_id)}
+              handleCheck={handleDoctorCheck}
+              docUrl={`/doctors/${doc.lastname}`}
+            />
+          ))
         ) : searchTerm ? (
           <p className="text-gray-500 text-center">No doctors found matching "{searchTerm}".</p>
         ) : (

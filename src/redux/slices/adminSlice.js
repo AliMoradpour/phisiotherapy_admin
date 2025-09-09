@@ -1,6 +1,10 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { getAllDoctorsApi, addDoctorApi, updateDoctorApi, deleteDoctorsApi } from "../../services/adminService";
-
+import {
+  getAllDoctorsApi,
+  addDoctorApi,
+  updateDoctorApi,
+  deleteDoctorsApi,
+} from "../../services/adminService";
 
 const initialState = {
   doctors: [],
@@ -8,27 +12,37 @@ const initialState = {
   error: null,
 };
 
-
-export const fetchAllDoctors = createAsyncThunk("adminDoctor/fetchAllDoctors", async (_, { rejectWithValue }) => {
-  try {
-    const res = await getAllDoctorsApi();
-    return res.data;
-  } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to fetch doctors.");
+// Fetch all doctors
+export const fetchAllDoctors = createAsyncThunk(
+  "adminDoctor/fetchAllDoctors",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await getAllDoctorsApi();
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.detail || "Failed to fetch doctors."
+      );
+    }
   }
-});
+);
 
-
-export const addDoctor = createAsyncThunk("adminDoctor/addDoctor", async (formData, { rejectWithValue }) => {
-  try {
-    const res = await addDoctorApi(formData);
-    return res.data;
-  } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to add doctor.");
+// Add doctor
+export const addDoctor = createAsyncThunk(
+  "adminDoctor/addDoctor",
+  async (formData, { rejectWithValue }) => {
+    try {
+      const res = await addDoctorApi(formData);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.detail || "Failed to add doctor."
+      );
+    }
   }
-});
+);
 
-
+// Update doctor
 export const updateDoctor = createAsyncThunk(
   "adminDoctor/updateDoctor",
   async ({ doctorId, formData }, { rejectWithValue }) => {
@@ -36,21 +50,27 @@ export const updateDoctor = createAsyncThunk(
       const res = await updateDoctorApi(doctorId, formData);
       return res.data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.detail || "Failed to update doctor.");
+      return rejectWithValue(
+        err.response?.data?.detail || "Failed to update doctor."
+      );
     }
   }
 );
 
-
-
-export const deleteDoctors = createAsyncThunk("adminDoctor/deleteDoctors", async (doctorIds, { rejectWithValue }) => {
-  try {
-    await deleteDoctorsApi(doctorIds);
-    return doctorIds;
-  } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to delete doctors.");
+// Delete doctors
+export const deleteDoctors = createAsyncThunk(
+  "adminDoctor/deleteDoctors",
+  async (doctorIds, { rejectWithValue }) => {
+    try {
+      await deleteDoctorsApi(doctorIds);
+      return doctorIds;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.detail || "Failed to delete doctors."
+      );
+    }
   }
-});
+);
 
 const adminSlice = createSlice({
   name: "adminDoctor",
@@ -58,7 +78,7 @@ const adminSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      // Reducers for fetchAllDoctors thunk
+      // Fetch all
       .addCase(fetchAllDoctors.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -72,7 +92,7 @@ const adminSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload;
       })
-      // Reducers for addDoctor thunk
+      // Add
       .addCase(addDoctor.fulfilled, (state, action) => {
         state.doctors.push(action.payload);
         state.error = null;
@@ -80,10 +100,12 @@ const adminSlice = createSlice({
       .addCase(addDoctor.rejected, (state, action) => {
         state.error = action.payload;
       })
-      // Reducers for updateDoctor thunk
+      // Update
       .addCase(updateDoctor.fulfilled, (state, action) => {
         const updatedDoctor = action.payload;
-        const index = state.doctors.findIndex((doc) => doc.id === updatedDoctor.id);
+        const index = state.doctors.findIndex(
+          (doc) => doc.doctor_id === updatedDoctor.doctor_id
+        );
         if (index !== -1) {
           state.doctors[index] = updatedDoctor;
         }
@@ -92,10 +114,12 @@ const adminSlice = createSlice({
       .addCase(updateDoctor.rejected, (state, action) => {
         state.error = action.payload;
       })
-      // Reducers for deleteDoctors thunk
+      // Delete
       .addCase(deleteDoctors.fulfilled, (state, action) => {
         const deletedIds = action.payload;
-        state.doctors = state.doctors.filter((doc) => !deletedIds.includes(doc.id));
+        state.doctors = state.doctors.filter(
+          (doc) => !deletedIds.includes(doc.doctor_id)
+        );
         state.error = null;
       })
       .addCase(deleteDoctors.rejected, (state, action) => {
