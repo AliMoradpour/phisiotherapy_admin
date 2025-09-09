@@ -4,15 +4,43 @@ import DashedHr from "../../UI/DashedHr";
 import OverviewList from "./_components/OverviewList";
 import Statistics from "./_components/Statistics";
 import SubscriptionOverview from "./_components/SubscriptionOverview";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import SchedulingTable from "./_components/SchedulingTable";
 import TableTitle from "../../UI/TableTitle";
-
-
+import { useEffect, useState } from "react";
+import http from "../../services/httpService";
 
 export default function Overview() {
   const { role } = useSelector((state) => state.auth);
-  
+
+  const [subscription, setSubscription] = useState(null);
+
+  useEffect(() => {
+    const fetchSubscription = async () => {
+      try {
+        const res = await http.get("/admin/subscriptions");
+        if (res.data && res.data.length > 0) {
+          setSubscription(res.data[0]); // assuming only one active subscription
+        }
+      } catch (err) {
+        console.error("Failed to fetch subscription:", err);
+      }
+    };
+
+    fetchSubscription();
+  }, []);
+
+  if (!subscription) {
+    return <p className="text-center text-gray-500">Loading subscription...</p>;
+  }
+
+  const { total_capacity_minutes, used_capacity_minutes, remaining } = subscription;
+
+  const hoursProgress = Math.round((remaining / total_capacity_minutes) * 100);
+
+  // For now I’ll mock "Device Left" and "Patient Left"
+  const deviceProgress = 20;
+  const patientProgress = 90;
 
   return (
     <div className="grid grid-cols-12 h-screen overflow-hidden">
@@ -45,9 +73,9 @@ export default function Overview() {
         {/* admin - subscription Detail */}
         {role == "admin" && (
           <div className="flex items-center justify-around flex-shrink-0">
-            <SubscriptionOverview progress={20} label="Device Left" />
-            <SubscriptionOverview progress={90} label="Patient Left" />
-            <SubscriptionOverview progress={60} label="Hours Left" />
+            <SubscriptionOverview progress={deviceProgress} label="Device Left" />
+            <SubscriptionOverview progress={patientProgress} label="Patient Left" />
+            <SubscriptionOverview progress={hoursProgress} label="Hours Left" />
           </div>
         )}
 
