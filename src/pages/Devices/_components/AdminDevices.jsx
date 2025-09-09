@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -10,7 +10,7 @@ import Device from "../../../components/Device";
 import { initialDevices } from "../../../constant";
 import DashedHr from "../../../UI/DashedHr";
 import TopMenu from "../../../components/TopMenu";
-import DeviceTitle from "./DeviceTitle"
+import DeviceTitle from "./DeviceTitle";
 
 const schema = yup.object({
   deviceName: yup
