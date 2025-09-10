@@ -31,8 +31,9 @@ export const fetchAllDoctors = createAsyncThunk("admin/fetchAllDoctors", async (
 // fetch one doctor
 export const fetchDoctor = createAsyncThunk("admin/fetchDoctor", async (doctorId, { rejectWithValue }) => {
   try {
-    const res = await getDoctorAPI(doctorId);
-    return res.data;
+    const {data} = await getDoctorAPI(doctorId);
+    return data[0];
+    
   } catch (error) {
     return rejectWithValue(error.response.data.detial || "fail to get doctor");
   }

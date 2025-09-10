@@ -15,7 +15,7 @@ const schema = yup.object({
   specialization: yup.string().required("Specialization is required"),
   phone_number_office: yup.string().required("Office phone is required"),
   username: yup.string().required("Username is required"),
-  password: yup.string(), // optional for update
+  password: yup.string(),
   profile_photo: yup.string().url("Must be a valid URL"),
 });
 

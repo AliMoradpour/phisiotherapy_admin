@@ -5,7 +5,6 @@ const http = axios.create({
   withCredentials: true,
 });
 
-// ✅ فقط handle کن، نه dispatch
 http.interceptors.response.use(
   (response) => response,
   async (error) => {
