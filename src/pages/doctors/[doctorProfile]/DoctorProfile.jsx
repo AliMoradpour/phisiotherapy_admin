@@ -14,9 +14,6 @@ const schema = yup.object({
   social_security_number: yup.string().required("SSN is required"),
   specialization: yup.string().required("Specialization is required"),
   phone_number_office: yup.string().required("Office phone is required"),
-  username: yup.string().required("Username is required"),
-  password: yup.string(),
-  profile_photo: yup.string().url("Must be a valid URL"),
 });
 
 export default function DoctorProfile() {
@@ -35,16 +32,6 @@ export default function DoctorProfile() {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(schema),
-    defaultValues: {
-      name: "",
-      lastname: "",
-      social_security_number: "",
-      specialization: "",
-      phone_number_office: "",
-      username: "",
-      password: "",
-      profile_photo: "",
-    },
   });
 
   // Fetch doctor on mount
@@ -54,7 +41,6 @@ export default function DoctorProfile() {
     }
   }, [dispatch, doctorId]);
 
-  // Sync form with fetched doctor
   useEffect(() => {
     if (singleDoctor) {
       reset({
@@ -63,9 +49,6 @@ export default function DoctorProfile() {
         social_security_number: singleDoctor.social_security_number || "",
         specialization: singleDoctor.specialization || "",
         phone_number_office: singleDoctor.phone_number_office || "",
-        username: singleDoctor.username || "",
-        password: "",
-        profile_photo: singleDoctor.profile_photo || "",
       });
     }
   }, [singleDoctor, reset]);
@@ -108,7 +91,7 @@ export default function DoctorProfile() {
       <div className="flex items-center gap-10 max-w-3xl mt-6">
         <div>
           <img
-            src={singleDoctor.profile_photo || "/assets/doctorProfile.jpg"}
+            src="/assets/doctorProfile.jpg"
             alt="doctor profile"
             className="w-50 h-50 object-cover rounded-xl"
           />
@@ -119,12 +102,9 @@ export default function DoctorProfile() {
             <>
               <TextInput label="First Name" name="name" register={register} error={errors.name?.message} />
               <TextInput label="Last Name" name="lastname" register={register} error={errors.lastname?.message} />
-              <TextInput label="Social Security Number" name="ssn" register={register} error={errors.social_security_number?.message} />
-              <TextInput label="Specialization" name="" register={register} error={errors.specialization?.message} />
-              <TextInput label="Office Phone" name="" register={register} error={errors.phone_number_office?.message} />
-              <TextInput label="Username" name="" register={register} error={errors.username?.message} />
-              <TextInput label="Password" type="password" name="" register={register} error={errors.password?.message} />
-              <TextInput label="Profile Photo URL" name="" register={register} error={errors.profile_photo?.message} />
+              <TextInput label="Social Security Number" name="social_security_number" register={register} error={errors.social_security_number?.message} />
+              <TextInput label="Specialization" name="specialization" register={register} error={errors.specialization?.message} />
+              <TextInput label="Office Phone" name="phone_number_office" register={register} error={errors.phone_number_office?.message} />
             </>
           ) : (
             <div className="space-y-6">
