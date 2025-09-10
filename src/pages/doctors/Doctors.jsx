@@ -230,7 +230,7 @@ export default function Doctors() {
               canceledPatient={doc.canceledPatients || 0}
               isChecked={selectedDoctorIds.includes(doc.doctor_id)}
               handleCheck={handleDoctorCheck}
-              docUrl={`/doctors/${doc.lastname}`}
+              docUrl={`/doctors/${doc.doctor_id}`}
             />
           ))
         ) : searchTerm ? (

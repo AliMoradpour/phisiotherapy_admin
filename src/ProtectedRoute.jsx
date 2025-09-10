@@ -1,32 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Navigate } from "react-router-dom";
-import { checkAuthStatus, logout } from "./redux/slices/authSlice";
+import { checkAuthStatus } from "./redux/slices/authSlice";
 
 export default function ProtectedRoute({ children }) {
   const dispatch = useDispatch();
-  const { username, isAuthChecked } = useSelector((state) => state.auth);
-  const [checking, setChecking] = useState(false);
+  const { username, isAuthChecked, isLoading } = useSelector((state) => state.auth);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      if (!isAuthChecked && !checking) {
-        setChecking(true);
-        try {
-          await dispatch(checkAuthStatus()).unwrap();
-        } catch (err) {
-          console.error("Auth check failed:", err);
-          dispatch(logout());
-        } finally {
-          setChecking(false);
-        }
-      }
-    };
+    if (!isAuthChecked) {
+      dispatch(checkAuthStatus());
+    }
+  }, [dispatch, isAuthChecked]);
 
-    checkAuth();
-  }, [dispatch, isAuthChecked, checking]);
-
-  if (!isAuthChecked || checking) {
+  if (!isAuthChecked || isLoading) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-100 text-gray-700">
         <div className="animate-pulse">Loading...</div>

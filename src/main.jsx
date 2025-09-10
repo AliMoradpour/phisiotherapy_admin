@@ -29,7 +29,7 @@ const router = createBrowserRouter([
       { index: true, element: <Overview /> },
       { path: "doctors", element: <Doctors /> },
       { path: "patients", element: <Patients /> },
-      { path: "doctors/:doctorName", element: <DoctorProfile /> },
+      { path: "doctors/:doctorId", element: <DoctorProfile /> },
       { path: "devices", element: <Devices /> },
       { path: "subscription", element: <Subscription /> },
       { path: "about-us", element: <AboutUs /> },

@@ -21,5 +21,6 @@ export const getProfileApi = () => {
 };
 
 export const refreshTokenApi = () => {
-  return http.post("/auth/refresh");
+  return http.post("/auth/refresh", {}, { withCredentials: true });
 };
+

@@ -4,41 +4,42 @@ import DashedHr from "../../UI/DashedHr";
 import OverviewList from "./_components/OverviewList";
 import Statistics from "./_components/Statistics";
 import SubscriptionOverview from "./_components/SubscriptionOverview";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import SchedulingTable from "./_components/SchedulingTable";
 import TableTitle from "../../UI/TableTitle";
-import { useEffect, useState } from "react";
-import http from "../../services/httpService";
+import { useEffect } from "react";
+import { fetchSubscription } from "../../redux/slices/adminSlice";
 
 export default function Overview() {
+  const dispatch = useDispatch();
   const { role } = useSelector((state) => state.auth);
 
-  const [subscription, setSubscription] = useState(null);
+  const { subscription, subscriptionLoading, subscriptionError } = useSelector((state) => state.admin);
 
   useEffect(() => {
-    const fetchSubscription = async () => {
-      try {
-        const res = await http.get("/admin/subscriptions");
-        if (res.data && res.data.length > 0) {
-          setSubscription(res.data[0]); // assuming only one active subscription
-        }
-      } catch (err) {
-        console.error("Failed to fetch subscription:", err);
-      }
-    };
+    dispatch(fetchSubscription());
+  }, [dispatch]);
 
-    fetchSubscription();
-  }, []);
-
-  if (!subscription) {
+  if (subscriptionLoading) {
     return <p className="text-center text-gray-500">Loading subscription...</p>;
   }
+  if (subscriptionError) {
+    return <p className="text-center text-red-500">Error: {subscriptionError}</p>;
+  }
+  if (!subscription) {
+    return <p className="text-center text-gray-500 animate-pulse">Loading Subscriptions</p>;
+  }
 
-  const { total_capacity_minutes, used_capacity_minutes, remaining } = subscription;
+  const { total_capacity_minutes, remaining } = subscription;
 
-  const hoursProgress = Math.round((remaining / total_capacity_minutes) * 100);
+  // ✅ Calculate progress with validation
+  const hoursProgress = total_capacity_minutes > 0 ? Math.round((remaining / total_capacity_minutes) * 100) : 0;
 
-  // For now I’ll mock "Device Left" and "Patient Left"
+  // ✅ Calculate actual remaining hours and days
+  const remainingHours = Math.floor(remaining / 60);
+  const remainingDays = Math.floor(remainingHours / 24); // Assuming 24 working hours per day
+
+  // For now I'll mock "Device Left" and "Patient Left"
   const deviceProgress = 20;
   const patientProgress = 90;
 
@@ -58,7 +59,7 @@ export default function Overview() {
           <div className="flex items-end gap-2 flex-shrink-0">
             <h2 className="text-xl font-bold">Subscription</h2>
             <p className="text-sm text-gray-600">
-              420 hours left, <strong>20</strong> days left
+              {remainingHours} hours left, <strong>{remainingDays}</strong> days left
             </p>
           </div>
         )}

@@ -1,10 +1,11 @@
 import http from "./httpService";
 
-
-
-// ==== Doctors 
+// ==== Doctors
 export const getAllDoctorsApi = () => {
-  return http.get("/admin/doctors").then((data)=> data);
+  return http.get("/admin/doctors").then((data) => data);
+};
+export const getDoctorAPI = (doctorId) => {
+  return http.get(`/admin/doctors/${doctorId}`);
 };
 export const addDoctorApi = (formData) => {
   return http.post("/admin/doctors", formData, {
@@ -19,14 +20,12 @@ export const deleteDoctorsApi = (doctorIds) => {
   return http.delete("/admin/doctors", { data: { ids: doctorIds } });
 };
 
-
 // ==== Devices
 export const getDevicesApi = () => {
-  return http.get("/admin/devices")
-}
-
+  return http.get("/admin/devices");
+};
 
 // ==== Subscription
 export const getSubscriptionsApi = () => {
-  return http.get("/admin/subscriptions")
-}
+  return http.get("/admin/subscriptions");
+};

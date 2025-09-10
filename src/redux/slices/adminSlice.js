@@ -4,73 +4,85 @@ import {
   addDoctorApi,
   updateDoctorApi,
   deleteDoctorsApi,
+  getSubscriptionsApi,
+  getDoctorAPI,
 } from "../../services/adminService";
 
 const initialState = {
   doctors: [],
+  singleDoctor: null,
+  subscription: null,
   isLoading: false,
   error: null,
 };
 
+// ====================== Doctors ======================
+
 // Fetch all doctors
-export const fetchAllDoctors = createAsyncThunk(
-  "adminDoctor/fetchAllDoctors",
-  async (_, { rejectWithValue }) => {
-    try {
-      const res = await getAllDoctorsApi();
-      return res.data;
-    } catch (err) {
-      return rejectWithValue(
-        err.response?.data?.detail || "Failed to fetch doctors."
-      );
-    }
+export const fetchAllDoctors = createAsyncThunk("admin/fetchAllDoctors", async (_, { rejectWithValue }) => {
+  try {
+    const res = await getAllDoctorsApi();
+    return res.data;
+  } catch (err) {
+    return rejectWithValue(err.response?.data?.detail || "Failed to fetch doctors.");
   }
-);
+});
+
+// fetch one doctor
+export const fetchDoctor = createAsyncThunk("admin/fetchDoctor", async (doctorId, { rejectWithValue }) => {
+  try {
+    const res = await getDoctorAPI(doctorId);
+    return res.data;
+  } catch (error) {
+    return rejectWithValue(error.response.data.detial || "fail to get doctor");
+  }
+});
 
 // Add doctor
-export const addDoctor = createAsyncThunk(
-  "adminDoctor/addDoctor",
-  async (formData, { rejectWithValue }) => {
-    try {
-      const res = await addDoctorApi(formData);
-      return res.data;
-    } catch (err) {
-      return rejectWithValue(
-        err.response?.data?.detail || "Failed to add doctor."
-      );
-    }
+export const addDoctor = createAsyncThunk("admin/addDoctor", async (formData, { rejectWithValue }) => {
+  try {
+    const res = await addDoctorApi(formData);
+    return res.data;
+  } catch (err) {
+    return rejectWithValue(err.response?.data?.detail || "Failed to add doctor.");
   }
-);
+});
 
 // Update doctor
 export const updateDoctor = createAsyncThunk(
-  "adminDoctor/updateDoctor",
+  "admin/updateDoctor",
   async ({ doctorId, formData }, { rejectWithValue }) => {
     try {
       const res = await updateDoctorApi(doctorId, formData);
       return res.data;
     } catch (err) {
-      return rejectWithValue(
-        err.response?.data?.detail || "Failed to update doctor."
-      );
+      return rejectWithValue(err.response?.data?.detail || "Failed to update doctor.");
     }
   }
 );
 
 // Delete doctors
-export const deleteDoctors = createAsyncThunk(
-  "adminDoctor/deleteDoctors",
-  async (doctorIds, { rejectWithValue }) => {
-    try {
-      await deleteDoctorsApi(doctorIds);
-      return doctorIds;
-    } catch (err) {
-      return rejectWithValue(
-        err.response?.data?.detail || "Failed to delete doctors."
-      );
-    }
+export const deleteDoctors = createAsyncThunk("admin/deleteDoctors", async (doctorIds, { rejectWithValue }) => {
+  try {
+    await deleteDoctorsApi(doctorIds);
+    return doctorIds;
+  } catch (err) {
+    return rejectWithValue(err.response?.data?.detail || "Failed to delete doctors.");
   }
-);
+});
+
+// ====================== Subscription ======================
+
+export const fetchSubscription = createAsyncThunk("admin/fetchSubscription", async (_, { rejectWithValue }) => {
+  try {
+    const res = await getSubscriptionsApi();
+    return res.data;
+  } catch (error) {
+    return rejectWithValue(error.response?.data?.detail || "Failed to fetch subscription.");
+  }
+});
+
+// ====================== Slice ======================
 
 const adminSlice = createSlice({
   name: "adminDoctor",
@@ -78,7 +90,7 @@ const adminSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      // Fetch all
+      // ================= Doctors =================
       .addCase(fetchAllDoctors.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -92,7 +104,7 @@ const adminSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload;
       })
-      // Add
+
       .addCase(addDoctor.fulfilled, (state, action) => {
         state.doctors.push(action.payload);
         state.error = null;
@@ -100,12 +112,10 @@ const adminSlice = createSlice({
       .addCase(addDoctor.rejected, (state, action) => {
         state.error = action.payload;
       })
-      // Update
+
       .addCase(updateDoctor.fulfilled, (state, action) => {
         const updatedDoctor = action.payload;
-        const index = state.doctors.findIndex(
-          (doc) => doc.doctor_id === updatedDoctor.doctor_id
-        );
+        const index = state.doctors.findIndex((doc) => doc.doctor_id === updatedDoctor.doctor_id);
         if (index !== -1) {
           state.doctors[index] = updatedDoctor;
         }
@@ -114,15 +124,34 @@ const adminSlice = createSlice({
       .addCase(updateDoctor.rejected, (state, action) => {
         state.error = action.payload;
       })
-      // Delete
+
       .addCase(deleteDoctors.fulfilled, (state, action) => {
         const deletedIds = action.payload;
-        state.doctors = state.doctors.filter(
-          (doc) => !deletedIds.includes(doc.doctor_id)
-        );
+        state.doctors = state.doctors.filter((doc) => !deletedIds.includes(doc.doctor_id));
         state.error = null;
       })
       .addCase(deleteDoctors.rejected, (state, action) => {
+        state.error = action.payload;
+      })
+      .addCase(fetchDoctor.pending, (state, action) => {
+        state.isLoading = true;
+      })
+      .addCase(fetchDoctor.fulfilled, (state, action) => {
+        (state.isLoading = false), (state.singleDoctor = action.payload), (state.error = null);
+      })
+
+      // ================= Subscription =================
+      .addCase(fetchSubscription.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchSubscription.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.subscription = action.payload && action.payload.length > 0 ? action.payload[0] : null;
+        state.error = null;
+      })
+      .addCase(fetchSubscription.rejected, (state, action) => {
+        state.isLoading = false;
         state.error = action.payload;
       });
   },

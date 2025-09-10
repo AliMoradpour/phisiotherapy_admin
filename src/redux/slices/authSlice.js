@@ -1,10 +1,11 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { loginApi, logoutApi, getProfileApi } from "../../services/authService";
+import { loginApi, logoutApi, getProfileApi, refreshTokenApi } from "../../services/authService";
 
 const initialState = {
   isLoading: false,
   username: null,
   role: null,
+  accessToken: null,
   error: null,
   isAuthChecked: false,
 };
@@ -17,9 +18,9 @@ export const login = createAsyncThunk(
       return {
         username: username,
         role: res.data.role,
+        accessToken: res.data.access_token,
       };
     } catch (err) {
-      console.error("Login failed:", err);
       return rejectWithValue(err.response?.data?.detail || "Login failed");
     }
   }
@@ -51,13 +52,28 @@ export const checkAuthStatus = createAsyncThunk(
   }
 );
 
+// 👇 Thunk برای Refresh Token
+export const refreshToken = createAsyncThunk(
+  "auth/refreshToken",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await refreshTokenApi();
+      return {
+        accessToken: res.data.access_token,
+      };
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.detail || "Refresh failed");
+    }
+  }
+);
+
 const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {},
   extraReducers: (builder) => {
     builder
-      // Handle login
+      //  Login
       .addCase(login.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -66,6 +82,7 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.username = action.payload.username;
         state.role = action.payload.role;
+        state.accessToken = action.payload.accessToken;
         state.isAuthChecked = true;
       })
       .addCase(login.rejected, (state, action) => {
@@ -73,12 +90,14 @@ const authSlice = createSlice({
         state.error = action.payload;
         state.username = null;
         state.role = null;
+        state.accessToken = null;
         state.isAuthChecked = true;
       })
-      // Handle logout
+      //  Logout
       .addCase(logout.fulfilled, (state) => {
         state.username = null;
         state.role = null;
+        state.accessToken = null;
         state.isLoading = false;
         state.error = null;
         state.isAuthChecked = true;
@@ -87,7 +106,7 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload;
       })
-      // Handle initial auth check
+      //  Check Auth
       .addCase(checkAuthStatus.pending, (state) => {
         state.isLoading = true;
       })
@@ -102,7 +121,18 @@ const authSlice = createSlice({
         state.error = action.payload;
         state.username = null;
         state.role = null;
+        state.accessToken = null;
         state.isAuthChecked = true;
+      })
+      //  Refresh Token
+      .addCase(refreshToken.fulfilled, (state, action) => {
+        state.accessToken = action.payload.accessToken;
+      })
+      .addCase(refreshToken.rejected, (state) => {
+        state.username = null;
+        state.role = null;
+        state.accessToken = null;
+        state.isAuthChecked = false;
       });
   },
 });

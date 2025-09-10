@@ -65,7 +65,7 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
               canceledPatient={doc.canceledPatient || 0}
               isChecked={selectedIds.includes(doc.id)}
               handleCheck={() => handleCheck(doc.id)}
-              docUrl={`/doctors/${doc.name}`}
+              docUrl={`/doctors/${doc.doctor_id}`}
             />
           ))
         ) : (

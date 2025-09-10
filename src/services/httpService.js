@@ -5,6 +5,7 @@ const http = axios.create({
   withCredentials: true,
 });
 
+// ✅ فقط handle کن، نه dispatch
 http.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -14,15 +15,14 @@ http.interceptors.response.use(
       originalConfig._retry = true;
 
       try {
-        await http.post("/auth/refresh", {}, { withCredentials: true });
+        await http.post("/auth/refresh");
 
-        // Retry the original request
         return http(originalConfig);
       } catch (refreshError) {
         console.error("Refresh token failed:", refreshError);
+
+        window.location.href = "/auth";
         return Promise.reject(refreshError);
-      } finally {
-        originalConfig._retry = false;
       }
     }
 
