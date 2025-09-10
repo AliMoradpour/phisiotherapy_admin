@@ -7,23 +7,22 @@ import Modal from "../../../UI/Modal";
 import TextInput from "../../../UI/TextInput";
 import Button from "../../../UI/Button";
 import Device from "../../../components/Device";
-import { initialDevices } from "../../../constant";
 import DashedHr from "../../../UI/DashedHr";
 import TopMenu from "../../../components/TopMenu";
 import DeviceTitle from "./DeviceTitle";
+import { useDispatch, useSelector } from "react-redux";
+import { addDevice, fetchAllDevices } from "../../../redux/slices/adminSlice";
+import { toast } from "react-toastify";
 
 const schema = yup.object({
-  deviceName: yup
-    .string()
-    .required("Device Name is Required")
-    .min(4, "At Least 4 Character")
-    .max(8, "Should not be more than 8 char"),
-  deviceId: yup.string().required("Device ID is Required.").length(8, "ID Must be 8 character"),
+  name: yup.string().required("Device Name is Required"),
+  token: yup.string().required("Device ID is Required."),
 });
 
 export default function AdminDevices() {
-  const [addDevice, setAddDevice] = useState(false);
-  const [devices, setDevices] = useState(initialDevices);
+  const dispatch = useDispatch();
+  const { isLoading, devices } = useSelector((state) => state.admin);
+  const [addDeviceModal, setAddDeviceModal] = useState(false);
 
   const {
     register,
@@ -33,28 +32,40 @@ export default function AdminDevices() {
     resolver: yupResolver(schema),
   });
 
-  const onSubmit = (data) => {
-    console.log("Form Data: ", data);
+  useEffect(() => {
+    dispatch(fetchAllDevices());
+  }, []);
+
+  const handleAddDevice = async (data) => {
+    console.log(data);
+
+    try {
+      await dispatch(addDevice(data)).unwrap();
+      toast.success("Doctor added successfully!");
+      reset();
+      setAddDeviceModal(false);
+      dispatch(fetchAllDevices());
+    } catch (err) {
+      toast.error(err || "Failed to add doctor.");
+    }
   };
 
   // Function to handle toggle for a specific device
   const handleDeviceToggle = (deviceID) => {
-    setDevices((prevDevices) =>
-      prevDevices.map((device) => (device.deviceID === deviceID ? { ...device, isToggled: !device.isToggled } : device))
-    );
+    //  adf
   };
 
   return (
     <div className="h-full flex flex-col px-8 overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
       {/* Add device button */}
       <div className="flex justify-end flex-shrink-0">
-        <Modal open={addDevice} onClose={() => setAddDevice(false)} title="Add New Device" size="lg">
-          <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+        <Modal open={addDeviceModal} onClose={() => setAddDeviceModal(false)} title="Add New Device" size="lg">
+          <form className="space-y-6" onSubmit={handleSubmit(handleAddDevice)}>
             <div className="w-full lg:w-48 xl:w-64">
-              <TextInput label="Device Name" name="deviceName" register={register} error={errors.deviceName} />
+              <TextInput label="Device Name" name="name" register={register} error={errors.name} />
             </div>
             <div className="w-full">
-              <TextInput label="Device ID" name="deviceId" register={register} error={errors.deviceId} />
+              <TextInput label="Device ID" name="token" register={register} error={errors.token} />
             </div>
 
             <div className="w-full flex justify-end">
@@ -83,7 +94,7 @@ export default function AdminDevices() {
           </form>
         </Modal>
 
-        <Button varient="primary" className="flex items-center gap-1" onClick={() => setAddDevice(true)}>
+        <Button varient="primary" className="flex items-center gap-1" onClick={() => setAddDeviceModal(true)}>
           <svg
             width="16"
             height="16"
@@ -131,27 +142,31 @@ export default function AdminDevices() {
       </div>
 
       {/* Scrollable Device List */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="pb-20 space-y-2">
-          {devices && devices.length > 0 ? (
-            devices.map((dev) => (
-              <Device
-                key={dev.deviceID}
-                deviceID={dev.deviceID}
-                doctorUsing={dev.doctorUsing}
-                name={dev.name}
-                usage={dev.usage}
-                isToggled={dev.isToggled}
-                setIsToggled={() => handleDeviceToggle(dev.deviceID)}
-              />
-            ))
-          ) : (
-            <div className="flex items-center justify-center h-32 text-gray-500">
-              <p>There is No Device Available!</p>
-            </div>
-          )}
+      {isLoading ? (
+        <p className="text-sm animate-pulse">Devices Are Loading ...</p>
+      ) : (
+        <div className="flex-1 overflow-y-auto">
+          <div className="pb-20 space-y-2">
+            {devices && devices.length > 0 ? (
+              devices.map((dev) => (
+                <Device
+                  key={dev.deviceID}
+                  deviceID={dev.serial_number}
+                  doctorUsing={dev.doctors_count}
+                  name={dev.name}
+                  usage={dev.usage}
+                  isToggled={dev.is_active}
+                  setIsToggled={() => handleDeviceToggle(dev.deviceID)}
+                />
+              ))
+            ) : (
+              <div className="flex items-center justify-center h-32 text-gray-500">
+                <p>There is No Device Available!</p>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

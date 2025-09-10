@@ -4,10 +4,15 @@ import Button from "../UI/Button";
 import Modal from "../UI/Modal";
 import Device from "./Device";
 import { useDoctorPage } from "../hooks/useLocationPage";
+import { useDispatch, useSelector } from "react-redux";
+import { deleteOneDoctor } from "../redux/slices/adminSlice";
+import { toast } from "react-toastify";
 
 export default function Doctor({ id, name, device, patient, usage, canceledPatient, isChecked, handleCheck, docUrl }) {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const isDoctorPage = useDoctorPage();
+  const { isLoading } = useSelector((state) => state.admin);
 
   const [deleteDocModal, setDeleteDocModal] = useState(false);
   const [assignmentModal, setAssignmentModal] = useState(false);
@@ -40,9 +45,15 @@ export default function Doctor({ id, name, device, patient, usage, canceledPatie
     setShowDropdown(!showDropdown);
   };
 
-  const handleDeleteClick = () => {
-    setDeleteDocModal(true);
-    setShowDropdown(false); // Close dropdown after clicking delete
+  const handleDeleteClick = async (id) => {
+    try {
+      await dispatch(deleteOneDoctor(id)).unwrap();
+      setDeleteDocModal(false);
+      toast.success(`Dr. ${name} deleted successfully!`);
+    } catch (err) {
+      console.error(err);
+      toast.error(`Failed to delete Dr. ${name}`);
+    }
   };
 
   return (
@@ -289,7 +300,7 @@ export default function Doctor({ id, name, device, patient, usage, canceledPatie
 
                     <Button
                       className="flex items-center gap-1 text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200"
-                      onClick={handleDeleteClick}>
+                      onClick={() => handleDeleteClick(id)}>
                       <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                           d="M1.66675 11.3753V13.0003C1.66675 17.167 3.33341 18.8337 7.50008 18.8337H12.5001C16.6667 18.8337 18.3334 17.167 18.3334 13.0003V8.00033C18.3334 3.83366 16.6667 2.16699 12.5001 2.16699H7.50008C3.33341 2.16699 1.66675 3.83366 1.66675 8.00033"
@@ -316,7 +327,7 @@ export default function Doctor({ id, name, device, patient, usage, canceledPatie
                           strokeLinejoin="round"
                         />
                       </svg>
-                      Delete
+                      {isLoading ? "Deleting ..." : "Delete"}
                     </Button>
                   </div>
                 </div>

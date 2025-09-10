@@ -7,22 +7,26 @@ export const getAllDoctorsApi = () => {
 export const getDoctorAPI = (doctorId) => {
   return http.get(`/admin/doctors/${doctorId}`);
 };
-export const addDoctorApi = (formData) => {
-  return http.post("/admin/doctors", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+export const addDoctorApi = (data) => {
+  return http.post("/admin/doctors", data);
 };
 export const updateDoctorApi = (doctorId, formData) =>
   http.put(`/admin/doctors/${doctorId}`, formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
-export const deleteDoctorsApi = (doctorIds) => {
-  return http.delete("/admin/doctors", { data: { ids: doctorIds } });
+export const deleteDoctorApi = (doctorId) => {
+  return http.delete(`/admin/doctors/${doctorId}`);
 };
 
 // ==== Devices
-export const getDevicesApi = () => {
+export const getAllDevicesApi = () => {
   return http.get("/admin/devices");
+};
+export const addDeviceApi = (data) => {
+  return http.post("/admin/devices", data);
+};
+export const deleteDeviceApi = (deviceId) => {
+  return http.delete(`/admin/devices/${deviceId}`);
 };
 
 // ==== Subscription

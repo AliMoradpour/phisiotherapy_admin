@@ -10,7 +10,7 @@ import DashedHr from "../../UI/DashedHr";
 import Doctor from "../../components/Doctor";
 import TextInput from "../../UI/TextInput";
 import TableTitle from "../../UI/TableTitle";
-import { fetchAllDoctors, addDoctor, deleteDoctors } from "../../redux/slices/adminSlice";
+import { fetchAllDoctors, addDoctor, deleteOneDoctor } from "../../redux/slices/adminSlice";
 import { toast } from "react-toastify";
 
 const schema = yup.object({
@@ -27,7 +27,6 @@ const schema = yup.object({
     .matches(/^(\+98|0)?9\d{9}$/, "Phone number not valid"),
   username: yup.string().required("Username is required"),
   password: yup.string().required("Password is required").min(8),
-
 });
 
 export default function Doctors() {
@@ -65,8 +64,7 @@ export default function Doctors() {
 
   const handleDeleteSelected = async () => {
     try {
-      await dispatch(deleteDoctors(selectedDoctorIds)).unwrap();
-      dispatch(fetchAllDoctors());
+      await dispatch(deleteOneDoctor(selectedDoctorIds)).unwrap();
       toast.success("Selected doctors deleted!");
     } catch (err) {
       toast.error(err);
@@ -78,17 +76,7 @@ export default function Doctors() {
 
   const handleAddDoctor = async (data) => {
     try {
-      const formData = new FormData();
-      formData.append("name", data.name);
-      formData.append("lastname", data.lastname);
-      formData.append("social_security_number", data.social_security_number);
-      formData.append("specialization", data.specialization);
-      formData.append("phone_number_office", data.phone_number_office);
-      formData.append("username", data.username);
-      formData.append("password", data.password);
-      formData.append("profile_photo", data.profile_photo[0]);
-
-      await dispatch(addDoctor(formData)).unwrap();
+      await dispatch(addDoctor(data)).unwrap();
       toast.success("Doctor added successfully!");
       reset();
       setAddDoctorModal(false);
@@ -105,7 +93,6 @@ export default function Doctors() {
 
   const handleDeleteModalClose = () => setDeleteDocModal(false);
 
-  // Filter & limit doctors
   const filteredAndLimitedDoctors = doctors
     ?.filter((doc) => {
       const fullName = `${doc.name || ""} ${doc.lastname || ""}`.toLowerCase();
@@ -169,11 +156,6 @@ export default function Doctors() {
               error={errors.password?.message}
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Profile Photo</label>
-            <input type="file" {...register("profile_photo")} accept="image/*" />
-            {errors.profile_photo && <p className="text-red-500 text-xs mt-1">{errors.profile_photo.message}</p>}
-          </div>
           <div className="flex justify-end gap-2 mt-4">
             <Button varient="secondary" onClick={handleAddModalClose}>
               Cancel
@@ -220,8 +202,8 @@ export default function Doctors() {
           <p className="text-red-500">{error}</p>
         ) : filteredAndLimitedDoctors.length > 0 ? (
           filteredAndLimitedDoctors.map((doc) => (
-            <Doctor
-              key={doc.doctor_id}
+            <div key={doc.doctor_id}>
+              <Doctor
               id={doc.doctor_id}
               name={`${doc.name} ${doc.lastname}`}
               device={doc.device_ids?.length || 0}
@@ -232,6 +214,7 @@ export default function Doctors() {
               handleCheck={handleDoctorCheck}
               docUrl={`/doctors/${doc.doctor_id}`}
             />
+            </div>
           ))
         ) : searchTerm ? (
           <p className="text-gray-500 text-center">No doctors found matching "{searchTerm}".</p>

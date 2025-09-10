@@ -3,13 +3,17 @@ import {
   getAllDoctorsApi,
   addDoctorApi,
   updateDoctorApi,
-  deleteDoctorsApi,
   getSubscriptionsApi,
   getDoctorAPI,
+  deleteDoctorApi,
+  getAllDevicesApi,
+  deleteDeviceApi,
+  addDeviceApi,
 } from "../../services/adminService";
 
 const initialState = {
   doctors: [],
+  devices: [],
   singleDoctor: null,
   subscription: null,
   isLoading: false,
@@ -31,18 +35,17 @@ export const fetchAllDoctors = createAsyncThunk("admin/fetchAllDoctors", async (
 // fetch one doctor
 export const fetchDoctor = createAsyncThunk("admin/fetchDoctor", async (doctorId, { rejectWithValue }) => {
   try {
-    const {data} = await getDoctorAPI(doctorId);
+    const { data } = await getDoctorAPI(doctorId);
     return data[0];
-    
   } catch (error) {
     return rejectWithValue(error.response.data.detial || "fail to get doctor");
   }
 });
 
 // Add doctor
-export const addDoctor = createAsyncThunk("admin/addDoctor", async (formData, { rejectWithValue }) => {
+export const addDoctor = createAsyncThunk("admin/addDoctor", async (data, { rejectWithValue }) => {
   try {
-    const res = await addDoctorApi(formData);
+    const res = await addDoctorApi(data);
     return res.data;
   } catch (err) {
     return rejectWithValue(err.response?.data?.detail || "Failed to add doctor.");
@@ -62,13 +65,42 @@ export const updateDoctor = createAsyncThunk(
   }
 );
 
-// Delete doctors
-export const deleteDoctors = createAsyncThunk("admin/deleteDoctors", async (doctorIds, { rejectWithValue }) => {
+// Delete Single doctor
+export const deleteOneDoctor = createAsyncThunk("admin/deleteOneDoctor", async (doctorId, { rejectWithValue }) => {
   try {
-    await deleteDoctorsApi(doctorIds);
-    return doctorIds;
+    await deleteDoctorApi(doctorId);
+    return doctorId;
   } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to delete doctors.");
+    return rejectWithValue(err.response?.data?.detail || "Failed to delete doctor.");
+  }
+});
+
+// ====================== Devices ======================
+// fetch all device
+export const fetchAllDevices = createAsyncThunk("admin/fetchAllDevices", async (_, { rejectWithValue }) => {
+  try {
+    const res = await getAllDevicesApi();
+    return res.data;
+  } catch (err) {
+    return rejectWithValue(err.response?.data?.detail || "Failed to fetch devices.");
+  }
+});
+// add device
+export const addDevice = createAsyncThunk("admin/addDevice", async (payload, { rejectWithValue }) => {
+  try {
+    const res = await addDeviceApi(payload);
+    return res.data;
+  } catch (error) {
+    return rejectWithValue(err.response?.data?.detail || "Failed to add doctor.");
+  }
+});
+// delete device
+export const deleteDevice = createAsyncThunk("admin/deleteDevice", async (deviceId, { rejectWithValue }) => {
+  try {
+    await deleteDeviceApi(deviceId);
+    return deviceId;
+  } catch (error) {
+    return rejectWithValue(err.response?.data?.detail || "Failed to delete doctor.");
   }
 });
 
@@ -92,6 +124,7 @@ const adminSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // ================= Doctors =================
+      // fetch doctors
       .addCase(fetchAllDoctors.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -105,15 +138,16 @@ const adminSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload;
       })
-
+      // add doctor
       .addCase(addDoctor.fulfilled, (state, action) => {
         state.doctors.push(action.payload);
         state.error = null;
+        state.isLoading = false;
       })
       .addCase(addDoctor.rejected, (state, action) => {
         state.error = action.payload;
       })
-
+      // edit doctor
       .addCase(updateDoctor.fulfilled, (state, action) => {
         const updatedDoctor = action.payload;
         const index = state.doctors.findIndex((doc) => doc.doctor_id === updatedDoctor.doctor_id);
@@ -125,15 +159,19 @@ const adminSlice = createSlice({
       .addCase(updateDoctor.rejected, (state, action) => {
         state.error = action.payload;
       })
-
-      .addCase(deleteDoctors.fulfilled, (state, action) => {
-        const deletedIds = action.payload;
-        state.doctors = state.doctors.filter((doc) => !deletedIds.includes(doc.doctor_id));
+      // delete doctor
+      .addCase(deleteOneDoctor.fulfilled, (state, action) => {
+        const deletedId = action.payload;
+        state.doctors = state.doctors.filter((doc) => doc.doctor_id !== deletedId);
         state.error = null;
       })
-      .addCase(deleteDoctors.rejected, (state, action) => {
+      .addCase(deleteOneDoctor.rejected, (state, action) => {
         state.error = action.payload;
       })
+      .addCase(deleteOneDoctor.pending, (state, action) => {
+        state.isLoading = true;
+      })
+      // fetch doctor profile
       .addCase(fetchDoctor.pending, (state, action) => {
         state.isLoading = true;
       })
@@ -141,7 +179,40 @@ const adminSlice = createSlice({
         (state.isLoading = false), (state.singleDoctor = action.payload), (state.error = null);
       })
 
+      // ================= Devices =================
+      // fetch devices
+      .addCase(fetchAllDevices.pending, (state, action) => {
+        (state.isLoading = true), (state.error = null);
+      })
+      .addCase(fetchAllDevices.fulfilled, (state, action) => {
+        (state.isLoading = false), (state.devices = action.payload);
+      })
+      .addCase(fetchAllDevices.rejected, (state, action) => {
+        state.error = action.payload;
+      })
+      // add device 
+      .addCase(addDevice.fulfilled, (state, action) => {
+        state.devices.push(action.payload);
+        state.error = null;
+        state.isLoading = false;
+      })
+      .addCase(addDevice.rejected, (state, action) => {
+        state.error = action.payload;
+      })
+      // delete device
+      .addCase(deleteDevice.fulfilled, (state, action) => {
+        const deletedId = action.payload;
+        state.devices = state.doctors.filter((dev) => dev.doctor_id !== deletedId);
+        state.error = null;
+      })
+      .addCase(deleteDevice.rejected, (state, action) => {
+        state.error = action.payload;
+      })
+      .addCase(deleteDevice.pending, (state, action) => {
+        state.isLoading = true;
+      })
       // ================= Subscription =================
+      // fetch subscrition
       .addCase(fetchSubscription.pending, (state) => {
         state.isLoading = true;
         state.error = null;

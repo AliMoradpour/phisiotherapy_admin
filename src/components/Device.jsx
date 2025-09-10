@@ -1,9 +1,13 @@
 import { useState } from "react";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
-import {useDoctorPage} from "../hooks/useLocationPage"
+import { useDoctorPage } from "../hooks/useLocationPage";
+import { useDispatch } from "react-redux";
+import { deleteDevice } from "../redux/slices/adminSlice";
+import { toast } from "react-toastify";
 
 export default function Device({ isToggled, setIsToggled, name, doctorUsing, deviceID, usage }) {
+  const dispatch = useDispatch();
   const isDoctorPage = useDoctorPage();
 
   const [deleteDeviceModal, setDeleteDeviceModal] = useState(false);
@@ -16,6 +20,17 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
     { id: 3, name: "john Smith3", usage: 65 },
     { id: 4, name: "john Smith4", usage: 95 },
   ];
+
+  const handleDeviceDelete = async (id) => {
+    try {
+      dispatch(deleteDevice(id));
+      setDeleteDeviceModal(false);
+      toast.success(`${name} deleted successfully!`);
+    } catch (err) {
+      console.error(err);
+      toast.error(`Failed to delete Dr. ${name}`);
+    }
+  };
 
   return (
     <div
@@ -58,7 +73,7 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
             <Button varient="outline" onClick={() => setDeleteDeviceModal(false)} className="!px-2 !py-1.5">
               Cancel
             </Button>
-            <Button varient="primary" className="bg-red-500 text-white">
+            <Button varient="primary" className="bg-red-500 text-white" onClick={() => handleDeviceDelete(deviceID)}>
               Delete
             </Button>
           </div>
