@@ -55,16 +55,16 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
         ) : error ? (
           <p className="text-center text-red-500">Error: {error.message || "An unknown error occurred"}</p>
         ) : doctors && doctors.length > 0 ? (
-          doctors.map((doc, index) => (
+          doctors.map((doc) => (
             <Doctor
-              key={doc.id || `doctor-${index}`}
+              key={doc.doctor_id}
               name={doc.name + " " + doc.lastname}
               device={doc.device_ids.length || 0}
               patient={doc.patients_count || 0}
               usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
               canceledPatient={doc.canceledPatient || 0}
-              isChecked={selectedIds.includes(doc.id)}
-              handleCheck={() => handleCheck(doc.id)}
+              isChecked={selectedIds.includes(doc.doctor_id)}
+              handleCheck={() => handleCheck(doc.doctor_id)}
               docUrl={`/doctors/${doc.doctor_id}`}
             />
           ))
