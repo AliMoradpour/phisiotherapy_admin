@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 export default function Doctor({
   id,
   name,
+  profile = "/assets/doctorProfile.jpg",
   devices = [],
   patient,
   usage,
@@ -73,7 +74,7 @@ export default function Doctor({
 
       {/* Doctor profile & name */}
       <div className="col-span-4 flex items-center gap-3">
-        <img src="assets/doctorProfile.jpg" alt="doctor Image" className="w-10 h-10 rounded-full object-cover" />
+        <img src={profile} alt="doctor Image" className="w-10 h-10 rounded-full object-cover" />
         <p className="text-sm font-bold truncate">
           <span className="text-xs font-light mr-1">Dr.</span>
           {name}

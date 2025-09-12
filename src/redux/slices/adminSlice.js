@@ -52,7 +52,7 @@ export const updateDoctor = createAsyncThunk(
       const res = await api.updateDoctorApi(doctorId, formData);
       return res.data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.detail || "Failed to update doctor.");
+      return rejectWithValue(err.response?.data || err.message);
     }
   }
 );
@@ -185,8 +185,7 @@ const adminSlice = createSlice({
       .addCase(updateDoctor.pending, handlePending)
       .addCase(updateDoctor.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.doctors.findIndex((d) => d.doctor_id === action.payload.doctor_id);
-        if (index !== -1) state.doctors[index] = action.payload;
+        state.singleDoctor = action.payload
       })
       .addCase(updateDoctor.rejected, handleRejected)
 

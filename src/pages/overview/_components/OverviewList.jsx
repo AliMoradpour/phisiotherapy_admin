@@ -59,6 +59,7 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
             <Doctor
               key={doc.doctor_id}
               name={doc.name + " " + doc.lastname}
+              // profile={doc.profile_photo}
               device={doc.device_ids.length || 0}
               patient={doc.patients_count || 0}
               usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}

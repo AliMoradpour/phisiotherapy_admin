@@ -10,10 +10,10 @@ export const getDoctorAPI = (doctorId) => {
 export const addDoctorApi = (data) => {
   return http.post("/admin/doctors", data);
 };
-export const updateDoctorApi = (doctorId, formData) =>
-  http.put(`/admin/doctors/${doctorId}`, formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+export const updateDoctorApi = (doctorId, formData) => {
+  return http.put(`/admin/doctors/${doctorId}`, formData);
+};
+
 export const deleteDoctorApi = (doctorId) => {
   return http.delete(`/admin/doctors/${doctorId}`);
 };
