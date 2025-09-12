@@ -1,13 +1,14 @@
 import Button from "../../../UI/Button";
+import formatNumberWithCommas from "../../../utils/formatNumberWithCommas"
 
-export default function SubscriptionCard({ popular, inUse, title, price, off, options, setOpen }) {
+export default function SubscriptionCard({ id, popular = false, inUse = false, title, price, off = "", features, setOpen }) {
   return (
     <div className="my-8">
-      {popular && (
+      {/* {popular && (
         <div className="px-6 pt-4 pb-6 bg-[#323232] rounded-t-2xl text-center">
           <h4 className="font-semibold text-white">Most Popular</h4>
         </div>
-      )}
+      )} */}
 
       <div
         className={`bg-[#000] text-white  w-50 lg:w-58 xl:w-62 min-h-[400px] ${
@@ -17,13 +18,13 @@ export default function SubscriptionCard({ popular, inUse, title, price, off, op
           <h5 className="font-semibold text-lg">{title}</h5>
 
           <div className="flex items-end">
-            <h3 className="font-bold text-2xl">${price}</h3>
+            <h3 className="font-bold text-2xl">${formatNumberWithCommas(price)}</h3>
             <p>/mo</p>
           </div>
 
-          {off && <p className="text-xs font-light opacity-40">{off}% off</p>}
+          {/* {off && <p className="text-xs font-light opacity-40">{off}% off</p>} */}
 
-          {options.map((option, index) => (
+          {features.map((feature, index) => (
             <div key={index} className="flex gap-1.5 my-4">
               <svg width="18" height="18" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
@@ -31,7 +32,7 @@ export default function SubscriptionCard({ popular, inUse, title, price, off, op
                   fill="white"
                 />
               </svg>
-              {option}
+              {feature}
             </div>
           ))}
         </div>

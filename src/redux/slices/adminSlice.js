@@ -4,6 +4,7 @@ import * as api from "../../services/adminService";
 const initialState = {
   doctors: [],
   devices: [],
+  subscriptionOffers: [],
   singleDoctor: null,
   subscription: null,
   isLoading: false,
@@ -121,6 +122,17 @@ export const fetchSubscription = createAsyncThunk("admin/fetchSubscription", asy
     return rejectWithValue(err.response?.data?.detail || "Failed to fetch subscription.");
   }
 });
+export const fetchSubscriptionOffers = createAsyncThunk(
+  "admin/fetchSubscriptionOffers",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await api.getSubscriptionsOffersApi();
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(err.response?.data?.detail || "Failed to fetch subscription.");
+    }
+  }
+);
 
 // ====================== Slice ======================
 
@@ -233,7 +245,13 @@ const adminSlice = createSlice({
         state.isLoading = false;
         state.subscription = action.payload;
       })
-      .addCase(fetchSubscription.rejected, handleRejected);
+      .addCase(fetchSubscription.rejected, handleRejected)
+      .addCase(fetchSubscriptionOffers.pending, handlePending)
+      .addCase(fetchSubscriptionOffers.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.subscriptionOffers = action.payload;
+      })
+      .addCase(fetchSubscriptionOffers.rejected, handleRejected);
   },
 });
 

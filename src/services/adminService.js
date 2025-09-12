@@ -42,3 +42,6 @@ export const activeDeviceApi = (deviceId, data) => {
 export const getSubscriptionsApi = () => {
   return http.get("/admin/subscriptions");
 };
+export const getSubscriptionsOffersApi = () => {
+  return http.get("/admin/subscriptions/offers");
+};
