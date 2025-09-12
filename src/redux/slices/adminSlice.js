@@ -9,6 +9,7 @@ import {
   getAllDevicesApi,
   deleteDeviceApi,
   addDeviceApi,
+  activeDeviceApi,
 } from "../../services/adminService";
 
 const initialState = {
@@ -18,6 +19,7 @@ const initialState = {
   subscription: null,
   isLoading: false,
   error: null,
+  isActiveDevice: null,
 };
 
 // ====================== Doctors ======================
@@ -103,6 +105,19 @@ export const deleteDevice = createAsyncThunk("admin/deleteDevice", async (device
     return rejectWithValue(err.response?.data?.detail || "Failed to delete doctor.");
   }
 });
+// active/deactive device
+export const activeDevice = createAsyncThunk(
+  "admin/activeDevice",
+  async ({ deviceId, isActive }, { rejectWithValue }) => {
+    try {
+      const data = { is_active: isActive };
+      const res = await activeDeviceApi(deviceId, data);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.detail || "Failed to update device.");
+    }
+  }
+);
 
 // ====================== Subscription ======================
 
@@ -190,7 +205,7 @@ const adminSlice = createSlice({
       .addCase(fetchAllDevices.rejected, (state, action) => {
         state.error = action.payload;
       })
-      // add device 
+      // add device
       .addCase(addDevice.fulfilled, (state, action) => {
         state.devices.push(action.payload);
         state.error = null;
@@ -210,6 +225,19 @@ const adminSlice = createSlice({
       })
       .addCase(deleteDevice.pending, (state, action) => {
         state.isLoading = true;
+      })
+      .addCase(activeDevice.pending, (state, action) => {
+        state.isLoading = true;
+      })
+      .addCase(activeDevice.fulfilled, (state, action) => {
+        const { deviceId, isActive } = action.meta.arg;
+        const deviceIndex = state.devices.findIndex((device) => device.id === deviceId);
+        if (deviceIndex !== -1) {
+          state.devices[deviceIndex].is_active = isActive;
+        }
+      })
+      .addCase(activeDevice.rejected, (state, action) => {
+        (state.isLoading = false), (state.error = action.payload);
       })
       // ================= Subscription =================
       // fetch subscrition

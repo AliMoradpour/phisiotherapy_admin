@@ -28,6 +28,9 @@ export const addDeviceApi = (data) => {
 export const deleteDeviceApi = (deviceId) => {
   return http.delete(`/admin/devices/${deviceId}`);
 };
+export const activeDeviceApi = (deviceId, data) => {
+  return http.patch(`/admin/devices/${deviceId}/active` , data);
+};
 
 // ==== Subscription
 export const getSubscriptionsApi = () => {

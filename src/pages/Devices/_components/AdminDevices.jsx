@@ -23,37 +23,46 @@ export default function AdminDevices() {
   const dispatch = useDispatch();
   const { isLoading, devices } = useSelector((state) => state.admin);
   const [addDeviceModal, setAddDeviceModal] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isAddingDevice, setIsAddingDevice] = useState(false);
 
   const {
     register,
     handleSubmit,
     formState: { errors },
+    reset,
   } = useForm({
     resolver: yupResolver(schema),
   });
 
   useEffect(() => {
     dispatch(fetchAllDevices());
-  }, []);
+  }, [dispatch]);
 
   const handleAddDevice = async (data) => {
-    console.log(data);
-
+    setIsAddingDevice(true);
     try {
       await dispatch(addDevice(data)).unwrap();
-      toast.success("Doctor added successfully!");
+      toast.success("Device added successfully!");
       reset();
       setAddDeviceModal(false);
       dispatch(fetchAllDevices());
     } catch (err) {
-      toast.error(err || "Failed to add doctor.");
+      toast.error(err || "Failed to add device.");
+    } finally {
+      setIsAddingDevice(false);
     }
   };
 
-  // Function to handle toggle for a specific device
-  const handleDeviceToggle = (deviceID) => {
-    //  adf
-  };
+  // Filter devices based on search term
+  const filteredDevices = devices?.filter((device) => {
+    const searchLower = searchTerm.toLowerCase();
+    return (
+      (device.name && device.name.toLowerCase().includes(searchLower)) ||
+      (device.serial_number && device.serial_number.toLowerCase().includes(searchLower)) ||
+      (device.deviceID && device.deviceID.toString().includes(searchTerm))
+    );
+  });
 
   return (
     <div className="h-full flex flex-col px-8 overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
@@ -62,39 +71,81 @@ export default function AdminDevices() {
         <Modal open={addDeviceModal} onClose={() => setAddDeviceModal(false)} title="Add New Device" size="lg">
           <form className="space-y-6" onSubmit={handleSubmit(handleAddDevice)}>
             <div className="w-full lg:w-48 xl:w-64">
-              <TextInput label="Device Name" name="name" register={register} error={errors.name} />
+              <TextInput 
+                label="Device Name" 
+                name="name" 
+                register={register} 
+                error={errors.name}
+                disabled={isAddingDevice}
+              />
             </div>
             <div className="w-full">
-              <TextInput label="Device ID" name="token" register={register} error={errors.token} />
+              <TextInput 
+                label="Device ID" 
+                name="token" 
+                register={register} 
+                error={errors.token}
+                disabled={isAddingDevice}
+              />
             </div>
 
             <div className="w-full flex justify-end">
               <Button
                 varient="primary"
                 type="submit"
+                disabled={isAddingDevice}
                 className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 min-w-[120px]">
-                <span>Next Step</span>
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 25 25"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="flex-shrink-0">
-                  <path
-                    d="M17.75 8.75L21.5 12.5M21.5 12.5L17.75 16.25M21.5 12.5H3.5"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                {isAddingDevice ? (
+                  <>
+                    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                      <circle 
+                        className="opacity-25" 
+                        cx="12" 
+                        cy="12" 
+                        r="10" 
+                        stroke="currentColor" 
+                        strokeWidth="4"
+                        fill="none"
+                      />
+                      <path 
+                        className="opacity-75" 
+                        fill="currentColor" 
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      />
+                    </svg>
+                    Adding...
+                  </>
+                ) : (
+                  <>
+                    <span>Add Device</span>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 25 25"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="flex-shrink-0">
+                      <path
+                        d="M17.75 8.75L21.5 12.5M21.5 12.5L17.75 16.25M21.5 12.5H3.5"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </>
+                )}
               </Button>
             </div>
           </form>
         </Modal>
 
-        <Button varient="primary" className="flex items-center gap-1" onClick={() => setAddDeviceModal(true)}>
+        <Button 
+          varient="primary" 
+          className="flex items-center gap-1" 
+          onClick={() => setAddDeviceModal(true)}
+          disabled={isAddingDevice}
+        >
           <svg
             width="16"
             height="16"
@@ -124,13 +175,23 @@ export default function AdminDevices() {
               strokeLinejoin="round"
             />
           </svg>
-          <span className="hidden lg:inline">Add Device</span>
-          <span className="inline lg:hidden">Add</span>
+          <span className="hidden lg:inline">{isAddingDevice ? "Adding..." : "Add Device"}</span>
+          <span className="inline lg:hidden">{isAddingDevice ? "Adding..." : "Add"}</span>
         </Button>
       </div>
 
       <div className="flex-shrink-0">
-        <TopMenu />
+        <TopMenu
+          deleteModal=""
+          selectedCount=""
+          setDeleteModal=""
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          onDeleteSelected=""
+          limitCount=""
+          setLimitCount=""
+          role="admin"
+        />
       </div>
 
       <div className="flex-shrink-0">
@@ -147,18 +208,22 @@ export default function AdminDevices() {
       ) : (
         <div className="flex-1 overflow-y-auto">
           <div className="pb-20 space-y-2">
-            {devices && devices.length > 0 ? (
-              devices.map((dev) => (
+            {filteredDevices && filteredDevices.length > 0 ? (
+              filteredDevices.map((dev) => (
                 <Device
-                  key={dev.deviceID}
-                  deviceID={dev.serial_number}
+                  key={dev.id}
+                  deviceId={dev.id}
+                  deviceSN={dev.serial_number}
                   doctorUsing={dev.doctors_count}
                   name={dev.name}
                   usage={dev.usage}
                   isToggled={dev.is_active}
-                  setIsToggled={() => handleDeviceToggle(dev.deviceID)}
                 />
               ))
+            ) : searchTerm ? (
+              <div className="flex items-center justify-center h-32 text-gray-500">
+                <p>No devices found matching "{searchTerm}".</p>
+              </div>
             ) : (
               <div className="flex items-center justify-center h-32 text-gray-500">
                 <p>There is No Device Available!</p>

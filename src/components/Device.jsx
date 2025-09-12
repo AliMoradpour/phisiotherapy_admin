@@ -3,15 +3,16 @@ import Button from "../UI/Button";
 import Modal from "../UI/Modal";
 import { useDoctorPage } from "../hooks/useLocationPage";
 import { useDispatch } from "react-redux";
-import { deleteDevice } from "../redux/slices/adminSlice";
+import { deleteDevice, activeDevice, fetchAllDevices } from "../redux/slices/adminSlice";
 import { toast } from "react-toastify";
 
-export default function Device({ isToggled, setIsToggled, name, doctorUsing, deviceID, usage }) {
+export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, deviceId }) {
   const dispatch = useDispatch();
   const isDoctorPage = useDoctorPage();
-
+  
   const [deleteDeviceModal, setDeleteDeviceModal] = useState(false);
   const [doctorDeviceUsage, setDoctorDeviceUsage] = useState(false);
+  const [isTogglingDevice, setIsTogglingDevice] = useState(false);
 
   // mock doctors
   const doctorsDeviceUsage = [
@@ -28,7 +29,25 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
       toast.success(`${name} deleted successfully!`);
     } catch (err) {
       console.error(err);
-      toast.error(`Failed to delete Dr. ${name}`);
+      toast.error(`Failed to delete ${name}`);
+    }
+  };
+
+  const handleToggleDevice = async () => {
+    setIsTogglingDevice(true);
+    try {
+      await dispatch(activeDevice({ 
+        deviceId: deviceId, 
+        isActive: !isToggled 
+      })).unwrap();
+      
+      await dispatch(fetchAllDevices());
+      
+      toast.success(`${name} ${!isToggled ? 'activated' : 'deactivated'} successfully!`);
+    } catch (err) {
+      toast.error(`Failed to ${!isToggled ? 'activate' : 'deactivate'} ${name}`);
+    } finally {
+      setIsTogglingDevice(false);
     }
   };
 
@@ -73,12 +92,13 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
             <Button varient="outline" onClick={() => setDeleteDeviceModal(false)} className="!px-2 !py-1.5">
               Cancel
             </Button>
-            <Button varient="primary" className="bg-red-500 text-white" onClick={() => handleDeviceDelete(deviceID)}>
+            <Button varient="primary" className="bg-red-500 text-white" onClick={() => handleDeviceDelete(deviceSN)}>
               Delete
             </Button>
           </div>
         </div>
       </Modal>
+      
       {/* Device Doctor Usage Modal */}
       <Modal open={doctorDeviceUsage} onClose={() => setDoctorDeviceUsage(false)} title={"Doctor Using This Device"}>
         <div className="space-y-3">
@@ -207,7 +227,7 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
 
       {/* Device ID */}
       <div className="col-span-2 text-center">
-        <p className="text-xs font-mono text-gray-600 px-2 py-1 rounded truncate">{deviceID}</p>
+        <p className="text-xs font-mono text-gray-600 px-2 py-1 rounded truncate">{deviceSN}</p>
       </div>
 
       {/* Device Usage - (conditional) */}
@@ -229,13 +249,31 @@ export default function Device({ isToggled, setIsToggled, name, doctorUsing, dev
       {/* Toggle Button */}
       <div className="col-span-1 flex justify-center">
         <button
-          onClick={setIsToggled}
+          onClick={handleToggleDevice}
+          disabled={isTogglingDevice}
           className={`transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 rounded-full p-1 ${
             isToggled ? "text-gray-800" : "text-gray-400"
-          }`}
+          } ${isTogglingDevice ? 'opacity-50 cursor-not-allowed' : ''}`}
           aria-label={`Toggle device ${isToggled ? "off" : "on"}`}
           title={`Turn device ${isToggled ? "off" : "on"}`}>
-          {isToggled ? (
+          {isTogglingDevice ? (
+            <svg className="animate-spin h-7 w-7" viewBox="0 0 24 24">
+              <circle 
+                className="opacity-25" 
+                cx="12" 
+                cy="12" 
+                r="10" 
+                stroke="currentColor" 
+                strokeWidth="4"
+                fill="none"
+              />
+              <path 
+                className="opacity-75" 
+                fill="currentColor" 
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              />
+            </svg>
+          ) : isToggled ? (
             <svg
               width="28"
               height="28"

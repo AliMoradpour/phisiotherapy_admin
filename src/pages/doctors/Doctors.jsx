@@ -54,7 +54,8 @@ export default function Doctors() {
     if (role === "admin") {
       dispatch(fetchAllDoctors());
     }
-  }, [dispatch, role]);
+  }, [dispatch]);
+
 
   const handleDoctorCheck = (doctorId) => {
     setSelectedDoctorIds((prev) =>
@@ -104,6 +105,8 @@ export default function Doctors() {
       );
     })
     .slice(0, limitCount);
+
+    
 
   if (role !== "admin") {
     return (
@@ -160,8 +163,8 @@ export default function Doctors() {
             <Button varient="secondary" onClick={handleAddModalClose}>
               Cancel
             </Button>
-            <Button type="submit" varient="primary">
-              Add Doctor
+            <Button type="submit" varient="primary" disable={isLoading}>
+              {isLoading ? "Adding Doctor ..." : "Add Doctor"}
             </Button>
           </div>
         </form>
@@ -191,6 +194,7 @@ export default function Doctors() {
         onDeleteSelected={handleDeleteSelected}
         limitCount={limitCount}
         setLimitCount={setLimitCount}
+        role={role}
       />
       <DashedHr />
       <TableTitle />

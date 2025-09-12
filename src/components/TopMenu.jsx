@@ -21,15 +21,16 @@ const selectOptions = [
   },
 ];
 
-export default function TopMenu({ 
-  selectedCount, 
-  deleteModal, 
-  setDeleteModal, 
-  searchTerm, 
-  setSearchTerm, 
+export default function TopMenu({
+  selectedCount,
+  deleteModal,
+  setDeleteModal,
+  searchTerm,
+  setSearchTerm,
   onDeleteSelected,
   limitCount,
-  setLimitCount
+  setLimitCount,
+  role,
 }) {
   const isDoctorPage = useDoctorPage();
   const isPatientPage = usePatientPage();
@@ -177,7 +178,7 @@ export default function TopMenu({
         <div className="flex items-center justify-between gap-2">
           <input
             type="text"
-            placeholder={`search for ${isDoctorPage ? "doctors" : "patients"}`}
+            placeholder={`search for ${isDoctorPage ? "doctors" : isPatientPage ? "patients" : "devices"}`}
             className="p-2 w-lg border border-gray-400 outline-none text-sm focus:border-gray-200  duration-150 rounded-lg"
             value={searchTerm || ""}
             onChange={(e) => setSearchTerm && setSearchTerm(e.target.value)}
@@ -190,22 +191,24 @@ export default function TopMenu({
               className="text-xs border rounded-lg p-2.5"
             />
           )}
-          <Button varient="outline" className="flex items-center gap-1 p-1" onClick={() => setIsDrawerOpen(true)}>
-            Filter
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="size-4">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 13.5V3.75m0 9.75a1.5 1.5 0 0 1 0 3m0-3a1.5 1.5 0 0 0 0 3m0 3.75V16.5m12-3V3.75m0 9.75a1.5 1.5 0 0 1 0 3m0-3a1.5 1.5 0 0 0 0 3m0 3.75V16.5m-6-9V3.75m0 3.75a1.5 1.5 0 0 1 0 3m0-3a1.5 1.5 0 0 0 0 3m0 9.75V10.5"
-              />
-            </svg>
-          </Button>
+          {role == "doctor" && (
+            <Button varient="outline" className="flex items-center gap-1 p-1" onClick={() => setIsDrawerOpen(true)}>
+              Filter
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className="size-4">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 13.5V3.75m0 9.75a1.5 1.5 0 0 1 0 3m0-3a1.5 1.5 0 0 0 0 3m0 3.75V16.5m12-3V3.75m0 9.75a1.5 1.5 0 0 1 0 3m0-3a1.5 1.5 0 0 0 0 3m0 3.75V16.5m-6-9V3.75m0 3.75a1.5 1.5 0 0 1 0 3m0-3a1.5 1.5 0 0 0 0 3m0 9.75V10.5"
+                />
+              </svg>
+            </Button>
+          )}
         </div>
       </div>
 
