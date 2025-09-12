@@ -39,6 +39,7 @@ export default function Doctors() {
   const [selectedDoctorIds, setSelectedDoctorIds] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [limitCount, setLimitCount] = useState(100);
+  const [isAddingDoctor, setIsAddingDoctor] = useState(false);
 
   const {
     register,
@@ -55,7 +56,6 @@ export default function Doctors() {
       dispatch(fetchAllDoctors());
     }
   }, [dispatch]);
-
 
   const handleDoctorCheck = (doctorId) => {
     setSelectedDoctorIds((prev) =>
@@ -76,11 +76,13 @@ export default function Doctors() {
   };
 
   const handleAddDoctor = async (data) => {
+    setIsAddingDoctor(true);
     try {
       await dispatch(addDoctor(data)).unwrap();
       toast.success("Doctor added successfully!");
       reset();
       setAddDoctorModal(false);
+      setIsAddingDoctor(false);
       dispatch(fetchAllDoctors());
     } catch (err) {
       toast.error(err || "Failed to add doctor.");
@@ -105,8 +107,6 @@ export default function Doctors() {
       );
     })
     .slice(0, limitCount);
-
-    
 
   if (role !== "admin") {
     return (
@@ -163,8 +163,8 @@ export default function Doctors() {
             <Button varient="secondary" onClick={handleAddModalClose}>
               Cancel
             </Button>
-            <Button type="submit" varient="primary" disable={isLoading}>
-              {isLoading ? "Adding Doctor ..." : "Add Doctor"}
+            <Button type="submit" varient="primary" disable={isAddingDoctor}>
+              {isAddingDoctor ? "Adding Doctor ..." : "Add Doctor"}
             </Button>
           </div>
         </form>
@@ -208,16 +208,16 @@ export default function Doctors() {
           filteredAndLimitedDoctors.map((doc) => (
             <div key={doc.doctor_id}>
               <Doctor
-              id={doc.doctor_id}
-              name={`${doc.name} ${doc.lastname}`}
-              device={doc.device_ids?.length || 0}
-              patient={doc.patients_count || 0}
-              usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
-              canceledPatient={doc.canceledPatients || 0}
-              isChecked={selectedDoctorIds.includes(doc.doctor_id)}
-              handleCheck={handleDoctorCheck}
-              docUrl={`/doctors/${doc.doctor_id}`}
-            />
+                id={doc.doctor_id}
+                name={`${doc.name} ${doc.lastname}`}
+                device={doc.device_ids?.length || 0}
+                patient={doc.patients_count || 0}
+                usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
+                canceledPatient={doc.canceledPatients || 0}
+                isChecked={selectedDoctorIds.includes(doc.doctor_id)}
+                handleCheck={handleDoctorCheck}
+                docUrl={`/doctors/${doc.doctor_id}`}
+              />
             </div>
           ))
         ) : searchTerm ? (
