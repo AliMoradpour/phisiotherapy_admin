@@ -10,7 +10,7 @@ import DashedHr from "../../UI/DashedHr";
 import Doctor from "../../components/Doctor";
 import TextInput from "../../UI/TextInput";
 import TableTitle from "../../UI/TableTitle";
-import { fetchAllDoctors, addDoctor, deleteOneDoctor } from "../../redux/slices/adminSlice";
+import { fetchAllDoctors, fetchAllDevices, addDoctor, deleteOneDoctor } from "../../redux/slices/adminSlice";
 import { toast } from "react-toastify";
 
 const schema = yup.object({
@@ -31,7 +31,7 @@ const schema = yup.object({
 
 export default function Doctors() {
   const dispatch = useDispatch();
-  const { doctors, isLoading, error } = useSelector((state) => state.admin || { doctors: [] });
+  const { doctors, devices, isLoading, error } = useSelector((state) => state.admin || { doctors: [], devices: [] });
   const { role } = useSelector((state) => state.auth);
 
   const [addDoctorModal, setAddDoctorModal] = useState(false);
@@ -40,6 +40,7 @@ export default function Doctors() {
   const [searchTerm, setSearchTerm] = useState("");
   const [limitCount, setLimitCount] = useState(100);
   const [isAddingDoctor, setIsAddingDoctor] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const {
     register,
@@ -50,12 +51,13 @@ export default function Doctors() {
     resolver: yupResolver(schema),
   });
 
-  // Fetch all doctors on mount
+  // Fetch doctors & devices on mount
   useEffect(() => {
     if (role === "admin") {
       dispatch(fetchAllDoctors());
+      dispatch(fetchAllDevices());
     }
-  }, [dispatch]);
+  }, [dispatch, role]);
 
   const handleDoctorCheck = (doctorId) => {
     setSelectedDoctorIds((prev) =>
@@ -65,13 +67,16 @@ export default function Doctors() {
 
   const handleDeleteSelected = async () => {
     try {
+      setIsDeleting(true);
       await dispatch(deleteOneDoctor(selectedDoctorIds)).unwrap();
       toast.success("Selected doctors deleted!");
+      dispatch(fetchAllDoctors());
     } catch (err) {
       toast.error(err);
     } finally {
       setDeleteDocModal(false);
       setSelectedDoctorIds([]);
+      setIsDeleting(false);
     }
   };
 
@@ -82,19 +87,13 @@ export default function Doctors() {
       toast.success("Doctor added successfully!");
       reset();
       setAddDoctorModal(false);
-      setIsAddingDoctor(false);
       dispatch(fetchAllDoctors());
     } catch (err) {
       toast.error(err || "Failed to add doctor.");
+    } finally {
+      setIsAddingDoctor(false);
     }
   };
-
-  const handleAddModalClose = () => {
-    reset();
-    setAddDoctorModal(false);
-  };
-
-  const handleDeleteModalClose = () => setDeleteDocModal(false);
 
   const filteredAndLimitedDoctors = doctors
     ?.filter((doc) => {
@@ -118,14 +117,14 @@ export default function Doctors() {
 
   return (
     <section className="px-8 h-full flex flex-col overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
-      <div className="flex justify-end gap-2 flex-shrink-0 mb-2">
+      {/* Add Doctor */}
+      <div className="flex justify-end mb-2">
         <Button varient="primary" onClick={() => setAddDoctorModal(true)}>
           Add Doctor
         </Button>
       </div>
 
-      {/* Add Doctor Modal */}
-      <Modal open={addDoctorModal} onClose={handleAddModalClose} title="Add New Doctor" size="lg">
+      <Modal open={addDoctorModal} onClose={() => setAddDoctorModal(false)} title="Add New Doctor" size="lg">
         <form onSubmit={handleSubmit(handleAddDoctor)} className="px-5 space-y-4">
           <div className="flex gap-4">
             <TextInput label="First Name" name="name" register={register} error={errors.name?.message} />
@@ -160,31 +159,32 @@ export default function Doctors() {
             />
           </div>
           <div className="flex justify-end gap-2 mt-4">
-            <Button varient="secondary" onClick={handleAddModalClose}>
+            <Button varient="secondary" onClick={() => setAddDoctorModal(false)}>
               Cancel
             </Button>
             <Button type="submit" varient="primary" disable={isAddingDoctor}>
-              {isAddingDoctor ? "Adding Doctor ..." : "Add Doctor"}
+              {isAddingDoctor ? "Adding Doctor..." : "Add Doctor"}
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Delete Confirmation Modal */}
-      <Modal open={deleteDocModal} onClose={handleDeleteModalClose} title="Delete Doctors" size="sm">
+      {/* Delete Confirmation */}
+      <Modal open={deleteDocModal} onClose={() => setDeleteDocModal(false)} title="Delete Doctors" size="sm">
         <div className="p-4 text-center">
           <p>Are you sure you want to delete the selected {selectedDoctorIds.length} doctor(s)?</p>
           <div className="mt-6 flex justify-center gap-4">
-            <Button varient="secondary" onClick={handleDeleteModalClose}>
+            <Button varient="secondary" onClick={() => setDeleteDocModal(false)}>
               Cancel
             </Button>
-            <Button varient="danger" onClick={handleDeleteSelected}>
-              Delete
+            <Button varient="danger" onClick={handleDeleteSelected} disable={isDeleting}>
+              {isDeleting ? "Deleting..." : "Delete"}
             </Button>
           </div>
         </div>
       </Modal>
 
+      {/* Top Menu + Table */}
       <TopMenu
         deleteModal={deleteDocModal}
         selectedCount={selectedDoctorIds.length}
@@ -199,27 +199,32 @@ export default function Doctors() {
       <DashedHr />
       <TableTitle />
 
+      {/* Doctor List */}
       <div className="flex-1 overflow-y-auto">
         {isLoading ? (
           <p>Loading doctors...</p>
         ) : error ? (
           <p className="text-red-500">{error}</p>
         ) : filteredAndLimitedDoctors.length > 0 ? (
-          filteredAndLimitedDoctors.map((doc) => (
-            <div key={doc.doctor_id}>
+          filteredAndLimitedDoctors.map((doc) => {
+            const doctorDevices = devices.filter((d) => doc.device_ids?.includes(d.id));
+            return (
               <Doctor
+                key={doc.doctor_id}
                 id={doc.doctor_id}
                 name={`${doc.name} ${doc.lastname}`}
-                device={doc.device_ids?.length || 0}
+                devices={doctorDevices}
                 patient={doc.patients_count || 0}
                 usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
                 canceledPatient={doc.canceledPatients || 0}
                 isChecked={selectedDoctorIds.includes(doc.doctor_id)}
                 handleCheck={handleDoctorCheck}
                 docUrl={`/doctors/${doc.doctor_id}`}
+                onDelete={(id) => dispatch(deleteOneDoctor(id))}
+                isLoadingDelete={isDeleting}
               />
-            </div>
-          ))
+            );
+          })
         ) : searchTerm ? (
           <p className="text-gray-500 text-center">No doctors found matching "{searchTerm}".</p>
         ) : (
