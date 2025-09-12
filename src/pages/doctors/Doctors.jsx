@@ -10,7 +10,14 @@ import DashedHr from "../../UI/DashedHr";
 import Doctor from "../../components/Doctor";
 import TextInput from "../../UI/TextInput";
 import TableTitle from "../../UI/TableTitle";
-import { fetchAllDoctors, fetchAllDevices, addDoctor, deleteOneDoctor } from "../../redux/slices/adminSlice";
+import DoctorReassignmentModal from "../../components/DoctorReassignmentModal";
+import {
+  fetchAllDoctors,
+  fetchAllDevices,
+  addDoctor,
+  reassignAndDeleteDoctors,
+  clearError,
+} from "../../redux/slices/adminSlice";
 import { toast } from "react-toastify";
 
 const schema = yup.object({
@@ -31,16 +38,29 @@ const schema = yup.object({
 
 export default function Doctors() {
   const dispatch = useDispatch();
-  const { doctors, devices, isLoading, error } = useSelector((state) => state.admin || { doctors: [], devices: [] });
+  const { doctors, devices, isLoading, isDeleting, isReassigning, error, deleteError } = useSelector(
+    (state) =>
+      state.admin || {
+        doctors: [],
+        devices: [],
+        isDeleting: false,
+        isReassigning: false,
+        deleteError: null,
+      }
+  );
   const { role } = useSelector((state) => state.auth);
 
+  // Modal states
   const [addDoctorModal, setAddDoctorModal] = useState(false);
-  const [deleteDocModal, setDeleteDocModal] = useState(false);
+  const [deleteConfirmModal, setDeleteConfirmModal] = useState(false);
+  const [reassignmentModal, setReassignmentModal] = useState(false);
+  const [selectedReassignDoctor, setSelectedReassignDoctor] = useState(null);
+
+  // Selection and filtering states
   const [selectedDoctorIds, setSelectedDoctorIds] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [limitCount, setLimitCount] = useState(100);
   const [isAddingDoctor, setIsAddingDoctor] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const {
     register,
@@ -59,25 +79,46 @@ export default function Doctors() {
     }
   }, [dispatch, role]);
 
+  // Handle delete error
+  useEffect(() => {
+    if (deleteError) {
+      toast.error(deleteError);
+      dispatch(clearError());
+    }
+  }, [deleteError, dispatch]);
+
   const handleDoctorCheck = (doctorId) => {
     setSelectedDoctorIds((prev) =>
       prev.includes(doctorId) ? prev.filter((id) => id !== doctorId) : [...prev, doctorId]
     );
   };
 
-  const handleDeleteSelected = async () => {
+  const handleDeleteClick = () => {
+    if (!selectedDoctorIds.length) return toast.error("Please select doctors to delete");
+    setDeleteConfirmModal(false);
+    setReassignmentModal(true);
+  };
+
+  const handleReassignmentConfirm = async ({ doctor_ids, reassign_to_id }) => {
+    if (!doctor_ids.length) return toast.error("No doctors selected!");
+    if (!reassign_to_id) return toast.error("Select a doctor to reassign to!");
+
+    const payload = { doctor_ids, reassign_to_id };
+
     try {
-      setIsDeleting(true);
-      await dispatch(deleteOneDoctor(selectedDoctorIds)).unwrap();
-      toast.success("Selected doctors deleted!");
+      await dispatch(reassignAndDeleteDoctors(payload)).unwrap();
+      toast.success(`${doctor_ids.length} doctor${doctor_ids.length > 1 ? "s" : ""} deleted successfully!`);
+      setSelectedDoctorIds([]);
+      setReassignmentModal(false);
       dispatch(fetchAllDoctors());
     } catch (err) {
-      toast.error(err);
-    } finally {
-      setDeleteDocModal(false);
-      setSelectedDoctorIds([]);
-      setIsDeleting(false);
+      toast.error(err?.message || "Failed to delete doctors.");
     }
+  };
+
+  const handleIndividualDelete = (doctorId) => {
+    setSelectedDoctorIds([doctorId]);
+    setReassignmentModal(true);
   };
 
   const handleAddDoctor = async (data) => {
@@ -89,7 +130,7 @@ export default function Doctors() {
       setAddDoctorModal(false);
       dispatch(fetchAllDoctors());
     } catch (err) {
-      toast.error(err || "Failed to add doctor.");
+      toast.error(err?.message || "Failed to add doctor.");
     } finally {
       setIsAddingDoctor(false);
     }
@@ -124,6 +165,7 @@ export default function Doctors() {
         </Button>
       </div>
 
+      {/* Add Doctor Modal */}
       <Modal open={addDoctorModal} onClose={() => setAddDoctorModal(false)} title="Add New Doctor" size="lg">
         <form onSubmit={handleSubmit(handleAddDoctor)} className="px-5 space-y-4">
           <div className="flex gap-4">
@@ -169,29 +211,60 @@ export default function Doctors() {
         </form>
       </Modal>
 
-      {/* Delete Confirmation */}
-      <Modal open={deleteDocModal} onClose={() => setDeleteDocModal(false)} title="Delete Doctors" size="sm">
-        <div className="p-4 text-center">
-          <p>Are you sure you want to delete the selected {selectedDoctorIds.length} doctor(s)?</p>
-          <div className="mt-6 flex justify-center gap-4">
-            <Button varient="secondary" onClick={() => setDeleteDocModal(false)}>
+      {/* Delete Confirmation Modal */}
+      <Modal open={deleteConfirmModal} onClose={() => setDeleteConfirmModal(false)} title="Delete Doctors" size="md">
+        <div className="p-6 text-center">
+          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-4">
+            <svg className="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z"
+              />
+            </svg>
+          </div>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            Delete {selectedDoctorIds.length} Doctor{selectedDoctorIds.length > 1 ? "s" : ""}
+          </h3>
+          <p className="text-sm text-gray-500 mb-6">
+            You are about to delete {selectedDoctorIds.length} doctor{selectedDoctorIds.length > 1 ? "s" : ""}. Their
+            data will need to be reassigned to another doctor before deletion.
+          </p>
+          <div className="flex justify-center gap-4">
+            <Button varient="secondary" onClick={() => setDeleteConfirmModal(false)}>
               Cancel
             </Button>
-            <Button varient="danger" onClick={handleDeleteSelected} disable={isDeleting}>
-              {isDeleting ? "Deleting..." : "Delete"}
+            <Button varient="danger" onClick={handleDeleteClick}>
+              Continue to Reassignment
             </Button>
           </div>
         </div>
       </Modal>
 
+      {/* Doctor Reassignment Modal */}
+      <DoctorReassignmentModal
+        isOpen={reassignmentModal}
+        onClose={() => {
+          setReassignmentModal(false);
+          setSelectedDoctorIds([]);
+          setSelectedReassignDoctor(null);
+        }}
+        onConfirm={handleReassignmentConfirm}
+        selectedDoctorIds={selectedDoctorIds}
+        selectedReassignDoctor={selectedReassignDoctor}
+        setSelectedReassignDoctor={setSelectedReassignDoctor}
+        isLoading={isDeleting || isReassigning}
+      />
+
       {/* Top Menu + Table */}
       <TopMenu
-        deleteModal={deleteDocModal}
+        deleteModal={deleteConfirmModal}
         selectedCount={selectedDoctorIds.length}
-        setDeleteModal={setDeleteDocModal}
+        setDeleteModal={setDeleteConfirmModal}
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
-        onDeleteSelected={handleDeleteSelected}
+        onDeleteSelected={() => setDeleteConfirmModal(true)}
         limitCount={limitCount}
         setLimitCount={setLimitCount}
         role={role}
@@ -220,8 +293,8 @@ export default function Doctors() {
                 isChecked={selectedDoctorIds.includes(doc.doctor_id)}
                 handleCheck={handleDoctorCheck}
                 docUrl={`/doctors/${doc.doctor_id}`}
-                onDelete={(id) => dispatch(deleteOneDoctor(id))}
-                isLoadingDelete={isDeleting}
+                onDelete={handleIndividualDelete}
+                isLoadingDelete={isDeleting && selectedDoctorIds.includes(doc.doctor_id)}
               />
             );
           })

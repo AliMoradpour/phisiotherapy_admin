@@ -18,6 +18,12 @@ export const deleteDoctorApi = (doctorId) => {
   return http.delete(`/admin/doctors/${doctorId}`);
 };
 
+// Reassign doctor data and delete doctors
+export const reassignAndDeleteDoctorsApi = (payload) => {
+  // payload should be { doctor_ids: [...], reassign_to_id: ... }
+  return http.delete("/admin/doctors", { data: payload });
+};
+
 // ==== Devices
 export const getAllDevicesApi = () => {
   return http.get("/admin/devices");
@@ -29,7 +35,7 @@ export const deleteDeviceApi = (deviceId) => {
   return http.delete(`/admin/devices/${deviceId}`);
 };
 export const activeDeviceApi = (deviceId, data) => {
-  return http.patch(`/admin/devices/${deviceId}/active` , data);
+  return http.patch(`/admin/devices/${deviceId}/active`, data);
 };
 
 // ==== Subscription
