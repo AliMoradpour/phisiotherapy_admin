@@ -5,6 +5,10 @@ import Select from "../UI/Select";
 import { specialtyOptions, availabilityOptions, experienceOptions } from "../constant";
 import Drawer from "../UI/Drawer";
 import { useDoctorPage, usePatientPage } from "../hooks/useLocationPage";
+import DoctorReassignmentModal from "./DoctorReassignmentModal";
+import { useDispatch, useSelector } from "react-redux";
+import { reassignAndDeleteDoctors } from "../redux/slices/adminSlice";
+import { toast } from "react-toastify";
 
 const selectOptions = [
   {
@@ -23,6 +27,7 @@ const selectOptions = [
 
 export default function TopMenu({
   selectedCount,
+  selectedItems,
   deleteModal,
   setDeleteModal,
   searchTerm,
@@ -34,18 +39,20 @@ export default function TopMenu({
 }) {
   const isDoctorPage = useDoctorPage();
   const isPatientPage = usePatientPage();
+  const dispatch = useDispatch();
 
   const [last, setLast] = useState(selectOptions[0]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-
-  // Filter states
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [reassignModal, setReassignModal] = useState(false);
   const [selectedSpecialties, setSelectedSpecialties] = useState([]);
   const [selectedExperience, setSelectedExperience] = useState([]);
   const [selectedAvailability, setSelectedAvailability] = useState([]);
   const [ratingRange, setRatingRange] = useState([0, 5]);
   const [patientCountRange, setPatientCountRange] = useState([0, 1000]);
 
-  // Handle select option change
+  const { doctors } = useSelector((state) => state.admin);
+
   const handleSelectChange = (selectedOption) => {
     setLast(selectedOption);
     if (setLimitCount) {
@@ -80,7 +87,6 @@ export default function TopMenu({
   };
 
   const applyFilters = () => {
-    // Here you can implement the actual filter logic
     console.log("Applied filters:", {
       specialties: selectedSpecialties,
       experience: selectedExperience,
@@ -91,10 +97,34 @@ export default function TopMenu({
     setIsDrawerOpen(false);
   };
 
+  const handleConfirmDelete = async (payload) => {
+    setIsDeleting(true);
+    try {
+      await dispatch(reassignAndDeleteDoctors(payload)).unwrap();
+      toast.success("Doctors and their data have been successfully reassigned and deleted.");
+      setDeleteModal(false);
+      setReassignModal(false);
+      onDeleteSelected();
+    } catch (err) {
+      toast.error(err || "Failed to reassign and delete doctors.");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  // This handles the initial click on the delete button
   const handleDeleteClick = () => {
+    setDeleteModal(false); // Close the first confirmation modal
+    setReassignModal(true); // Open the reassignment modal
+  };
+
+  // This handles the click on the delete button for patients
+  const onDeletePatientClick = () => {
+    // This function will be provided by the parent component (e.g., in a Patients page)
     if (onDeleteSelected) {
       onDeleteSelected();
     }
+    setDeleteModal(false);
   };
 
   return (
@@ -107,7 +137,7 @@ export default function TopMenu({
           </h2>
           {selectedCount > 0 && (
             <>
-              {/* Updated Delete Modal with better messaging */}
+              {/* This Modal is the initial warning and confirmation for ALL types of deletion */}
               <Modal open={deleteModal} onClose={() => setDeleteModal(false)} title="Delete Confirmation" size="md">
                 <div className="w-full flex flex-col gap-6 items-center p-4">
                   <div className="border-3 p-4 rounded-full bg-red-50">
@@ -142,16 +172,16 @@ export default function TopMenu({
                     </h5>
                     {isDoctorPage ? (
                       <div className="space-y-2">
-                        <p className="font-medium text-sm text-gray-800">
-                          Data Reassignment Required
-                        </p>
+                        <p className="font-medium text-sm text-gray-800">Data Reassignment Required</p>
                         <p className="text-sm text-gray-600">
                           Before deletion, all patient data and records will need to be reassigned to another doctor.
                         </p>
                       </div>
                     ) : (
                       <p className="font-light text-sm text-gray-600">
-                        Are you sure you want to delete {selectedCount >= 2 ? "these" : "this"} {isDoctorPage ? "doctor" : "patient"}{selectedCount >= 2 && "s"}?
+                        Are you sure you want to delete {selectedCount >= 2 ? "these" : "this"}{" "}
+                        {isDoctorPage ? "doctor" : "patient"}
+                        {selectedCount >= 2 && "s"}?
                       </p>
                     )}
                   </div>
@@ -159,16 +189,16 @@ export default function TopMenu({
                     <Button varient="outline" onClick={() => setDeleteModal(false)} className="!px-4 !py-2">
                       Cancel
                     </Button>
-                    <Button 
-                      varient="danger" 
-                      className="bg-red-600 hover:bg-red-700 text-white !px-4 !py-2" 
-                      onClick={handleDeleteClick}
-                    >
+                    <Button
+                      varient="danger"
+                      className="bg-red-600 hover:bg-red-700 text-white !px-4 !py-2"
+                      onClick={isDoctorPage ? handleDeleteClick : onDeletePatientClick}>
                       {isDoctorPage ? "Continue to Reassignment" : "Delete"}
                     </Button>
                   </div>
                 </div>
               </Modal>
+
               <Button
                 varient="outline"
                 className="text-red-600 border-red-600 hover:bg-red-50 text-xs flex items-center gap-1 transition-colors"
@@ -257,6 +287,15 @@ export default function TopMenu({
         toggleSpecialty={toggleSpecialty}
         toggleAvailability={toggleAvailability}
         toggleExperience={toggleExperience}
+      />
+
+      {/* DoctorReassignmentModal */}
+      <DoctorReassignmentModal
+        isOpen={reassignModal}
+        onClose={() => setReassignModal(false)}
+        onConfirm={handleConfirmDelete}
+        selectedDoctorIds={selectedItems || []} // Add default empty array
+        isLoading={isDeleting}
       />
     </>
   );
