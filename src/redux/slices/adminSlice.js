@@ -52,7 +52,24 @@ export const updateDoctor = createAsyncThunk(
       const res = await api.updateDoctorApi(doctorId, formData);
       return res.data;
     } catch (err) {
-      return rejectWithValue(err.response?.data || err.message);
+      // Safely extract the error message from the nested API response
+      let errorMessage = "An unknown error occurred.";
+      if (err.response?.data?.detail) {
+          const detail = err.response.data.detail;
+          if (Array.isArray(detail) && detail.length > 0) {
+              const firstDetail = detail[0];
+              if (firstDetail.msg) {
+                  errorMessage = firstDetail.msg;
+              } else if (typeof firstDetail === 'string') {
+                  errorMessage = firstDetail;
+              }
+          } else if (typeof detail === 'string') {
+              errorMessage = detail;
+          }
+      } else if (err.message) {
+          errorMessage = err.message;
+      }
+      return rejectWithValue(errorMessage);
     }
   }
 );
@@ -129,7 +146,7 @@ export const fetchSubscriptionOffers = createAsyncThunk(
       const res = await api.getSubscriptionsOffersApi();
       return res.data;
     } catch (error) {
-      return rejectWithValue(err.response?.data?.detail || "Failed to fetch subscription.");
+      return rejectWithValue(error.response?.data?.detail || "Failed to fetch subscription.");
     }
   }
 );

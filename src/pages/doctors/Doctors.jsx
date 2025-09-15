@@ -34,7 +34,160 @@ const schema = yup.object({
     .matches(/^(\+98|0)?9\d{9}$/, "Phone number not valid"),
   username: yup.string().required("Username is required"),
   password: yup.string().required("Password is required").min(8),
+  profile_photo: yup.string().optional(),
 });
+
+// Image Upload Component
+const ImageUpload = ({ onImageChange, currentImage, error, onUploadProgress }) => {
+  const [dragActive, setDragActive] = useState(false);
+  const [preview, setPreview] = useState(currentImage || null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleDrag = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true);
+    } else if (e.type === "dragleave") {
+      setDragActive(false);
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  };
+
+  const handleChange = (e) => {
+    e.preventDefault();
+    if (e.target.files && e.target.files[0]) {
+      handleFile(e.target.files[0]);
+    }
+  };
+
+  const simulateProgress = () => {
+    setUploadProgress(0);
+    setIsUploading(true);
+    onUploadProgress(true);
+
+    const interval = setInterval(() => {
+      setUploadProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            setIsUploading(false);
+            onUploadProgress(false);
+          }, 300);
+          return 100;
+        }
+        return prev + 10;
+      });
+    }, 50);
+  };
+
+  const handleFile = (file) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size should be less than 5MB");
+      return;
+    }
+
+    simulateProgress();
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const base64 = e.target.result;
+      setPreview(base64);
+      onImageChange(base64);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeImage = () => {
+    setPreview(null);
+    setUploadProgress(0);
+    setIsUploading(false);
+    onImageChange("");
+    onUploadProgress(false);
+  };
+
+  return (
+    <div className="space-y-2">
+      <label className="block text-sm font-medium text-gray-700">Profile Photo</label>
+
+      {preview ? (
+        <div className="relative">
+          <div className="w-full h-32 rounded-xl border-2 border-gray-300 overflow-hidden bg-gray-50 flex items-center justify-center">
+            <img src={preview} alt="Profile preview" className="w-full h-full object-cover" />
+          </div>
+          {!isUploading && (
+            <button
+              type="button"
+              onClick={removeImage}
+              className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition-colors">
+              ×
+            </button>
+          )}
+
+          {/* Progress overlay */}
+          {isUploading && (
+            <div className="absolute inset-0 bg-black bg-opacity-50 rounded-xl flex items-center justify-center">
+              <div className="bg-white rounded-lg p-4 w-48">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-gray-700">Uploading...</span>
+                  <span className="text-sm text-gray-500">{uploadProgress}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className="bg-blue-500 h-2 rounded-full transition-all duration-300 ease-out"
+                    style={{ width: `${uploadProgress}%` }}></div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div
+          className={`relative w-full h-32 rounded-xl border-2 border-dashed transition-colors ${
+            dragActive ? "border-blue-400 bg-blue-50" : "border-gray-300 hover:border-gray-400"
+          } bg-gray-50 flex flex-col items-center justify-center cursor-pointer`}
+          onDragEnter={handleDrag}
+          onDragLeave={handleDrag}
+          onDragOver={handleDrag}
+          onDrop={handleDrop}
+          onClick={() => document.getElementById("fileInput").click()}>
+          <input id="fileInput" type="file" accept="image/*" onChange={handleChange} className="hidden" />
+
+          <svg className="w-8 h-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+            />
+          </svg>
+
+          <div className="text-center">
+            <p className="text-sm text-gray-600 font-medium">Drop an image here or click to browse</p>
+            <p className="text-xs text-gray-500 mt-1">PNG, JPG up to 5MB</p>
+          </div>
+        </div>
+      )}
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
+    </div>
+  );
+};
 
 export default function Doctors() {
   const dispatch = useDispatch();
@@ -62,11 +215,16 @@ export default function Doctors() {
   const [limitCount, setLimitCount] = useState(100);
   const [isAddingDoctor, setIsAddingDoctor] = useState(false);
 
+  // Image upload state
+  const [profileImage, setProfileImage] = useState("");
+  const [isImageUploading, setIsImageUploading] = useState(false);
+
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
+    setValue,
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -121,12 +279,27 @@ export default function Doctors() {
     setReassignmentModal(true);
   };
 
+  const handleImageChange = (base64Image) => {
+    setProfileImage(base64Image);
+    setValue("profile_photo", base64Image);
+  };
+
+  const handleImageUploadProgress = (isUploading) => {
+    setIsImageUploading(isUploading);
+  };
+
   const handleAddDoctor = async (data) => {
     setIsAddingDoctor(true);
     try {
-      await dispatch(addDoctor(data)).unwrap();
+      const doctorData = {
+        ...data,
+        profile_photo: profileImage,
+      };
+      await dispatch(addDoctor(doctorData)).unwrap();
       toast.success("Doctor added successfully!");
       reset();
+      setProfileImage("");
+      setIsImageUploading(false);
       setAddDoctorModal(false);
       dispatch(fetchAllDoctors());
     } catch (err) {
@@ -134,6 +307,13 @@ export default function Doctors() {
     } finally {
       setIsAddingDoctor(false);
     }
+  };
+
+  const handleModalClose = () => {
+    setAddDoctorModal(false);
+    reset();
+    setProfileImage("");
+    setIsImageUploading(false);
   };
 
   const filteredAndLimitedDoctors = doctors
@@ -166,8 +346,16 @@ export default function Doctors() {
       </div>
 
       {/* Add Doctor Modal */}
-      <Modal open={addDoctorModal} onClose={() => setAddDoctorModal(false)} title="Add New Doctor" size="lg">
+      <Modal open={addDoctorModal} onClose={handleModalClose} title="Add New Doctor" size="lg">
         <form onSubmit={handleSubmit(handleAddDoctor)} className="px-5 space-y-4">
+          {/* Image Upload */}
+          <ImageUpload
+            onImageChange={handleImageChange}
+            currentImage={profileImage}
+            error={errors.profile_photo?.message}
+            onUploadProgress={handleImageUploadProgress}
+          />
+
           <div className="flex gap-4">
             <TextInput label="First Name" name="name" register={register} error={errors.name?.message} />
             <TextInput label="Last Name" name="lastname" register={register} error={errors.lastname?.message} />
@@ -201,10 +389,10 @@ export default function Doctors() {
             />
           </div>
           <div className="flex justify-end gap-2 mt-4">
-            <Button varient="secondary" onClick={() => setAddDoctorModal(false)}>
+            <Button varient="secondary" onClick={handleModalClose}>
               Cancel
             </Button>
-            <Button type="submit" varient="primary" disable={isAddingDoctor}>
+            <Button type="submit" varient="primary" disable={isAddingDoctor || isImageUploading}>
               {isAddingDoctor ? "Adding Doctor..." : "Add Doctor"}
             </Button>
           </div>
@@ -281,12 +469,44 @@ export default function Doctors() {
         ) : filteredAndLimitedDoctors.length > 0 ? (
           filteredAndLimitedDoctors.map((doc) => {
             const doctorDevices = devices.filter((d) => doc.device_ids?.includes(d.id));
+
+            // Fix profile photo format
+            const fixProfilePhoto = (photo) => {
+              if (!photo || photo === "None") return null;
+
+              // If it already has proper data URI format
+              if (photo.startsWith("data:image/")) {
+                return photo;
+              }
+
+              // If it's malformed like 'dataimage/jpegbase64...'
+              if (photo.startsWith("dataimage/")) {
+                // Extract just the base64 part and reformat
+                const base64Part = photo.substring(photo.indexOf("/9j/"));
+                return `data:image/jpeg;base64,${base64Part}`;
+              }
+
+              // If it's just base64 string starting with /9j/ or similar
+              if (photo.startsWith("/9j/") || photo.startsWith("iVBORw") || photo.startsWith("UklGR")) {
+                return `data:image/jpeg;base64,${photo}`;
+              }
+
+              // If it starts with base64 data but missing data: prefix
+              if (photo.includes("base64,")) {
+                return `data:image/jpeg;${photo}`;
+              }
+
+              return photo; // fallback to original
+            };
+
+            const profilePhoto = fixProfilePhoto(doc.profile_photo || doc.profile);
+
             return (
               <Doctor
                 key={doc.doctor_id}
                 id={doc.doctor_id}
                 name={`${doc.name} ${doc.lastname}`}
-                // profile={doc.profile_photo}
+                profile={profilePhoto}
                 devices={doctorDevices}
                 patient={doc.patients_count || 0}
                 usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}

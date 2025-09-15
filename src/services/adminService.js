@@ -10,8 +10,8 @@ export const getDoctorAPI = (doctorId) => {
 export const addDoctorApi = (data) => {
   return http.post("/admin/doctors", data);
 };
-export const updateDoctorApi = (doctorId, formData) => {
-  return http.put(`/admin/doctors/${doctorId}`, formData);
+export const updateDoctorApi = (doctorId, data) => {
+  return http.put(`/admin/doctors/${doctorId}`, data);
 };
 
 export const deleteDoctorApi = (doctorId) => {

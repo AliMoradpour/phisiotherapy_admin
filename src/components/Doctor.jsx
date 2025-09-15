@@ -31,6 +31,20 @@ export default function Doctor({
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
 
+  const getProfileSrc = (profile) => {
+    if (!profile) return "/assets/doctorProfile.jpg";
+
+    // Already valid (base64 with data URI or external URL)
+    if (profile.startsWith("data:") || profile.startsWith("http")) {
+      return profile;
+    }
+
+    // Assume raw base64 string → add prefix
+    return `data:image/jpeg;base64,${profile}`;
+  };
+
+  const profileSrc = getProfileSrc(profile);
+
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -74,7 +88,7 @@ export default function Doctor({
 
       {/* Doctor profile & name */}
       <div className="col-span-4 flex items-center gap-3">
-        <img src={profile} alt="doctor Image" className="w-10 h-10 rounded-full object-cover" />
+        <img src={profileSrc} alt="doctor Image" className="w-10 h-10 rounded-full object-cover" />
         <p className="text-sm font-bold truncate">
           <span className="text-xs font-light mr-1">Dr.</span>
           {name}

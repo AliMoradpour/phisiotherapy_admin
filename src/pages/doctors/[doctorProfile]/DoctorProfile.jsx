@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 
+// --- Validation schema ---
 const schema = yup.object({
   name: yup.string().required("First name is required"),
   lastname: yup.string().required("Last name is required"),
@@ -15,7 +16,7 @@ const schema = yup.object({
   specialization: yup.string().required("Specialization is required"),
   phone_number_office: yup.string().required("Office phone is required"),
   username: yup.string().required("Username is required"),
-  password: yup.string().required("Password is required"),
+  password: yup.string(), // optional
 });
 
 export default function DoctorProfile() {
@@ -25,17 +26,54 @@ export default function DoctorProfile() {
 
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null); // Base64 string
+  const [previewUrl, setPreviewUrl] = useState("/assets/doctorProfile.jpg");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({
     resolver: yupResolver(schema),
   });
 
+  // Fix profile photo format function
+  const fixProfilePhoto = (photo) => {
+    if (!photo || photo === "None") return "/assets/doctorProfile.jpg";
+
+    // If it already has proper data URI format
+    if (photo.startsWith("data:image/")) {
+      return photo;
+    }
+
+    // If it's malformed like 'dataimage/jpegbase64...'
+    if (photo.startsWith("dataimage/")) {
+      // Extract just the base64 part and reformat
+      const base64Part = photo.substring(photo.indexOf("/9j/"));
+      return `data:image/jpeg;base64,${base64Part}`;
+    }
+
+    // If it's just base64 string starting with /9j/ or similar
+    if (photo.startsWith("/9j/") || photo.startsWith("iVBORw") || photo.startsWith("UklGR")) {
+      return `data:image/jpeg;base64,${photo}`;
+    }
+
+    // If it starts with base64 data but missing data: prefix
+    if (photo.includes("base64,")) {
+      return `data:image/jpeg;${photo}`;
+    }
+
+    return photo; // fallback to original
+  };
+
+  // --- Fetch doctor on mount ---
   useEffect(() => {
     if (doctorId) dispatch(fetchDoctor(doctorId));
   }, [dispatch, doctorId]);
 
+  // --- Reset form when singleDoctor changes ---
   useEffect(() => {
     if (singleDoctor) {
       reset({
@@ -45,66 +83,123 @@ export default function DoctorProfile() {
         specialization: singleDoctor.specialization || "",
         phone_number_office: singleDoctor.phone_number_office || "",
         username: singleDoctor.username || "",
-        password: "", // Always empty for security
+        password: "", // always empty
       });
-      setPreviewUrl(singleDoctor.profile_photo || "/assets/doctorProfile.jpg");
+
+      const fixedProfilePhoto = fixProfilePhoto(singleDoctor.profile_photo);
+
+      setPreviewUrl(fixedProfilePhoto);
+      setSelectedFile(null);
+      setErrorMessage(""); // Clear any previous API errors on successful data load
     }
   }, [singleDoctor, reset]);
 
+  // --- Handle file input (convert to Base64) ---
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      setSelectedFile(file);
-      // Create preview URL
+      if (!file.type.startsWith("image/")) {
+        alert("Please select an image file");
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        alert("Image size should be less than 10MB");
+        return;
+      }
+
       const reader = new FileReader();
       reader.onloadend = () => {
-        setPreviewUrl(reader.result);
+        let base64 = reader.result;
+
+        if (base64 && !base64.startsWith("data:image/")) {
+          const imageType = file.type || "image/jpeg";
+          base64 = `data:${imageType};base64,${base64}`;
+        }
+
+        setPreviewUrl(base64);
+        setSelectedFile(base64);
       };
       reader.readAsDataURL(file);
     }
   };
 
+  // --- Cancel editing ---
   const handleCancel = () => {
     setIsEditing(false);
     setSelectedFile(null);
-    setPreviewUrl(singleDoctor?.profile_photo || "/assets/doctorProfile.jpg");
+    setErrorMessage("");
+
+    const fixedProfilePhoto = fixProfilePhoto(singleDoctor?.profile_photo);
+    setPreviewUrl(fixedProfilePhoto);
+
+    reset({
+      name: singleDoctor.name || "",
+      lastname: singleDoctor.lastname || "",
+      social_security_number: singleDoctor.social_security_number || "",
+      specialization: singleDoctor.specialization || "",
+      phone_number_office: singleDoctor.phone_number_office || "",
+      username: singleDoctor.username || "",
+      password: "",
+    });
   };
 
+  // --- Submit updated doctor ---
   const onSubmit = async (data) => {
     try {
       setSaving(true);
-      const formData = new FormData();
-      
-      // Append form fields
-      Object.keys(data).forEach((key) => {
-        if (data[key] !== "") {
-          formData.append(key, data[key]);
-        }
-      });
+      setErrorMessage("");
 
-      // Append profile photo if selected
+      const payload = { ...data };
+
+      if (!payload.password) delete payload.password;
+
       if (selectedFile) {
-        formData.append("profile_photo", selectedFile);
+        payload.profile_photo = selectedFile;
       }
 
-      await dispatch(updateDoctor({ doctorId, formData })).unwrap();
+      // The unwrap() method will throw an error if the thunk is rejected.
+      await dispatch(updateDoctor({ doctorId, formData: payload })).unwrap();
       alert("Doctor updated successfully!");
       setIsEditing(false);
       setSelectedFile(null);
+
+      dispatch(fetchDoctor(doctorId));
     } catch (err) {
-      console.error(err);
-      alert("Error updating doctor: " + (err.message || "Unknown error"));
+      console.error("Update error:", err);
+
+      let apiError = "An unknown error occurred.";
+      if (typeof err === "string") {
+        apiError = err;
+      } else if (err.message) {
+        apiError = err.message;
+      }
+
+      setErrorMessage(apiError);
+      alert(`Error updating doctor: ${apiError}`);
     } finally {
       setSaving(false);
     }
   };
 
   if (isLoading) return <p>Loading doctor...</p>;
-  if (error) return <p className="text-red-500">{error}</p>;
-  if (!singleDoctor) return <p>No doctor found</p>;
+
+  // Use the local errorMessage state, or the error from the Redux state
+  const displayError = errorMessage || (error ? error : null);
+
+  if (!singleDoctor) {
+    return (
+      <>
+        {displayError && <p className="text-red-500">{displayError}</p>}
+        <p>No doctor found</p>
+      </>
+    );
+  }
 
   return (
     <section className="mx-8">
+      {displayError && <p className="text-red-500 mb-4">{displayError}</p>}
+
       <div className="flex justify-end gap-2">
         {isEditing && (
           <Button varient="secondary" onClick={handleCancel}>
@@ -114,24 +209,17 @@ export default function DoctorProfile() {
         <Button
           varient="primary"
           onClick={isEditing ? handleSubmit(onSubmit) : () => setIsEditing(true)}
-          disabled={saving}
-        >
+          disabled={saving}>
           {isEditing ? (saving ? "Saving..." : "Save Changes") : "Edit Doctor"}
         </Button>
       </div>
 
       <div className="flex items-center gap-10 max-w-3xl mt-6">
         <div className="relative">
-          <img
-            src={previewUrl}
-            alt="doctor profile"
-            className="w-50 h-50 object-cover rounded-xl"
-          />
+          <img src={previewUrl} alt="doctor profile" className="w-50 h-50 object-cover rounded-xl" />
           {isEditing && (
             <div className="mt-4">
-              <label className="block text-sm font-medium mb-2">
-                Profile Photo
-              </label>
+              <label className="block text-sm font-medium mb-2">Profile Photo</label>
               <input
                 type="file"
                 accept="image/*"
@@ -144,9 +232,7 @@ export default function DoctorProfile() {
                   hover:file:bg-blue-100
                   file:cursor-pointer cursor-pointer"
               />
-              <p className="mt-1 text-sm text-gray-500">
-                PNG, JPG up to 10MB
-              </p>
+              <p className="mt-1 text-sm text-gray-500">PNG, JPG up to 10MB</p>
             </div>
           )}
         </div>
@@ -154,48 +240,33 @@ export default function DoctorProfile() {
         <div className="w-1/2 space-y-6">
           {isEditing ? (
             <>
-              <TextInput 
-                label="First Name" 
-                name="name" 
-                register={register} 
-                error={errors.name?.message} 
+              <TextInput label="First Name" name="name" register={register} error={errors.name?.message} />
+              <TextInput label="Last Name" name="lastname" register={register} error={errors.lastname?.message} />
+              <TextInput
+                label="Social Security Number"
+                name="social_security_number"
+                register={register}
+                error={errors.social_security_number?.message}
               />
-              <TextInput 
-                label="Last Name" 
-                name="lastname" 
-                register={register} 
-                error={errors.lastname?.message} 
+              <TextInput
+                label="Specialization"
+                name="specialization"
+                register={register}
+                error={errors.specialization?.message}
               />
-              <TextInput 
-                label="Social Security Number" 
-                name="social_security_number" 
-                register={register} 
-                error={errors.social_security_number?.message} 
+              <TextInput
+                label="Office Phone"
+                name="phone_number_office"
+                register={register}
+                error={errors.phone_number_office?.message}
               />
-              <TextInput 
-                label="Specialization" 
-                name="specialization" 
-                register={register} 
-                error={errors.specialization?.message} 
-              />
-              <TextInput 
-                label="Office Phone" 
-                name="phone_number_office" 
-                register={register} 
-                error={errors.phone_number_office?.message} 
-              />
-              <TextInput 
-                label="Username" 
-                name="username" 
-                register={register} 
-                error={errors.username?.message} 
-              />
-              <TextInput 
-                label="Password" 
-                name="password" 
-                register={register} 
-                error={errors.password?.message} 
-                type="password" 
+              <TextInput label="Username" name="username" register={register} error={errors.username?.message} />
+              <TextInput
+                label="Password"
+                name="password"
+                register={register}
+                error={errors.password?.message}
+                type="password"
               />
             </>
           ) : (

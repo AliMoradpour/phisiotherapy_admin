@@ -22,6 +22,7 @@ export default function OverviewList() {
   const handleCheck = (id) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
+  
   if (role === "admin") {
     return (
       <AdminList
@@ -47,6 +48,35 @@ export default function OverviewList() {
 }
 
 const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
+  // Fix profile photo format function
+  const fixProfilePhoto = (photo) => {
+    if (!photo || photo === 'None') return null;
+    
+    // If it already has proper data URI format
+    if (photo.startsWith('data:image/')) {
+      return photo;
+    }
+    
+    // If it's malformed like 'dataimage/jpegbase64...'
+    if (photo.startsWith('dataimage/')) {
+      // Extract just the base64 part and reformat
+      const base64Part = photo.substring(photo.indexOf('/9j/'));
+      return `data:image/jpeg;base64,${base64Part}`;
+    }
+    
+    // If it's just base64 string starting with /9j/ or similar
+    if (photo.startsWith('/9j/') || photo.startsWith('iVBORw') || photo.startsWith('UklGR')) {
+      return `data:image/jpeg;base64,${photo}`;
+    }
+    
+    // If it starts with base64 data but missing data: prefix
+    if (photo.includes('base64,')) {
+      return `data:image/jpeg;${photo}`;
+    }
+    
+    return photo; // fallback to original
+  };
+
   return (
     <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
       <div className="space-y-2 p-4 pb-20">
@@ -55,20 +85,24 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
         ) : error ? (
           <p className="text-center text-red-500">Error: {error.message || "An unknown error occurred"}</p>
         ) : doctors && doctors.length > 0 ? (
-          doctors.map((doc) => (
-            <Doctor
-              key={doc.doctor_id}
-              name={doc.name + " " + doc.lastname}
-              // profile={doc.profile_photo}
-              device={doc.device_ids.length || 0}
-              patient={doc.patients_count || 0}
-              usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
-              canceledPatient={doc.canceledPatient || 0}
-              isChecked={selectedIds.includes(doc.doctor_id)}
-              handleCheck={() => handleCheck(doc.doctor_id)}
-              docUrl={`/doctors/${doc.doctor_id}`}
-            />
-          ))
+          doctors.map((doc) => {
+            const profilePhoto = fixProfilePhoto(doc.profile_photo || doc.profile);
+            
+            return (
+              <Doctor
+                key={doc.doctor_id}
+                name={doc.name + " " + doc.lastname}
+                profile={profilePhoto}
+                device={doc.device_ids.length || 0}
+                patient={doc.patients_count || 0}
+                usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
+                canceledPatient={doc.canceledPatient || 0}
+                isChecked={selectedIds.includes(doc.doctor_id)}
+                handleCheck={() => handleCheck(doc.doctor_id)}
+                docUrl={`/doctors/${doc.doctor_id}`}
+              />
+            );
+          })
         ) : (
           <p className="text-center text-gray-500">No doctors available</p>
         )}
