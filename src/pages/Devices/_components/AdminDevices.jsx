@@ -213,10 +213,11 @@ export default function AdminDevices() {
                 <Device
                   key={dev.id}
                   deviceId={dev.id}
+                  doctorIds={dev.doctor_ids}
                   deviceSN={dev.serial_number}
                   doctorUsing={dev.doctors_count}
                   name={dev.name}
-                  usage={dev.usage}
+                  usage={dev.total_usage}
                   isToggled={dev.is_active}
                 />
               ))
