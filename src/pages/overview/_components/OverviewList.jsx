@@ -3,7 +3,6 @@ import Patient from "../../../components/Patient";
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchAllDoctors } from "../../../redux/slices/adminSlice";
-import { patients } from "../../../constant/index"; // Assuming this still exists for the patient list
 import { fetchAllPatients } from "../../../redux/slices/doctorSlice";
 import fixProfilePhoto from "../../../hooks/usePhotoFormat";
 
@@ -92,13 +91,18 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
   );
 };
 
-const DoctorList = ({ selectedIds, patients, handleCheck }) => {
+const DoctorList = ({ selectedIds, patients, loading, error, handleCheck }) => {
   return (
     <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
       <div className="space-y-2 p-4 pb-20">
-        {patients && patients.length > 0 ? (
-          patients.map((pat) => (
-            <Patient
+        {loading ? (
+          <p className="text-center text-gray-500">Loading patients...</p>
+        ) : error ? (
+          <p className="text-center text-red-500">Error: {error.message || "An unknown error occurred"}</p>
+        ) : patients && patients.length > 0 ? (
+          patients.map((pat) => {
+            return (
+              <Patient
               key={pat.patient_id}
               name={pat.name}
               imgSrc={fixProfilePhoto(pat.profile_image)}
@@ -111,7 +115,8 @@ const DoctorList = ({ selectedIds, patients, handleCheck }) => {
               handleCheck={() => handleCheck(pat.patient_id)}
               patUrl={`/patients/${pat.name.replace(" ", "-")}`}
             />
-          ))
+            );
+          })
         ) : (
           <p className="text-center text-gray-500">No patients available</p>
         )}

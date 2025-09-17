@@ -40,7 +40,7 @@ const schema = yup.object({
 
 export default function Patients() {
   const dispatch = useDispatch();
-  const { patients } = useSelector((state) => state.doctor);
+  const { patients, isLoading, error } = useSelector((state) => state.doctor);
 
   const {
     register,
@@ -73,7 +73,6 @@ export default function Patients() {
   };
 
   const selectedPatCount = selectedPatientIds.length;
-
 
   // Handle image selection
   const handleFileChange = (e) => {
@@ -115,6 +114,48 @@ export default function Patients() {
     setAddPatient(false);
   };
 
+  const renderPatientsContent = () => {
+    if (isLoading) {
+      return (
+        <div className="flex items-center justify-center h-32 text-gray-500">
+          <p>Patients loading ...</p>
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className="flex items-center justify-center h-32 text-red-500">
+          <p>Error loading patients: {error}</p>
+        </div>
+      );
+    }
+
+    if (patients && patients.length > 0) {
+      return patients.map((pat) => (
+        <Patient
+          key={pat.patient_id}
+          name={pat.name + " " + pat.lastname}
+          imgSrc={fixProfilePhoto(pat.profile_image)}
+          isCanceled={pat.isCanceled}
+          lastApp={pat.lastAppoinment}
+          age={pat.age}
+          location={pat.location}
+          pain={pat.pain}
+          isChecked={selectedPatientIds.includes(pat.patient_id)}
+          handleCheck={() => handlePatientCheck(pat.patient_id)}
+          patUrl={`/patients/${pat.name.replace(" ", "-")}`}
+        />
+      ));
+    }
+
+    return (
+      <div className="flex items-center justify-center h-32 text-gray-500">
+        <p>There is No Patient Available!</p>
+      </div>
+    );
+  };
+
   return (
     <section className="px-8 h-full flex flex-col overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
       {/* add patient */}
@@ -126,11 +167,7 @@ export default function Patients() {
               {/* Profile Image Upload */}
               <div className="w-30 h-28 border-2 border-black/40 rounded-2xl flex flex-col items-center justify-end cursor-pointer relative overflow-hidden">
                 {profileImage ? (
-                  <img 
-                    src={profileImage} 
-                    alt="Profile preview" 
-                    className="w-full h-full object-cover rounded-2xl"
-                  />
+                  <img src={profileImage} alt="Profile preview" className="w-full h-full object-cover rounded-2xl" />
                 ) : (
                   <>
                     {isImageUploading ? (
@@ -156,13 +193,7 @@ export default function Patients() {
                     )}
                   </>
                 )}
-                <input 
-                  id="profile" 
-                  type="file" 
-                  className="hidden" 
-                  accept="image/*" 
-                  onChange={handleFileChange}
-                />
+                <input id="profile" type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
               </div>
 
               {/* Input fields */}
@@ -257,29 +288,7 @@ export default function Patients() {
 
       {/* Scrollable patients list container with proper height calculation */}
       <div className="flex-1 overflow-y-auto">
-        <div className="space-y-2 pb-20">
-          {patients && patients.length > 0 ? (
-            patients.map((pat) => (
-              <Patient
-                key={pat.patient_id}
-                name={pat.name + " " + pat.lastname}
-                imgSrc={fixProfilePhoto(pat.profile_image)}
-                isCanceled={pat.isCanceled}
-                lastApp={pat.lastAppoinment}
-                age={pat.age}
-                location={pat.location}
-                pain={pat.pain}
-                isChecked={selectedPatientIds.includes(pat.patient_id)}
-                handleCheck={() => handlePatientCheck(pat.patient_id)}
-                patUrl={`/patients/${pat.name.replace(" ", "-")}`}
-              />
-            ))
-          ) : (
-            <div className="flex items-center justify-center h-32 text-gray-500">
-              <p>There is No Patient Available!</p>
-            </div>
-          )}
-        </div>
+        <div className="space-y-2 pb-20">{renderPatientsContent()}</div>
       </div>
     </section>
   );

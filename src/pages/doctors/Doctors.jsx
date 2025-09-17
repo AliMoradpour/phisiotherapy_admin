@@ -19,6 +19,7 @@ import {
   clearError,
 } from "../../redux/slices/adminSlice";
 import { toast } from "react-toastify";
+import fixProfilePhoto from "../../hooks/usePhotoFormat";
 
 const schema = yup.object({
   name: yup.string().required("First name is required"),
@@ -499,44 +500,12 @@ export default function Doctors() {
         ) : filteredAndLimitedDoctors.length > 0 ? (
           filteredAndLimitedDoctors.map((doc) => {
             const doctorDevices = devices.filter((d) => doc.device_ids?.includes(d.id));
-
-            // Fix profile photo format
-            const fixProfilePhoto = (photo) => {
-              if (!photo || photo === "None") return null;
-
-              // If it already has proper data URI format
-              if (photo.startsWith("data:image/")) {
-                return photo;
-              }
-
-              // If it's malformed like 'dataimage/jpegbase64...'
-              if (photo.startsWith("dataimage/")) {
-                // Extract just the base64 part and reformat
-                const base64Part = photo.substring(photo.indexOf("/9j/"));
-                return `data:image/jpeg;base64,${base64Part}`;
-              }
-
-              // If it's just base64 string starting with /9j/ or similar
-              if (photo.startsWith("/9j/") || photo.startsWith("iVBORw") || photo.startsWith("UklGR")) {
-                return `data:image/jpeg;base64,${photo}`;
-              }
-
-              // If it starts with base64 data but missing data: prefix
-              if (photo.includes("base64,")) {
-                return `data:image/jpeg;${photo}`;
-              }
-
-              return photo; // fallback to original
-            };
-
-            const profilePhoto = fixProfilePhoto(doc.profile_photo || doc.profile);
-
             return (
               <Doctor
                 key={doc.doctor_id}
                 id={doc.doctor_id}
                 name={`${doc.name} ${doc.lastname}`}
-                profile={profilePhoto}
+                profile={fixProfilePhoto(doc.profile_photo)}
                 devices={doctorDevices}
                 patient={doc.patients_count || 0}
                 usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
