@@ -51,8 +51,6 @@ export default function TopMenu({
   const [ratingRange, setRatingRange] = useState([0, 5]);
   const [patientCountRange, setPatientCountRange] = useState([0, 1000]);
 
-  const { doctors } = useSelector((state) => state.admin);
-
   const handleSelectChange = (selectedOption) => {
     setLast(selectedOption);
     if (setLimitCount) {
@@ -294,7 +292,7 @@ export default function TopMenu({
         isOpen={reassignModal}
         onClose={() => setReassignModal(false)}
         onConfirm={handleConfirmDelete}
-        selectedDoctorIds={selectedItems || []} // Add default empty array
+        selectedDoctorIds={selectedItems || []}
         isLoading={isDeleting}
       />
     </>

@@ -4,7 +4,7 @@ const btnType = {
   subscription: "bg-[#323232] text-white font-bold text-xl",
 };
 
-export default function Button({ children,type="button", varient, onClick, className, ...rest }) {
+export default function Button({ children, type = "button", varient, onClick, className, ...rest }) {
   return (
     <button
       type={type}

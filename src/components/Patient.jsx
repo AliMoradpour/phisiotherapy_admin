@@ -163,34 +163,6 @@ export default function Patient({ name, isChecked, handleCheck, patUrl, imgSrc, 
                   ref={dropdownRef}
                   className="absolute right-10 top-7 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg px-1 py-2 z-50 min-w-[200px]">
                   <div className="flex flex-col gap-1">
-                    <Button
-                      className="flex items-center gap-1 text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200"
-                      onClick={() => setAssignmentModal(true)}>
-                      <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                          d="M2.57495 6.10824C2.57495 5.42491 3.09163 4.64991 3.7333 4.39158L8.37494 2.4916C9.41661 2.0666 10.5916 2.0666 11.6333 2.4916L16.275 4.39158C16.9083 4.64991 17.4333 5.42491 17.4333 6.10824V9.76658C17.4333 13.8416 14.4749 17.6582 10.4333 18.7749C10.1583 18.8499 9.85829 18.8499 9.58329 18.7749C5.54162 17.6582 2.58329 13.8416 2.58329 9.76658"
-                          stroke="#171717"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M9.99992 10.9163C10.9204 10.9163 11.6666 10.1701 11.6666 9.24967C11.6666 8.3292 10.9204 7.58301 9.99992 7.58301C9.07944 7.58301 8.33325 8.3292 8.33325 9.24967C8.33325 10.1701 9.07944 10.9163 9.99992 10.9163Z"
-                          stroke="#171717"
-                          strokeMiterlimit="10"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M10 10.916V13.416"
-                          stroke="#171717"
-                          strokeMiterlimit="10"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      Assign Permission
-                    </Button>
-
                     <Button className="text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200">
                       <Link to={patUrl} className="flex items-center gap-1">
                         <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">

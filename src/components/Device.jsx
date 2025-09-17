@@ -12,9 +12,7 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
   const { doctors } = useSelector((state) => state.admin);
 
   // Corrected logic to filter doctors who are using this device
-  const doctorUsingDevice = doctors.filter(
-    (doctor) => doctorIds && doctorIds.includes(doctor.doctor_id)
-  );
+  const doctorUsingDevice = doctors.filter((doctor) => doctorIds && doctorIds.includes(doctor.doctor_id));
 
   const [deleteDeviceModal, setDeleteDeviceModal] = useState(false);
   const [doctorDeviceUsage, setDoctorDeviceUsage] = useState(false);
@@ -98,13 +96,15 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
           </div>
         </div>
       </Modal>
-      
+
       {/* Device Doctor Usage Modal */}
       <Modal open={doctorDeviceUsage} onClose={() => setDoctorDeviceUsage(false)} title={"Doctor Using This Device"}>
         <div className="space-y-3">
           {doctorUsingDevice.length > 0 ? (
             doctorUsingDevice.map((doc) => (
-              <div key={doc.doctor_id} className="flex items-center justify-between py-2 px-8 w-full bg-gray-200 rounded-lg">
+              <div
+                key={doc.doctor_id}
+                className="flex items-center justify-between py-2 px-8 w-full bg-gray-200 rounded-lg">
                 <button type="button" className="cursor-pointer">
                   <svg width="24" height="24" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path

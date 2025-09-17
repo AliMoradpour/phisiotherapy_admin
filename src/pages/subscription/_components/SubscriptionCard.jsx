@@ -1,7 +1,16 @@
 import Button from "../../../UI/Button";
-import formatNumberWithCommas from "../../../utils/formatNumberWithCommas"
+import formatNumberWithCommas from "../../../utils/formatNumberWithCommas";
 
-export default function SubscriptionCard({ id, popular = false, inUse = false, title, price, off = "", features, setOpen }) {
+export default function SubscriptionCard({
+  id,
+  popular = false,
+  inUse = false,
+  title,
+  price,
+  off = "",
+  features,
+  setOpen,
+}) {
   return (
     <div className="my-8">
       {/* {popular && (

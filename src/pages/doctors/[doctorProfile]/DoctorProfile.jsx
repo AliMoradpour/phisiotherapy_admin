@@ -7,6 +7,7 @@ import TextInput from "../../../UI/TextInput";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { toast } from "react-toastify";
 
 // --- Validation schema ---
 const schema = yup.object({
@@ -160,14 +161,12 @@ export default function DoctorProfile() {
 
       // The unwrap() method will throw an error if the thunk is rejected.
       await dispatch(updateDoctor({ doctorId, formData: payload })).unwrap();
-      alert("Doctor updated successfully!");
+      toast.success("Doctor updated successfully!");
       setIsEditing(false);
       setSelectedFile(null);
 
       dispatch(fetchDoctor(doctorId));
     } catch (err) {
-      console.error("Update error:", err);
-
       let apiError = "An unknown error occurred.";
       if (typeof err === "string") {
         apiError = err;
@@ -176,7 +175,7 @@ export default function DoctorProfile() {
       }
 
       setErrorMessage(apiError);
-      alert(`Error updating doctor: ${apiError}`);
+      toast.error(`Error updating doctor: ${apiError}`);
     } finally {
       setSaving(false);
     }
@@ -274,9 +273,44 @@ export default function DoctorProfile() {
               <h2 className="text-2xl font-black">
                 Dr. {singleDoctor.name} {singleDoctor.lastname}
               </h2>
-              <p>📞 Office Phone: {singleDoctor.phone_number_office}</p>
-              <p>👤 Username: {singleDoctor.username}</p>
-              <p>🩺 Specialization: {singleDoctor.specialization}</p>
+              <div className="flex gap-2">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="size-5 bg-black p-1 rounded-full fill-white">
+                  <path
+                    fillRule="evenodd"
+                    d="M3 2.25a.75.75 0 0 0 0 1.5v16.5h-.75a.75.75 0 0 0 0 1.5H15v-18a.75.75 0 0 0 0-1.5H3ZM6.75 19.5v-2.25a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-.75.75h-3a.75.75 0 0 1-.75-.75ZM6 6.75A.75.75 0 0 1 6.75 6h.75a.75.75 0 0 1 0 1.5h-.75A.75.75 0 0 1 6 6.75ZM6.75 9a.75.75 0 0 0 0 1.5h.75a.75.75 0 0 0 0-1.5h-.75ZM6 12.75a.75.75 0 0 1 .75-.75h.75a.75.75 0 0 1 0 1.5h-.75a.75.75 0 0 1-.75-.75ZM10.5 6a.75.75 0 0 0 0 1.5h.75a.75.75 0 0 0 0-1.5h-.75Zm-.75 3.75A.75.75 0 0 1 10.5 9h.75a.75.75 0 0 1 0 1.5h-.75a.75.75 0 0 1-.75-.75ZM10.5 12a.75.75 0 0 0 0 1.5h.75a.75.75 0 0 0 0-1.5h-.75ZM16.5 6.75v15h5.25a.75.75 0 0 0 0-1.5H21v-12a.75.75 0 0 0 0-1.5h-4.5Zm1.5 4.5a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Zm.75 2.25a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75v-.008a.75.75 0 0 0-.75-.75h-.008ZM18 17.25a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                <p>Office Phone: {singleDoctor.phone_number_office}</p>
+              </div>
+              <div className="flex gap-2">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="size-5 bg-black p-1 rounded-full fill-white">
+                  <path d="M4.5 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM14.25 8.625a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM1.5 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM17.25 19.128l-.001.144a2.25 2.25 0 0 1-.233.96 10.088 10.088 0 0 0 5.06-1.01.75.75 0 0 0 .42-.643 4.875 4.875 0 0 0-6.957-4.611 8.586 8.586 0 0 1 1.71 5.157v.003Z" />
+                </svg>
+                <p>Username: {singleDoctor.username}</p>
+              </div>
+              <div className="flex gap-2">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="size-5 bg-black p-1 rounded-full fill-white">
+                  <path
+                    fillRule="evenodd"
+                    d="M11.097 1.515a.75.75 0 0 1 .589.882L10.666 7.5h4.47l1.079-5.397a.75.75 0 1 1 1.47.294L16.665 7.5h3.585a.75.75 0 0 1 0 1.5h-3.885l-1.2 6h3.585a.75.75 0 0 1 0 1.5h-3.885l-1.08 5.397a.75.75 0 1 1-1.47-.294l1.02-5.103h-4.47l-1.08 5.397a.75.75 0 1 1-1.47-.294l1.02-5.103H3.75a.75.75 0 0 1 0-1.5h3.885l1.2-6H5.25a.75.75 0 0 1 0-1.5h3.885l1.08-5.397a.75.75 0 0 1 .882-.588ZM10.365 9l-1.2 6h4.47l1.2-6h-4.47Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                <p>Specialization: {singleDoctor.specialization}</p>
+              </div>
             </div>
           )}
         </div>

@@ -7,6 +7,7 @@ import TableTitle from "../../UI/TableTitle";
 import { Link } from "react-router-dom";
 import Statistics from "./_components/Statistics";
 
+
 export default function DoctorOverview() {
   return (
     <div className="grid grid-cols-12 h-screen overflow-hidden">

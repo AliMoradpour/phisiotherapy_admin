@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -8,10 +8,12 @@ import Modal from "../../UI/Modal";
 import Button from "../../UI/Button";
 import DashedHr from "../../UI/DashedHr";
 import Patient from "../../components/Patient";
-import { patients } from "../../constant";
 import TextInput from "../../UI/TextInput";
 import Textarea from "../../UI/Textarea";
 import TableTitle from "../../UI/TableTitle";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchAllPatients } from "../../redux/slices/doctorSlice";
+import fixProfilePhoto from "../../hooks/usePhotoFormat";
 
 const schema = yup.object({
   age: yup
@@ -21,9 +23,7 @@ const schema = yup.object({
     .integer("Age must be an integer")
     .min(1, "Age must be at least 1")
     .max(120, "Age seems too high"),
-  phoneNumber: yup
-    .string()
-    .matches(/^(\+98|0)?9\d{9}$/, "Phone number is not valid"),
+  phoneNumber: yup.string().matches(/^(\+98|0)?9\d{9}$/, "Phone number is not valid"),
   fullName: yup.string().required("Name Is Required").min(5, "Name must be at least 5 characters"),
   patientNumber: yup
     .number()
@@ -32,20 +32,22 @@ const schema = yup.object({
     .positive("Patient number must be positive")
     .integer("Patient number must be an integer")
     .max(250, "Patient number cannot exceed 250"),
-  disease: yup
-    .string()
-    .required("Disease is Required")
-    .min(3, "Disease name must be at least 3 characters"),
+  disease: yup.string().required("Disease is Required").min(3, "Disease name must be at least 3 characters"),
   password: yup.string().required("Password Is Required").min(8, "Password must be at least 8 characters"),
   information: yup.string().max(500, "Information cannot exceed 500 characters"),
+  profileImage: yup.string(),
 });
 
 export default function Patients() {
+  const dispatch = useDispatch();
+  const { patients } = useSelector((state) => state.doctor);
+
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
+    setValue,
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -53,6 +55,12 @@ export default function Patients() {
   const [addPatient, setAddPatient] = useState(false);
   const [deletePatModal, setDeletePatModal] = useState(false);
   const [selectedPatientIds, setSelectedPatientIds] = useState([]);
+  const [profileImage, setProfileImage] = useState(null);
+  const [isImageUploading, setIsImageUploading] = useState(false);
+
+  useEffect(() => {
+    dispatch(fetchAllPatients());
+  }, [dispatch]);
 
   const handlePatientCheck = (patientId) => {
     setSelectedPatientIds((prevIds) => {
@@ -66,15 +74,44 @@ export default function Patients() {
 
   const selectedPatCount = selectedPatientIds.length;
 
+
+  // Handle image selection
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image must be smaller than 5MB");
+      return;
+    }
+
+    setIsImageUploading(true);
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const base64 = ev.target.result;
+      setProfileImage(base64);
+      setValue("profileImage", base64);
+      setIsImageUploading(false);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const onSubmit = (data) => {
     console.log("Form Data: ", data);
     // Reset form and close modal on success
     reset();
+    setProfileImage(null);
     setAddPatient(false);
   };
 
   const handleModalClose = () => {
-    reset(); // Reset form when closing modal
+    reset();
+    setProfileImage(null);
     setAddPatient(false);
   };
 
@@ -87,21 +124,45 @@ export default function Patients() {
             {/* Top Section */}
             <div className="flex items-center justify-center gap-6">
               {/* Profile Image Upload */}
-              <div className="w-30 h-28 border-2 border-black/40 rounded-2xl flex flex-col items-center justify-end cursor-pointer">
-                <svg width="43" height="42" viewBox="0 0 43 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <rect x="0.552979" y="0.188477" width="41.5371" height="41.5371" rx="5" fill="#121212" />
-                  <path
-                    d="M21.3229 11.0674V30.847M31.2127 20.9572H11.4331"
-                    stroke="white"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+              <div className="w-30 h-28 border-2 border-black/40 rounded-2xl flex flex-col items-center justify-end cursor-pointer relative overflow-hidden">
+                {profileImage ? (
+                  <img 
+                    src={profileImage} 
+                    alt="Profile preview" 
+                    className="w-full h-full object-cover rounded-2xl"
                   />
-                </svg>
-                <label htmlFor="profile" className="text-gray-400 text-xs mb-2 mt-4">
-                  Profile Image
-                </label>
-                <input id="profile" type="file" className="hidden" accept="image/*" {...register("profileImage")} />
+                ) : (
+                  <>
+                    {isImageUploading ? (
+                      <div className="flex items-center justify-center h-full">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                      </div>
+                    ) : (
+                      <>
+                        <svg width="43" height="42" viewBox="0 0 43 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <rect x="0.552979" y="0.188477" width="41.5371" height="41.5371" rx="5" fill="#121212" />
+                          <path
+                            d="M21.3229 11.0674V30.847M31.2127 20.9572H11.4331"
+                            stroke="white"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <label htmlFor="profile" className="text-gray-400 text-xs mb-2 mt-4">
+                          Profile Image
+                        </label>
+                      </>
+                    )}
+                  </>
+                )}
+                <input 
+                  id="profile" 
+                  type="file" 
+                  className="hidden" 
+                  accept="image/*" 
+                  onChange={handleFileChange}
+                />
               </div>
 
               {/* Input fields */}
@@ -112,7 +173,12 @@ export default function Patients() {
                 </div>
                 <div className="flex flex-col items-center justify-center gap-4">
                   <TextInput label={"Full Name"} name="fullName" register={register} error={errors.fullName} />
-                  <TextInput label={"Patient Number"} name="patientNumber" register={register} error={errors.patientNumber} />
+                  <TextInput
+                    label={"Patient Number"}
+                    name="patientNumber"
+                    register={register}
+                    error={errors.patientNumber}
+                  />
                 </div>
               </div>
             </div>
@@ -131,12 +197,7 @@ export default function Patients() {
                   error={errors.password}
                 />
               </div>
-              <Textarea
-                label="Information"
-                name="information"
-                register={register}
-                error={errors.information}
-              />
+              <Textarea label="Information" name="information" register={register} error={errors.information} />
             </div>
             <Button type="submit" varient="primary" className="ml-auto mt-8 flex items-center gap-2">
               Add Patient
@@ -200,16 +261,16 @@ export default function Patients() {
           {patients && patients.length > 0 ? (
             patients.map((pat) => (
               <Patient
-                key={pat.id}
-                name={pat.name}
-                imgSrc={pat.imgSrc}
+                key={pat.patient_id}
+                name={pat.name + " " + pat.lastname}
+                imgSrc={fixProfilePhoto(pat.profile_image)}
                 isCanceled={pat.isCanceled}
                 lastApp={pat.lastAppoinment}
                 age={pat.age}
                 location={pat.location}
                 pain={pat.pain}
-                isChecked={selectedPatientIds.includes(pat.id)}
-                handleCheck={() => handlePatientCheck(pat.id)}
+                isChecked={selectedPatientIds.includes(pat.patient_id)}
+                handleCheck={() => handlePatientCheck(pat.patient_id)}
                 patUrl={`/patients/${pat.name.replace(" ", "-")}`}
               />
             ))

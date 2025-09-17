@@ -52,23 +52,6 @@ export const updateDoctor = createAsyncThunk(
       const res = await api.updateDoctorApi(doctorId, formData);
       return res.data;
     } catch (err) {
-      // Safely extract the error message from the nested API response
-      let errorMessage = "An unknown error occurred.";
-      if (err.response?.data?.detail) {
-          const detail = err.response.data.detail;
-          if (Array.isArray(detail) && detail.length > 0) {
-              const firstDetail = detail[0];
-              if (firstDetail.msg) {
-                  errorMessage = firstDetail.msg;
-              } else if (typeof firstDetail === 'string') {
-                  errorMessage = firstDetail;
-              }
-          } else if (typeof detail === 'string') {
-              errorMessage = detail;
-          }
-      } else if (err.message) {
-          errorMessage = err.message;
-      }
       return rejectWithValue(errorMessage);
     }
   }

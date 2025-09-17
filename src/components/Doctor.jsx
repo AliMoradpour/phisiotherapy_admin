@@ -74,7 +74,10 @@ export default function Doctor({
   };
 
   return (
-    <div className={`w-full grid grid-cols-12 items-center gap-4 my-2 py-3 px-2 rounded-lg ${isChecked ? "bg-black text-white" : "bg-white text-black"}`}>
+    <div
+      className={`w-full grid grid-cols-12 items-center gap-4 my-2 py-3 px-2 rounded-lg ${
+        isChecked ? "bg-black text-white" : "bg-white text-black"
+      }`}>
       {/* Checkbox */}
       <div className="col-span-1 flex justify-center">
         <input
@@ -179,7 +182,7 @@ export default function Doctor({
               varient="primary"
               className="bg-red-500 text-white"
               onClick={handleDeleteConfirm}
-              disable={isLoadingDelete}>
+              disabled={isLoadingDelete}>
               {isLoadingDelete ? "Deleting..." : "Delete"}
             </Button>
           </div>

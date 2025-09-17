@@ -2,8 +2,13 @@ import { NavLink } from "react-router-dom";
 import { sidebarTabs } from "../constant/index";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../redux/slices/authSlice";
+import Modal from "../UI/Modal";
+import { useState } from "react";
+import Button from "../UI/Button";
 
 export default function Sidebar() {
+  const [logoutModal, setLogoutModal] = useState(false);
+
   const navigationTab = sidebarTabs[0]; //main navigation
   const middleTab = sidebarTabs[1]; //about us
   const logoutTab = sidebarTabs[2]; //logout
@@ -18,6 +23,18 @@ export default function Sidebar() {
         <img src="/assets/logo.png" alt="logo" className="w-14 lg:w-18 mx-auto" />
       </div>
 
+      {/* logout modal */}
+      <Modal open={logoutModal} title="Are you sure?" size="sm" onClose={() => setLogoutModal(false)}>
+        <div className="space-x-2">
+          <Button type="button" varient="outline" onClick={() => setLogoutModal(false)}>
+            cancel
+          </Button>
+          <Button type="button" varient="primary" className="bg-red-500" onClick={() => dispatch(logout())}>
+            Logout
+          </Button>
+        </div>
+      </Modal>
+
       <ul className="flex flex-col justify-around items-center h-full px-2">
         {/* main navigation tab  */}
         <div>
@@ -28,7 +45,7 @@ export default function Sidebar() {
                 <NavLink
                   to={tab.url}
                   className={({ isActive }) =>
-                    `flex items-center gap-5 py-3 ${isActive ? "opacity-100" : "opacity-50"}`
+                    `flex items-center py-3 ${isActive ? "opacity-100" : "opacity-50"}`
                   }>
                   {({ isActive }) => (
                     <>
@@ -90,7 +107,7 @@ export default function Sidebar() {
                 <button
                   type="button"
                   className="flex items-center gap-3 cursor-pointer"
-                  onClick={() => dispatch(logout())}>
+                  onClick={() => setLogoutModal(true)}>
                   <span className="text-white">{tab.icon}</span>
                   <p className="hidden lg:block">{tab.name}</p>
                 </button>
