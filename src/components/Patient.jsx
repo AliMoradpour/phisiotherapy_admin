@@ -70,13 +70,13 @@ export default function Patient({ name, isChecked, handleCheck, patUrl, imgSrc, 
         {/* Appoinment Situation */}
         <div className="col-span-3">
           <div className={`text-xs ${isCanceled ? "text-red-500" : " text-green-500"}`}>
-            {isCanceled ? "Canceled Appoinmet" : <span>Appoinment Time: {lastApp}</span>}
+            {isCanceled ? "Canceled Appoinmet" : <span>Appoinment Time: {lastApp ? lastApp[0] : "ـــــ"}</span>}
           </div>
         </div>
 
         {/* pain */}
         <div className="col-span-2">
-          <p className="text-xs border px-2 py-1 inline-flex rounded-lg">{pain}</p>
+          <p className="text-xs border px-2 py-1 inline-flex rounded-lg">{pain ? pain : "unknown"}</p>
         </div>
 
         {/* === Modals === */}

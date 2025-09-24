@@ -28,6 +28,7 @@ export default function DoctorReassignmentModal({
       const fullName = `${doctor.name || ""} ${doctor.lastname || ""}`.toLowerCase();
       return (
         fullName.includes(searchLower) ||
+        
         (doctor.specialization && doctor.specialization.toLowerCase().includes(searchLower)) ||
         (doctor.social_security_number && doctor.social_security_number.includes(searchTerm))
       );
