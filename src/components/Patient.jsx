@@ -1,15 +1,18 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
+import { useDispatch } from "react-redux"; // Add this import
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
 import { usePatientPage } from "../hooks/useLocationPage";
+import { toast } from "react-toastify";
+import { deletePatient } from "../redux/slices/doctorSlice";
 
-export default function Patient({ name, isChecked, handleCheck, patUrl, imgSrc, pain, lastApp, isCanceled }) {
+export default function Patient({id, name, isChecked, handleCheck, patUrl, imgSrc, pain, lastApp, isCanceled }) {
   const navigate = useNavigate();
+  const dispatch = useDispatch(); 
   const isPatientPage = usePatientPage();
 
   const [deletePatientModal, setDeletePatientModal] = useState(false);
-  const [isToggled, setIsToggled] = useState(false);
 
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
@@ -38,9 +41,15 @@ export default function Patient({ name, isChecked, handleCheck, patUrl, imgSrc, 
     setShowDropdown(!showDropdown);
   };
 
-  const handleDeleteClick = () => {
-    setDeletePatientModal(true);
-    setShowDropdown(false); // Close dropdown after clicking delete
+  const handleDeleteClick = async (patientId) => {
+    try {
+      await dispatch(deletePatient(patientId)).unwrap();
+      toast.success("Patient deleted successfully");
+      setDeletePatientModal(false);
+      setShowDropdown(false); // Close dropdown after successful deletion
+    } catch (err) {
+      toast.error(err.message || err || "Failed to delete patient");
+    }
   };
 
   return (
@@ -67,10 +76,10 @@ export default function Patient({ name, isChecked, handleCheck, patUrl, imgSrc, 
         {/* space */}
         <div className="col-span-1"></div>
 
-        {/* Appoinment Situation */}
+        {/* Appointment Situation */}
         <div className="col-span-3">
           <div className={`text-xs ${isCanceled ? "text-red-500" : " text-green-500"}`}>
-            {isCanceled ? "Canceled Appoinmet" : <span>Appoinment Time: {lastApp ? lastApp[0] : "ـــــ"}</span>}
+            {isCanceled ? "Canceled Appointment" : <span>Appointment Time: {lastApp ? lastApp[0] : "ـــــ"}</span>}
           </div>
         </div>
 
@@ -115,7 +124,7 @@ export default function Patient({ name, isChecked, handleCheck, patUrl, imgSrc, 
               <Button varient="outline" onClick={() => setDeletePatientModal(false)} className="!px-2 !py-1.5">
                 Cancel
               </Button>
-              <Button varient="primary" className="bg-red-500 text-white">
+              <Button varient="primary" className="bg-red-500 text-white" onClick={() => handleDeleteClick(id)}>
                 Delete
               </Button>
             </div>
@@ -186,7 +195,7 @@ export default function Patient({ name, isChecked, handleCheck, patUrl, imgSrc, 
 
                     <Button
                       className="flex items-center gap-1 text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200"
-                      onClick={handleDeleteClick}>
+                      onClick={() => setDeletePatientModal(true)}>
                       <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                           d="M1.66675 11.3753V13.0003C1.66675 17.167 3.33341 18.8337 7.50008 18.8337H12.5001C16.6667 18.8337 18.3334 17.167 18.3334 13.0003V8.00033C18.3334 3.83366 16.6667 2.16699 12.5001 2.16699H7.50008C3.33341 2.16699 1.66675 3.83366 1.66675 8.00033"
@@ -222,7 +231,7 @@ export default function Patient({ name, isChecked, handleCheck, patUrl, imgSrc, 
           ) : (
             <button
               type="button"
-              onClick={() => navigate("/patients")}
+              onClick={() => navigate(`/patients/${id}`)}
               className={`rounded-full p-1.5 hover:bg-gray-200 cursor-pointer ${
                 isChecked ? "bg-gray-500" : "bg-gray-300"
               }`}>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
-import Select from "../UI/Select";
+import Select from "../UI/SelectInput";
 import { specialtyOptions, availabilityOptions, experienceOptions } from "../constant";
 import Drawer from "../UI/Drawer";
 import { useDoctorPage, usePatientPage } from "../hooks/useLocationPage";

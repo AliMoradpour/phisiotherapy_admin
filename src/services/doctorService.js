@@ -1,14 +1,17 @@
-import http from "./httpService"
+import http from "./httpService";
 
-
-// Patients 
-export const fetchPatientsApi = ()=> {
-    return http.get("/doctor/patients")
-}
-
-
+// Patients
+export const fetchPatientsApi = () => {
+  return http.get("/doctor/patients");
+};
+export const addPatientApi = (data) => {
+  return http.post("/doctor/patients", data);
+};
+export const deletePatientApi = (patientId) => {
+  return http.delete(`/doctor/patients/${patientId}`);
+};
 
 // Devices
-export const fetchDevicesApi = ()=> {
-    return http.get("/doctor/devices")
-}
+export const fetchDevicesApi = () => {
+  return http.get("/doctor/devices");
+};

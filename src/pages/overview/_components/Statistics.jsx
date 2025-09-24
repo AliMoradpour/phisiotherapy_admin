@@ -1,28 +1,31 @@
-import { useState } from "react";
-import Select from "../../../UI/Select";
 import CircularProgressBar from "./CircularProgressBar";
 import { useSelector } from "react-redux";
 import DashedHr from "../../../UI/DashedHr";
+import SelectInput from "../../../UI/SelectInput";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
 
 const selectOptions = [
   {
     value: "week",
-    name: "Last Week",
+    label: "Last Week",
   },
   {
     value: "month",
-    name: "Last Month",
+    label: "Last Month",
   },
   {
     value: "year",
-    name: "Last Year",
+    label: "Last Year",
   },
 ];
 
 export default function Statistics() {
-  const { error, username,role } = useSelector((state) => state.auth);
+  const { role } = useSelector((state) => state.auth);
 
-  const [timeRange, setTimeRange] = useState(selectOptions[0].value);
+  const { register } = useForm({
+    resolver: yupResolver,
+  });
 
   return (
     <div className=" w-full">
@@ -33,9 +36,10 @@ export default function Statistics() {
           <div>
             <div className="flex flex-col xl:flex-row justify-between">
               <p className="text-sm lg:text-base">Doctor Statistic</p>
-              <Select
-                value={timeRange}
-                setValue={setTimeRange}
+              <SelectInput
+                label={"Time Zone Selection"}
+                name={"time"}
+                register={register}
                 options={selectOptions}
                 className="font-light text-xs lg:text-sm my-1"
               />
@@ -66,9 +70,10 @@ export default function Statistics() {
             <div>
               <div className="flex flex-col xl:flex-row justify-between">
                 <p className="text-sm lg:text-base">Patient Statistic</p>
-                <Select
-                  value={timeRange}
-                  setValue={setTimeRange}
+                <SelectInput
+                  label={"time"}
+                  name={"selection"}
+                  register={register}
                   options={selectOptions}
                   className="font-light text-xs lg:text-sm my-1"
                 />
@@ -97,9 +102,10 @@ export default function Statistics() {
             <div>
               <div className="flex flex-col xl:flex-row justify-between">
                 <p className="text-sm lg:text-base">Canceled Statistic</p>
-                <Select
-                  value={timeRange}
-                  setValue={setTimeRange}
+                <SelectInput
+                  label={"timezone"}
+                  name={"timezone"}
+                  register={register}
                   options={selectOptions}
                   className="font-light text-xs lg:text-sm my-1"
                 />
