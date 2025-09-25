@@ -306,9 +306,15 @@ export default function TopMenu({
       {/* DoctorReassignmentModal */}
       <DoctorReassignmentModal
         isOpen={reassignModal}
-        onClose={() => setReassignModal(false)}
+        onClose={() => {
+          setReassignModal(false);
+          setSelectedDoctorIds([]);
+          setSelectedReassignDoctor(null);
+        }}
         onConfirm={handleConfirmDelete}
-        selectedDoctorIds={selectedItems || []}
+        selectedDoctorIds={selectedItems}
+        selectedReassignDoctor={selectedCount}
+        // setSelectedReassignDoctor={setSelectedSpecialties}
         isLoading={isDeleting}
       />
     </>

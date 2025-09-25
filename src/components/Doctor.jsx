@@ -2,12 +2,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
-import Device from "./Device";
 import { useDoctorPage } from "../hooks/useLocationPage";
 import { toast } from "react-toastify";
 import { Plus, X } from "lucide-react";
 import DashedHr from "../UI/DashedHr";
 import { useSelector } from "react-redux";
+import * as api from "../services/adminService";
 
 export default function Doctor({
   id,
@@ -26,15 +26,33 @@ export default function Doctor({
   const navigate = useNavigate();
   const isDoctorPage = useDoctorPage();
 
+  // Get all devices from Redux store
+  const allDevices = useSelector((state) => state.admin?.devices || []);
+
   const [deleteDocModal, setDeleteDocModal] = useState(false);
   const [isDeletingDoc, setIsDeletingDoc] = useState(false);
   const [assignmentModal, setAssignmentModal] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [assignedDevices, setAssignedDevices] = useState(devices.filter((d) => d.is_active));
+
+  // Local state for optimistic updates
+  const [assignedDevices, setAssignedDevices] = useState([]);
+  const [availableDevices, setAvailableDevices] = useState([]);
 
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
+
+  useEffect(() => {
+    if (allDevices.length > 0 && devices) {
+      const doctorDeviceIds = devices.map((d) => d.id ?? d);
+
+      const assigned = allDevices.filter((d) => doctorDeviceIds.includes(d.id));
+      const available = allDevices.filter((d) => !doctorDeviceIds.includes(d.id));
+
+      setAssignedDevices(assigned);
+      setAvailableDevices(available);
+    }
+  }, [allDevices, devices]);
 
   const getProfileSrc = (profile) => {
     if (!profile) return "/assets/doctorProfile.jpg";
@@ -75,6 +93,59 @@ export default function Doctor({
     } finally {
       setDeleteDocModal(false);
     }
+  };
+
+  // Handle granting device permission
+  const handleGrantDevice = async (deviceId) => {
+    const deviceToGrant = availableDevices.find((d) => d.id === deviceId);
+    if (!deviceToGrant) return;
+
+    // Optimistic update
+    setAvailableDevices((prev) => prev.filter((d) => d.id !== deviceId));
+    setAssignedDevices((prev) => [...prev, deviceToGrant]);
+
+    try {
+      await api.grantDevicePermissionApi(id, deviceId);
+      toast.success(`Successfully granted access to ${deviceToGrant.name}`);
+      window.location.reload();
+    } catch (error) {
+      // Rollback optimistic update on error
+      setAssignedDevices((prev) => prev.filter((d) => d.id !== deviceId));
+      setAvailableDevices((prev) => [...prev, deviceToGrant]);
+      toast.error(`Failed to grant access to ${deviceToGrant.name}`);
+      console.error("Error granting device permission:", error);
+    }
+  };
+
+  // Handle revoking device permission
+  const handleRevokeDevice = async (deviceId) => {
+    const deviceToRevoke = assignedDevices.find((d) => d.id === deviceId);
+    if (!deviceToRevoke) return;
+
+    // Optimistic update
+    setAssignedDevices((prev) => prev.filter((d) => d.id !== deviceId));
+    setAvailableDevices((prev) => [...prev, deviceToRevoke]);
+
+    try {
+      await api.revokeDevicePermissionApi(id, deviceId);
+      toast.success(`Successfully revoked access to ${deviceToRevoke.name}`);
+      window.location.reload();
+    } catch (error) {
+      // Rollback optimistic update on error
+      setAvailableDevices((prev) => prev.filter((d) => d.id !== deviceId));
+      setAssignedDevices((prev) => [...prev, deviceToRevoke]);
+      toast.error(`Failed to revoke access to ${deviceToRevoke.name}`);
+      console.error("Error revoking device permission:", error);
+    }
+  };
+
+  // Filter devices based on search term
+  const filterDevices = (devices) => {
+    return devices.filter((device) =>
+      [device.name, device.serial_number, device.model_number].some((field) =>
+        field?.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    );
   };
 
   return (
@@ -193,8 +264,12 @@ export default function Doctor({
         </div>
       </Modal>
 
-      {/* Assign Permission Modal */}
-      <Modal open={assignmentModal} onClose={() => setAssignmentModal(false)} title="Assign Permission" size="lg">
+      {/* Manage Devices Modal */}
+      <Modal
+        open={assignmentModal}
+        onClose={() => setAssignmentModal(false)}
+        title="Manage Device Permissions"
+        size="lg">
         {/* Doctor header */}
         <div className="flex items-center gap-3 mb-4">
           <img src={profileSrc} alt={`${name} profile`} className="w-10 h-10 rounded-full object-cover" />
@@ -207,78 +282,87 @@ export default function Doctor({
         {/* Search box */}
         <input
           type="text"
-          placeholder="Search devices..."
+          placeholder="Search devices by name, model, or serial number..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full border rounded-md px-3 py-2 mb-4 text-sm"
+          className="w-full border rounded-md px-3 py-2 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
 
         {/* Assigned devices */}
-        <h5 className="font-extralight text-xs underline mb-2">Assigned Devices</h5>
+        <h5 className="font-medium text-sm text-gray-700 mb-3">Assigned Devices ({assignedDevices.length})</h5>
         {assignedDevices.length > 0 ? (
-          <ul className="divide-y divide-gray-200 mb-4">
-            {assignedDevices
-              .filter((d) =>
-                [d.name, d.serial_number, d.model_number].some((field) =>
-                  field?.toLowerCase().includes(searchTerm.toLowerCase())
-                )
-              )
-              .map((dev) => (
+          <div className="max-h-48 overflow-y-auto mb-6">
+            <ul className="space-y-2">
+              {filterDevices(assignedDevices).map((device) => (
                 <li
-                  key={dev.id}
-                  className="flex items-center gap-3 py-2 px-4 text-sm bg-gray-100 rounded-lg my-2 hover:bg-red-100">
+                  key={device.id}
+                  className="flex items-center gap-3 py-3 px-4 text-sm bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors">
                   <button
-                    aria-label={`Revoke ${dev.name}`}
-                    className="text-red-500 border rounded-lg p-0.5 hover:bg-red-500 hover:text-white duration-200 transition cursor-pointer"
-                    onClick={() => handleRevokeDevice(dev.id)}>
+                    aria-label={`Revoke access to ${device.name}`}
+                    className="text-red-500 border border-red-300 rounded-lg p-1 hover:bg-red-500 hover:text-white hover:border-red-500 duration-200 transition cursor-pointer flex-shrink-0"
+                    onClick={() => handleRevokeDevice(device.id)}
+                    title="Revoke Access">
                     <X className="size-4" />
                   </button>
-                  <div>
-                    <p className="font-medium">{dev.name}</p>
-                    <p className="text-xs text-gray-500">
-                      {dev.model_number} • {dev.serial_number} • {dev.is_online === true ? "Online" : "Offline"}
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-900">{device.name}</p>
+                    <p className="text-xs text-gray-600">
+                      {device.model_number} • {device.serial_number} •
+                      <span className={`ml-1 ${device.is_online ? "text-green-600" : "text-gray-500"}`}>
+                        {device.is_online ? "Online" : "Offline"}
+                      </span>
                     </p>
                   </div>
                 </li>
               ))}
-          </ul>
+            </ul>
+          </div>
         ) : (
-          <p className="text-xs text-gray-500 mb-4">No devices assigned. Grant one below.</p>
+          <p className="text-sm text-gray-500 mb-6 py-4 text-center bg-gray-50 rounded-lg">
+            No devices assigned. Grant access to devices below.
+          </p>
         )}
 
         <DashedHr className="my-4" />
 
         {/* Available devices */}
-        <h5 className="font-extralight text-xs underline mb-2">Available Devices</h5>
+        <h5 className="font-medium text-sm text-gray-700 mb-3">Available Devices ({availableDevices.length})</h5>
         {availableDevices.length > 0 ? (
-          <ul className="divide-y divide-gray-200">
-            {devices
-              .filter((d) =>
-                [d.name, d.serial_number, d.model_number].some((field) =>
-                  field?.toLowerCase().includes(searchTerm.toLowerCase())
-                )
-              )
-              .map((dev) => (
+          <div className="max-h-48 overflow-y-auto">
+            <ul className="space-y-2">
+              {filterDevices(availableDevices).map((device) => (
                 <li
-                  key={dev.id}
-                  className="flex items-center gap-3 py-2 px-4 text-sm bg-gray-100 rounded-lg my-2 hover:bg-green-100">
+                  key={device.id}
+                  className="flex items-center gap-3 py-3 px-4 text-sm bg-green-50 border border-green-200 rounded-lg hover:bg-green-200 transition-colors">
                   <button
-                    aria-label={`Assign ${dev.name}`}
-                    className="text-green-500 border rounded-lg p-0.5 hover:bg-green-500 hover:text-white duration-200 transition cursor-pointer"
-                    onClick={() => handleGrantDevice(dev.id)}>
+                    aria-label={`Grant access to ${device.name}`}
+                    className="text-green-500 border border-green-300 rounded-lg p-1 hover:bg-green-500 hover:text-white hover:border-green-500 duration-200 transition cursor-pointer flex-shrink-0"
+                    onClick={() => handleGrantDevice(device.id)}
+                    title="Grant Access">
                     <Plus className="size-4" />
                   </button>
-                  <div>
-                    <p className="font-medium">{dev.name}</p>
-                    <p className="text-xs text-gray-500">
-                      {dev.model_number} • {dev.serial_number} • {dev.is_online === true ? "Online" : "Offline"}
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-900">{device.name}</p>
+                    <p className="text-xs text-gray-600">
+                      {device.model_number} • {device.serial_number} •
+                      <span className={`ml-1 ${device.is_online ? "text-green-600" : "text-gray-500"}`}>
+                        {device.is_online ? "Online" : "Offline"}
+                      </span>
                     </p>
                   </div>
                 </li>
               ))}
-          </ul>
+            </ul>
+          </div>
         ) : (
-          <p className="text-xs text-gray-500">No more devices available.</p>
+          <p className="text-sm text-gray-500 py-4 text-center bg-gray-50 rounded-lg">
+            No more devices available to assign.
+          </p>
+        )}
+
+        {/* Show message if search yields no results */}
+        {searchTerm && filterDevices([...assignedDevices, ...availableDevices]).length === 0 && (
+          <p className="text-sm text-gray-500 py-4 text-center">No devices found matching "{searchTerm}"</p>
         )}
       </Modal>
 
@@ -319,7 +403,7 @@ export default function Doctor({
                 className="absolute right-10 top-7 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg px-2 py-2 z-50 min-w-[200px]">
                 <div className="flex flex-col gap-1">
                   <Button
-                    className="flex items-center gap-1 text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200"
+                    className="flex items-center gap-1 text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200"
                     onClick={() => setAssignmentModal(true)}>
                     <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
@@ -343,7 +427,7 @@ export default function Doctor({
                         strokeLinejoin="round"
                       />
                     </svg>
-                    Assign Permission
+                    Manage Devices
                   </Button>
                   <Button className="text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200">
                     <Link to={docUrl} className="flex items-center gap-1">

@@ -24,6 +24,15 @@ export const reassignAndDeleteDoctorsApi = (payload) => {
   return http.delete("/admin/doctors", { data: payload });
 };
 
+// ==== Doctor Device Permissions
+export const grantDevicePermissionApi = (doctorId, deviceId) => {
+  return http.post(`/admin/doctors/${doctorId}/devices/${deviceId}/permission`);
+};
+
+export const revokeDevicePermissionApi = (doctorId, deviceId) => {
+  return http.delete(`/admin/doctors/${doctorId}/devices/${deviceId}/permission`);
+};
+
 // ==== Devices
 export const getAllDevicesApi = () => {
   return http.get("/admin/devices");

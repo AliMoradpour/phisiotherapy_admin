@@ -254,6 +254,7 @@ export default function Doctors() {
 
   const handleDeleteClick = () => {
     if (!selectedDoctorIds.length) return toast.error("Please select doctors to delete");
+    console.log(selectedDoctorIds)
     setDeleteConfirmModal(false);
     setReassignmentModal(true);
   };
@@ -506,7 +507,7 @@ export default function Doctors() {
                 id={doc.doctor_id}
                 name={`${doc.name} ${doc.lastname}`}
                 profile={fixProfilePhoto(doc.profile_photo)}
-                devices={doctorDevices}
+                devices={doctorDevices || []}
                 patient={doc.patients_count || 0}
                 usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
                 canceledPatient={doc.canceledPatients || 0}
