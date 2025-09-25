@@ -9,21 +9,29 @@ import DoctorReassignmentModal from "./DoctorReassignmentModal";
 import { useDispatch, useSelector } from "react-redux";
 import { reassignAndDeleteDoctors } from "../redux/slices/adminSlice";
 import { toast } from "react-toastify";
+import SelectInput from "../UI/SelectInput";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 
 const selectOptions = [
   {
     value: 100,
-    name: "Last 100",
+    label: "Last 100",
   },
   {
     value: 80,
-    name: "Last 80",
+    label: "Last 80",
   },
   {
     value: 50,
-    name: "Last 50",
+    label: "Last 50",
   },
 ];
+
+const schema = yup.object({
+  options: yup.string().required(),
+});
 
 export default function TopMenu({
   selectedCount,
@@ -33,13 +41,19 @@ export default function TopMenu({
   searchTerm,
   setSearchTerm,
   onDeleteSelected,
-  limitCount,
   setLimitCount,
   role,
 }) {
   const isDoctorPage = useDoctorPage();
   const isPatientPage = usePatientPage();
   const dispatch = useDispatch();
+
+  const {
+    register,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(schema),
+  });
 
   const [last, setLast] = useState(selectOptions[0]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -230,10 +244,12 @@ export default function TopMenu({
             onChange={(e) => setSearchTerm && setSearchTerm(e.target.value)}
           />
           {isDoctorPage && (
-            <Select
+            <SelectInput
+              register={register}
+              label={"Options"}
+              name={"options"}
+              error={errors.options}
               options={selectOptions}
-              value={last}
-              setValue={handleSelectChange}
               className="text-xs border rounded-lg p-2.5"
             />
           )}

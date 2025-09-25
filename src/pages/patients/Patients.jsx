@@ -215,7 +215,7 @@ export default function Patients() {
           pain={pat.pain}
           isChecked={selectedPatientIds.includes(pat.patient_id)}
           handleCheck={() => handlePatientCheck(pat.patient_id)}
-          patUrl={`/patients/${pat.name}`}
+          patUrl={`/patients/${pat.patient_id}`}
         />
       ));
     }
@@ -377,6 +377,38 @@ export default function Patients() {
           </div>
         </form>
       </Modal>
+
+      <div className="flex justify-end">
+        <Button
+          varient="primary"
+          onClick={() => setAddPatientModal(true)}
+          className="inline-flex items-center justify-center gap-1">
+          <svg width="25" height="26" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M8.19336 13H16.3867"
+              stroke="white"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M12.29 17.0967V8.90332"
+              stroke="white"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M9.21751 23.2416H15.3625C20.4833 23.2416 22.5317 21.1933 22.5317 16.0725V9.92747C22.5317 4.80663 20.4833 2.7583 15.3625 2.7583H9.21751C4.09667 2.7583 2.04834 4.80663 2.04834 9.92747V16.0725C2.04834 21.1933 4.09667 23.2416 9.21751 23.2416Z"
+              stroke="white"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Add Patient
+        </Button>
+      </div>
 
       {/* TopMenu with search functionality */}
       <div className="flex-shrink-0">

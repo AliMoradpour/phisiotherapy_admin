@@ -104,7 +104,8 @@ const DoctorList = ({ selectedIds, patients, loading, error, handleCheck }) => {
             return (
               <Patient
               key={pat.patient_id}
-              name={pat.name}
+              id={pat.patient_id}
+              name={pat.name + " " + pat.lastname}
               imgSrc={fixProfilePhoto(pat.profile_image)}
               isCanceled={pat.isCanceled}
               lastApp={pat.lastAppoinment}
@@ -113,7 +114,7 @@ const DoctorList = ({ selectedIds, patients, loading, error, handleCheck }) => {
               pain={pat.pain}
               isChecked={selectedIds.includes(pat.patient_id)}
               handleCheck={() => handleCheck(pat.patient_id)}
-              patUrl={`/patients/${pat.name.replace(" ", "-")}`}
+              patUrl={`/patients/${pat.patient_id}`}
             />
             );
           })

@@ -16,6 +16,7 @@ import store from "./redux/store.js";
 import Auth from "./pages/auth/Auth.jsx";
 import Patients from "./pages/patients/Patients.jsx";
 import { Bounce, ToastContainer } from "react-toastify";
+import PatientProfile from "./pages/patients/[patientId]/PatientProfile.jsx";
 
 const router = createBrowserRouter([
   {
@@ -28,8 +29,9 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Overview /> },
       { path: "doctors", element: <Doctors /> },
-      { path: "patients", element: <Patients /> },
       { path: "doctors/:doctorId", element: <DoctorProfile /> },
+      { path: "patients", element: <Patients /> },
+      { path: "patients/:patientId", element: <PatientProfile /> },
       { path: "devices", element: <Devices /> },
       { path: "subscription", element: <Subscription /> },
       { path: "about-us", element: <AboutUs /> },

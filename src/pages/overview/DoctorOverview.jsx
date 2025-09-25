@@ -6,7 +6,7 @@ import OverviewList from "./_components/OverviewList";
 import TableTitle from "../../UI/TableTitle";
 import { Link } from "react-router-dom";
 import Statistics from "./_components/Statistics";
-
+import Button from "../../UI/Button";
 
 export default function DoctorOverview() {
   return (
@@ -20,8 +20,34 @@ export default function DoctorOverview() {
           <UserInfo />
         </div>
 
-        <div className="flex items-end gap-2 flex-shrink-0 my-4">
+        <div className="flex items-center justify-between gap-2 flex-shrink-0 my-4">
           <h2 className="text-xl font-bold">Today Schedule</h2>
+          <Button varient="primary" onClick={() => {}} className="inline-flex items-center justify-center gap-1">
+            <svg width="20" height="20" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M8.19336 13H16.3867"
+                stroke="white"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M12.29 17.0967V8.90332"
+                stroke="white"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M9.21751 23.2416H15.3625C20.4833 23.2416 22.5317 21.1933 22.5317 16.0725V9.92747C22.5317 4.80663 20.4833 2.7583 15.3625 2.7583H9.21751C4.09667 2.7583 2.04834 4.80663 2.04834 9.92747V16.0725C2.04834 21.1933 4.09667 23.2416 9.21751 23.2416Z"
+                stroke="white"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Add Appoinment
+          </Button>
         </div>
 
         <SchedulingTable />

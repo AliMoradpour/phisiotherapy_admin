@@ -5,6 +5,9 @@ import Modal from "../UI/Modal";
 import Device from "./Device";
 import { useDoctorPage } from "../hooks/useLocationPage";
 import { toast } from "react-toastify";
+import { Plus, X } from "lucide-react";
+import DashedHr from "../UI/DashedHr";
+import { useSelector } from "react-redux";
 
 export default function Doctor({
   id,
@@ -27,6 +30,8 @@ export default function Doctor({
   const [isDeletingDoc, setIsDeletingDoc] = useState(false);
   const [assignmentModal, setAssignmentModal] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [assignedDevices, setAssignedDevices] = useState(devices.filter((d) => d.is_active));
 
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
@@ -190,20 +195,90 @@ export default function Doctor({
 
       {/* Assign Permission Modal */}
       <Modal open={assignmentModal} onClose={() => setAssignmentModal(false)} title="Assign Permission" size="lg">
-        {devices.length > 0 ? (
-          devices.map((dev) => (
-            <Device
-              key={dev.id}
-              deviceId={dev.id}
-              deviceSN={dev.serial_number}
-              doctorUsing={dev.doctors_count}
-              name={dev.name}
-              usage={dev.usage}
-              isToggled={dev.is_active}
-            />
-          ))
+        {/* Doctor header */}
+        <div className="flex items-center gap-3 mb-4">
+          <img src={profileSrc} alt={`${name} profile`} className="w-10 h-10 rounded-full object-cover" />
+          <div>
+            <h4 className="font-semibold text-base">Dr. {name}</h4>
+            <p className="text-xs text-gray-500">ID: {id}</p>
+          </div>
+        </div>
+
+        {/* Search box */}
+        <input
+          type="text"
+          placeholder="Search devices..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="w-full border rounded-md px-3 py-2 mb-4 text-sm"
+        />
+
+        {/* Assigned devices */}
+        <h5 className="font-extralight text-xs underline mb-2">Assigned Devices</h5>
+        {assignedDevices.length > 0 ? (
+          <ul className="divide-y divide-gray-200 mb-4">
+            {assignedDevices
+              .filter((d) =>
+                [d.name, d.serial_number, d.model_number].some((field) =>
+                  field?.toLowerCase().includes(searchTerm.toLowerCase())
+                )
+              )
+              .map((dev) => (
+                <li
+                  key={dev.id}
+                  className="flex items-center gap-3 py-2 px-4 text-sm bg-gray-100 rounded-lg my-2 hover:bg-red-100">
+                  <button
+                    aria-label={`Revoke ${dev.name}`}
+                    className="text-red-500 border rounded-lg p-0.5 hover:bg-red-500 hover:text-white duration-200 transition cursor-pointer"
+                    onClick={() => handleRevokeDevice(dev.id)}>
+                    <X className="size-4" />
+                  </button>
+                  <div>
+                    <p className="font-medium">{dev.name}</p>
+                    <p className="text-xs text-gray-500">
+                      {dev.model_number} • {dev.serial_number} • {dev.is_online === true ? "Online" : "Offline"}
+                    </p>
+                  </div>
+                </li>
+              ))}
+          </ul>
         ) : (
-          <p className="text-sm text-gray-500">No devices assigned to this doctor.</p>
+          <p className="text-xs text-gray-500 mb-4">No devices assigned. Grant one below.</p>
+        )}
+
+        <DashedHr className="my-4" />
+
+        {/* Available devices */}
+        <h5 className="font-extralight text-xs underline mb-2">Available Devices</h5>
+        {availableDevices.length > 0 ? (
+          <ul className="divide-y divide-gray-200">
+            {devices
+              .filter((d) =>
+                [d.name, d.serial_number, d.model_number].some((field) =>
+                  field?.toLowerCase().includes(searchTerm.toLowerCase())
+                )
+              )
+              .map((dev) => (
+                <li
+                  key={dev.id}
+                  className="flex items-center gap-3 py-2 px-4 text-sm bg-gray-100 rounded-lg my-2 hover:bg-green-100">
+                  <button
+                    aria-label={`Assign ${dev.name}`}
+                    className="text-green-500 border rounded-lg p-0.5 hover:bg-green-500 hover:text-white duration-200 transition cursor-pointer"
+                    onClick={() => handleGrantDevice(dev.id)}>
+                    <Plus className="size-4" />
+                  </button>
+                  <div>
+                    <p className="font-medium">{dev.name}</p>
+                    <p className="text-xs text-gray-500">
+                      {dev.model_number} • {dev.serial_number} • {dev.is_online === true ? "Online" : "Offline"}
+                    </p>
+                  </div>
+                </li>
+              ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-gray-500">No more devices available.</p>
         )}
       </Modal>
 
@@ -215,7 +290,9 @@ export default function Doctor({
               ref={buttonRef}
               type="button"
               onClick={() => setShowDropdown(!showDropdown)}
-              className={`rounded-full p-1.5 cursor-pointer transition-colors ${isChecked ? "text-white hover:bg-gray-600" : "text-black hover:bg-gray-200"}`}>
+              className={`rounded-full p-1.5 cursor-pointer transition-colors ${
+                isChecked ? "text-white hover:bg-gray-600" : "text-black hover:bg-gray-200"
+              }`}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
                   d="M12 22.75C6.07 22.75 1.25 17.93 1.25 12C1.25 6.07 6.07 1.25 12 1.25C17.93 1.25 22.75 6.07 22.75 12C22.75 17.93 17.93 22.75 12 22.75ZM12 2.75C6.9 2.75 2.75 6.9 2.75 12C2.75 17.1 6.9 21.25 12 21.25C17.1 21.25 21.25 17.1 21.25 12C21.25 6.9 17.1 2.75 12 2.75Z"

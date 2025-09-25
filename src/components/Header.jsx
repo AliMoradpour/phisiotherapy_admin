@@ -63,10 +63,12 @@ export const UserInfo = () => {
 export default function Header() {
   const { pathname } = useLocation();
   const { doctorId } = useParams();
+  const { patientId } = useParams();
 
   let title = pageTitle[pathname];
 
   if(doctorId) title = "Doctor Profile"
+  if(patientId) title = "Patient Profile"
 
   return (
     <header className="col-span-3 m-8">
