@@ -16,6 +16,154 @@ import fixProfilePhoto from "../../hooks/usePhotoFormat";
 import SelectInput from "../../UI/SelectInput";
 import { toast } from "react-toastify";
 
+// Image Upload Component (based on your working Doctors.jsx solution)
+const ImageUpload = ({ onImageChange, currentImage, error, onUploadProgress }) => {
+  const [dragActive, setDragActive] = useState(false);
+  const [preview, setPreview] = useState(currentImage || null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleDrag = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true);
+    } else if (e.type === "dragleave") {
+      setDragActive(false);
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  };
+
+  const handleChange = (e) => {
+    e.preventDefault();
+    if (e.target.files && e.target.files[0]) {
+      handleFile(e.target.files[0]);
+    }
+  };
+
+  const simulateProgress = () => {
+    setUploadProgress(0);
+    setIsUploading(true);
+    onUploadProgress(true);
+
+    const interval = setInterval(() => {
+      setUploadProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            setIsUploading(false);
+            onUploadProgress(false);
+          }, 300);
+          return 100;
+        }
+        return prev + 10;
+      });
+    }, 50);
+  };
+
+  const handleFile = (file) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size should be less than 5MB");
+      return;
+    }
+
+    simulateProgress();
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const base64 = e.target.result;
+      setPreview(base64);
+      onImageChange(base64);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeImage = () => {
+    setPreview(null);
+    setUploadProgress(0);
+    setIsUploading(false);
+    onImageChange("");
+    onUploadProgress(false);
+  };
+
+  return (
+    <div className="flex flex-col items-center">
+      {preview ? (
+        <div className="relative">
+          <div className="w-32 h-32 rounded-xl border-2 border-gray-300 overflow-hidden bg-gray-50 flex items-center justify-center">
+            <img src={preview} alt="Profile preview" className="w-full h-full object-cover" />
+          </div>
+          {!isUploading && (
+            <button
+              type="button"
+              onClick={removeImage}
+              className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition-colors">
+              ×
+            </button>
+          )}
+
+          {/* Progress overlay */}
+          {isUploading && (
+            <div className="absolute inset-0 bg-black bg-opacity-50 rounded-xl flex items-center justify-center">
+              <div className="bg-white rounded-lg p-4 w-48">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-gray-700">Uploading...</span>
+                  <span className="text-sm text-gray-500">{uploadProgress}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className="bg-blue-500 h-2 rounded-full transition-all duration-300 ease-out"
+                    style={{ width: `${uploadProgress}%` }}></div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div
+          className={`w-32 h-32 rounded-xl border-2 border-dashed transition-colors ${
+            dragActive ? "border-blue-400 bg-blue-50" : "border-gray-300 hover:border-gray-400"
+          } bg-gray-50 flex flex-col items-center justify-center cursor-pointer`}
+          onDragEnter={handleDrag}
+          onDragLeave={handleDrag}
+          onDragOver={handleDrag}
+          onDrop={handleDrop}
+          onClick={() => document.getElementById("profileUpload").click()}>
+          <input id="profileUpload" type="file" accept="image/*" onChange={handleChange} className="hidden" />
+
+          <svg width="40" height="40" viewBox="0 0 43 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0.552979" y="0.188477" width="41.5371" height="41.5371" rx="5" fill="#121212" />
+            <path
+              d="M21.3229 11.0674V30.847M31.2127 20.9572H11.4331"
+              stroke="white"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <p className="text-gray-400 text-xs mt-2">Upload Image</p>
+        </div>
+      )}
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
+    </div>
+  );
+};
+
 const schema = yup.object({
   name: yup.string().required("First name is required").min(2, "First name must be at least 2 characters"),
   lastname: yup.string().required("Last name is required").min(2, "Last name must be at least 2 characters"),
@@ -37,10 +185,7 @@ const schema = yup.object({
   insurance: yup.string().required("Insurance is required").min(3, "Insurance must be at least 3 characters"),
   policy_number: yup.string().required("Policy number is required").matches(/^\d+$/, "Policy number must be numeric"),
   problem: yup.string().required("Please select a problem"),
-  profile_image: yup
-    .string()
-    .nullable()
-    .matches(/^data:image\/(png|jpe?g|gif|webp);base64,/, "Profile image must be a valid base64 image"),
+  profile_image: yup.string().optional(),
 });
 
 export default function Patients() {
@@ -61,9 +206,9 @@ export default function Patients() {
   const [addPatientModal, setAddPatientModal] = useState(false);
   const [deletePatModal, setDeletePatModal] = useState(false);
   const [selectedPatientIds, setSelectedPatientIds] = useState([]);
-  const [profile_image, setProfileImage] = useState(null);
-  const [isDragging, setIsDragging] = useState(false);
+  const [profileImage, setProfileImage] = useState("");
   const [isImageUploading, setIsImageUploading] = useState(false);
+  const [isAddingPatient, setIsAddingPatient] = useState(false);
 
   // Search and filter states
   const [searchTerm, setSearchTerm] = useState("");
@@ -82,47 +227,35 @@ export default function Patients() {
 
   const selectedPatCount = selectedPatientIds?.length || 0;
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  const handleImageChange = (base64Image) => {
+    setProfileImage(base64Image);
+    setValue("profile_image", base64Image);
+  };
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image must be smaller than 5MB");
-      return;
-    }
-
-    setIsImageUploading(true);
-
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const base64 = ev.target.result;
-      setProfileImage(base64);
-      setValue("profile_image", base64);
-      setIsImageUploading(false);
-    };
-    reader.readAsDataURL(file);
+  const handleImageUploadProgress = (isUploading) => {
+    setIsImageUploading(isUploading);
   };
 
   const onSubmit = async (data) => {
+    setIsAddingPatient(true);
     try {
-      await dispatch(addPatient(data)).unwrap();
+      await dispatch(addPatient(patientData)).unwrap();
       toast.success("Patient added Successfully");
     } catch (error) {
       toast.error(error?.message || "Failed to add patient");
     } finally {
       reset();
-      setProfileImage(null);
+      setProfileImage("");
+      setIsImageUploading(false);
+      setIsAddingPatient(false);
       setAddPatientModal(false);
     }
   };
 
   const handleModalClose = () => {
     reset();
-    setProfileImage(null);
+    setProfileImage("");
+    setIsImageUploading(false);
     setAddPatientModal(false);
   };
 
@@ -259,55 +392,12 @@ export default function Patients() {
           {/* Top Section */}
           <div className="grid grid-cols-3 gap-6 items-start">
             {/* Profile Image Upload */}
-            <div className="flex flex-col items-center">
-              <div
-                className={`w-32 h-32 border-2 ${
-                  isDragging ? "border-blue-500 bg-blue-50" : "border-gray-400"
-                } border-dashed rounded-xl flex items-center justify-center relative cursor-pointer overflow-hidden`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setIsDragging(false);
-                  const file = e.dataTransfer.files[0];
-                  if (!file) return;
-                  const reader = new FileReader();
-                  reader.onload = () => {
-                    setProfileImage(reader.result);
-                    setValue("profile_image", reader.result);
-                  };
-                  reader.readAsDataURL(file);
-                }}
-                onClick={() => document.getElementById("profileUpload").click()}>
-                {profile_image ? (
-                  <img src={profile_image} alt="Preview" className="w-full h-full object-cover rounded-xl" />
-                ) : (
-                  <div className="flex flex-col items-center">
-                    {isImageUploading ? (
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-                    ) : (
-                      <>
-                        <svg width="40" height="40" viewBox="0 0 43 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <rect x="0.552979" y="0.188477" width="41.5371" height="41.5371" rx="5" fill="#121212" />
-                          <path
-                            d="M21.3229 11.0674V30.847M31.2127 20.9572H11.4331"
-                            stroke="white"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                        <p className="text-gray-400 text-xs mt-2">Upload Image</p>
-                      </>
-                    )}
-                  </div>
-                )}
-                <input id="profileUpload" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
-              </div>
-            </div>
+            <ImageUpload
+              onImageChange={handleImageChange}
+              currentImage={profileImage}
+              error={errors.profile_image?.message}
+              onUploadProgress={handleImageUploadProgress}
+            />
 
             {/* Input Fields */}
             <div className="col-span-2 grid grid-cols-2 gap-4">
@@ -362,17 +452,23 @@ export default function Patients() {
 
           {/* Submit */}
           <div className="flex justify-end">
-            <Button type="submit" varient="primary" className="mt-6 flex items-center gap-2">
-              Add Patient
-              <svg width="20" height="20" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M17.75 8.75L21.5 12.5M21.5 12.5L17.75 16.25M21.5 12.5H3.5"
-                  stroke="white"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+            <Button
+              type="submit"
+              varient="primary"
+              className="mt-6 flex items-center gap-2"
+              disabled={isAddingPatient || isImageUploading}>
+              {isAddingPatient ? "Adding Patient..." : "Add Patient"}
+              {!isAddingPatient && (
+                <svg width="20" height="20" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M17.75 8.75L21.5 12.5M21.5 12.5L17.75 16.25M21.5 12.5H3.5"
+                    stroke="white"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
             </Button>
           </div>
         </form>

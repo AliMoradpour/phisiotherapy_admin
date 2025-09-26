@@ -25,10 +25,18 @@ export const addPatient = createAsyncThunk("doctor/addPatient", async (data, { r
     return rejectWithValue(err.response?.data?.detail || "Failed to fetch patients.");
   }
 });
+export const editPatient = createAsyncThunk("doctor/editPatient", async (data, { rejectWithValue }) => {
+  try {
+    const res = await api.editPatientApi(data);
+    return res.data;
+  } catch (error) {
+    return rejectWithValue(err.response?.data?.detail || "Failed to edit patients.");
+  }
+});
 export const deletePatient = createAsyncThunk("doctor/deletePatient", async (patientId, { rejectWithValue }) => {
   try {
     const res = await api.deletePatientApi(patientId);
-    return patientId; // return the id so we can remove it locally
+    return patientId;
   } catch (err) {
     return rejectWithValue(err.response?.data?.detail || "Failed to delete patient.");
   }
@@ -74,6 +82,20 @@ const doctorSlice = createSlice({
         state.patients.push(action.payload);
       })
       .addCase(addPatient.rejected, handleRejected)
+      // edit patient
+      .addCase(editPatient.pending, handlePending)
+      .addCase(editPatient.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.error = null;
+
+        const updatedPatient = action.payload;
+        const patientIndex = state.patients.findIndex((patient) => patient.patient_id === updatedPatient.patient_id);
+
+        if (patientIndex !== -1) {
+          state.patients[patientIndex] = updatedPatient;
+        }
+      })
+      .addCase(editPatient.rejected, handleRejected)
       // delete patient
       .addCase(deletePatient.pending, handlePending)
       .addCase(deletePatient.fulfilled, (state, action) => {

@@ -7,6 +7,9 @@ export const fetchPatientsApi = () => {
 export const addPatientApi = (data) => {
   return http.post("/doctor/patients", data);
 };
+export const editPatientApi = (data) => {
+  return http.put("/doctor/patients", data);
+};
 export const deletePatientApi = (patientId) => {
   return http.delete(`/doctor/patients/${patientId}`);
 };

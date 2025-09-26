@@ -2,7 +2,6 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef } from "react";
 import { useOutsideClick } from "../hooks/useOutSideClick";
 
-// Modal Component
 const Modal = ({
   open,
   onClose,
@@ -15,7 +14,6 @@ const Modal = ({
 }) => {
   const ref = closeOnOverlayClick ? useOutsideClick(onClose) : useRef(null);
 
-  // Prevent body scroll when modal is open
   useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
