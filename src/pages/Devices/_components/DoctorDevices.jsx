@@ -55,7 +55,6 @@ export default function DoctorDevices() {
   useEffect(() => {
     dispatch(fetchDoctorAllDevices());
   }, []);
-  console.log(devices);
 
   if (isLoading) return <p className="animate-pulse">Loading Devices ...</p>;
 

@@ -4,6 +4,8 @@ import * as api from "../../services/doctorService";
 const initialState = {
   patients: [],
   devices: [],
+  profile: [],
+  capacity: null,
   isLoading: false,
   error: null,
 };
@@ -55,6 +57,26 @@ export const fetchDoctorAllDevices = createAsyncThunk(
   }
 );
 
+// profile
+export const fetchDoctorProfile = createAsyncThunk("doctor/fetchDoctorProfile", async (_, { rejectWithValue }) => {
+  try {
+    const { data } = await api.fetchDoctorProfileApi();
+    return data;
+  } catch (error) {
+    return rejectWithValue(err.response?.data?.detail || "Failed to fetch devices.");
+  }
+});
+
+// capacity
+export const fetchCapacity = createAsyncThunk("doctor/fetchCapacity", async (_, { rejectWithValue }) => {
+  try {
+    const { data } = await api.fetchCapacityApi();
+    return data;
+  } catch (error) {
+    return rejectWithValue(err.response?.data?.detail || "Failed to delete capacity.");
+  }
+});
+
 const doctorSlice = createSlice({
   name: "doctor",
   initialState,
@@ -90,10 +112,8 @@ const doctorSlice = createSlice({
       .addCase(editPatient.fulfilled, (state, action) => {
         state.isLoading = false;
         state.error = null;
-
         const updatedPatient = action.payload;
         const patientIndex = state.patients.findIndex((patient) => patient.patient_id === updatedPatient.patient_id);
-
         if (patientIndex !== -1) {
           state.patients[patientIndex] = updatedPatient;
         }
@@ -110,10 +130,25 @@ const doctorSlice = createSlice({
       // fetch Devices
       .addCase(fetchDoctorAllDevices.pending, handlePending)
       .addCase(fetchDoctorAllDevices.fulfilled, (state, action) => {
-        state.isLoading = false,
-        state.devices = action.payload
+        (state.isLoading = false), (state.devices = action.payload);
       })
-      .addCase(fetchDoctorAllDevices.rejected, handleRejected);
+      .addCase(fetchDoctorAllDevices.rejected, handleRejected)
+
+      // Get Profile Data for Setting Page
+      .addCase(fetchDoctorProfile.pending, handlePending)
+      .addCase(fetchDoctorProfile.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.profile = action.payload;
+      })
+      .addCase(fetchDoctorProfile.rejected, handleRejected)
+
+      // capacity
+      .addCase(fetchCapacity.pending, handlePending)
+      .addCase(fetchCapacity.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.capacity = action.payload;
+      })
+      .addCase(fetchCapacity.rejected, handleRejected);
   },
 });
 

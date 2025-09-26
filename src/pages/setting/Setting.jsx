@@ -1,12 +1,129 @@
-import { useSelector } from "react-redux";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchCapacity, fetchDoctorProfile } from "../../redux/slices/doctorSlice";
+
+import DashedHr from "../../UI/DashedHr";
+import fixProfilePhoto from "../../hooks/usePhotoFormat";
 
 export default function Setting() {
-  const { username } = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
+  const { profile, isLoading, capacity } = useSelector((state) => state.doctor);
+
+  useEffect(() => {
+    dispatch(fetchDoctorProfile());
+    dispatch(fetchCapacity());
+  }, []);
+
+  if (isLoading) return <p className="animate-pulse">Loading ...</p>;
 
   return (
     <section className="mx-8">
-      <p className="font-light">Hi Dear</p>
-      <h1 className="font-black text-3xl"><span className="mr-1 text-sm font-light">Dr.</span>{username}</h1>
+      <div className="flex items-center gap-8">
+        {/* profile image */}
+        <div className="w-56 h-56 border rounded-2xl overflow-hidden">
+          <img src={fixProfilePhoto(profile.profile_photo)} alt="Doctor Profile" className="object-cover" />
+        </div>
+        {/* profile details */}
+        <div className="space-y-2">
+          <div className="flex items-end gap-2 mb-4">
+            <p className="text-3xl font-black">Dear,</p>
+            <h2 className="text-xl">
+              {profile.first_name} {profile.last_name}
+            </h2>
+          </div>
+          <div className="flex gap-2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="size-5 bg-black p-1 rounded-full fill-white">
+              <path d="M4.5 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM14.25 8.625a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM1.5 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM17.25 19.128l-.001.144a2.25 2.25 0 0 1-.233.96 10.088 10.088 0 0 0 5.06-1.01.75.75 0 0 0 .42-.643 4.875 4.875 0 0 0-6.957-4.611 8.586 8.586 0 0 1 1.71 5.157v.003Z" />
+            </svg>
+            <p>Username: {profile.username}</p>
+          </div>
+          <div className="flex gap-2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="size-5 bg-black p-1 rounded-full fill-white">
+              <path
+                fillRule="evenodd"
+                d="M3 2.25a.75.75 0 0 0 0 1.5v16.5h-.75a.75.75 0 0 0 0 1.5H15v-18a.75.75 0 0 0 0-1.5H3ZM6.75 19.5v-2.25a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-.75.75h-3a.75.75 0 0 1-.75-.75ZM6 6.75A.75.75 0 0 1 6.75 6h.75a.75.75 0 0 1 0 1.5h-.75A.75.75 0 0 1 6 6.75ZM6.75 9a.75.75 0 0 0 0 1.5h.75a.75.75 0 0 0 0-1.5h-.75ZM6 12.75a.75.75 0 0 1 .75-.75h.75a.75.75 0 0 1 0 1.5h-.75a.75.75 0 0 1-.75-.75ZM10.5 6a.75.75 0 0 0 0 1.5h.75a.75.75 0 0 0 0-1.5h-.75Zm-.75 3.75A.75.75 0 0 1 10.5 9h.75a.75.75 0 0 1 0 1.5h-.75a.75.75 0 0 1-.75-.75ZM10.5 12a.75.75 0 0 0 0 1.5h.75a.75.75 0 0 0 0-1.5h-.75ZM16.5 6.75v15h5.25a.75.75 0 0 0 0-1.5H21v-12a.75.75 0 0 0 0-1.5h-4.5Zm1.5 4.5a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Zm.75 2.25a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75v-.008a.75.75 0 0 0-.75-.75h-.008ZM18 17.25a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Z"
+                clipRule="evenodd"
+              />
+            </svg>
+            <p>Office Phone: {profile.phone_number_office}</p>
+          </div>
+          <div className="flex gap-2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="size-5 bg-black p-1 rounded-full fill-white">
+              <path
+                fillRule="evenodd"
+                d="M11.097 1.515a.75.75 0 0 1 .589.882L10.666 7.5h4.47l1.079-5.397a.75.75 0 1 1 1.47.294L16.665 7.5h3.585a.75.75 0 0 1 0 1.5h-3.885l-1.2 6h3.585a.75.75 0 0 1 0 1.5h-3.885l-1.08 5.397a.75.75 0 1 1-1.47-.294l1.02-5.103h-4.47l-1.08 5.397a.75.75 0 1 1-1.47-.294l1.02-5.103H3.75a.75.75 0 0 1 0-1.5h3.885l1.2-6H5.25a.75.75 0 0 1 0-1.5h3.885l1.08-5.397a.75.75 0 0 1 .882-.588ZM10.365 9l-1.2 6h4.47l1.2-6h-4.47Z"
+                clipRule="evenodd"
+              />
+            </svg>
+            <p>Specialization: {profile.specialization}</p>
+          </div>
+          <div className="flex gap-2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="size-5 bg-black p-1 rounded-full fill-white">
+              <path
+                fillRule="evenodd"
+                d="M11.097 1.515a.75.75 0 0 1 .589.882L10.666 7.5h4.47l1.079-5.397a.75.75 0 1 1 1.47.294L16.665 7.5h3.585a.75.75 0 0 1 0 1.5h-3.885l-1.2 6h3.585a.75.75 0 0 1 0 1.5h-3.885l-1.08 5.397a.75.75 0 1 1-1.47-.294l1.02-5.103h-4.47l-1.08 5.397a.75.75 0 1 1-1.47-.294l1.02-5.103H3.75a.75.75 0 0 1 0-1.5h3.885l1.2-6H5.25a.75.75 0 0 1 0-1.5h3.885l1.08-5.397a.75.75 0 0 1 .882-.588ZM10.365 9l-1.2 6h4.47l1.2-6h-4.47Z"
+                clipRule="evenodd"
+              />
+            </svg>
+            <p>SSN: {profile.social_security_number}</p>
+          </div>
+        </div>
+      </div>
+
+      <DashedHr className="my-8" />
+
+      <div className="mt-8 relative bg-black p-20">
+        <div className="absolute w-4 h-4 bg-white inline-flex rounded-full top-3 left-3" />
+        <div className="absolute w-4 h-4 bg-white inline-flex rounded-full top-3 right-3" />
+        <div className="absolute w-4 h-4 bg-white inline-flex rounded-full bottom-3 left-3" />
+        <div className="absolute w-4 h-4 bg-white inline-flex rounded-full bottom-3 right-3" />
+        {/* Capacity / Usage Section */}
+        <div className="">
+          <h3 className="text-xl font-bold mb-4 text-white">Usage Summary</h3>
+
+          {/* Progress Bar */}
+          {capacity ? (
+            <>
+              {(() => {
+                const percentage = Math.min((capacity.used_minutes / capacity.allocated_minutes) * 100, 100);
+                return (
+                  <>
+                    <div className="w-full bg-gray-200 rounded-full h-4 mb-4">
+                      <div
+                        className="bg-green-500 h-4 rounded-full transition-all duration-500"
+                        style={{ width: `${percentage}%` }}></div>
+                    </div>
+
+                    <div className="flex justify-between text-sm font-medium text-white">
+                      <span>Used: {capacity.used_minutes} min</span>
+                      <span>Allocated: {capacity.allocated_minutes} min</span>
+                    </div>
+                    <p className="mt-2 text-right text-white/60">{percentage.toFixed(1)}% used</p>
+                  </>
+                );
+              })()}
+            </>
+          ) : (
+            <p className="text-gray-400">Loading capacity...</p>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

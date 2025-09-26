@@ -18,3 +18,13 @@ export const deletePatientApi = (patientId) => {
 export const fetchDoctorDevicesApi = () => {
   return http.get("/doctor/devices");
 };
+
+// Doctor Profile
+export const fetchDoctorProfileApi = () => {
+  return http.get("/doctor/profile");
+};
+
+// capacity
+export const fetchCapacityApi = ()=> {
+  return http.get("/doctor/capacity")
+}

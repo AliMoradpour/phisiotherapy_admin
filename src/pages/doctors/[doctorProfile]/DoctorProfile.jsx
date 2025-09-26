@@ -8,6 +8,8 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { toast } from "react-toastify";
+import fixProfilePhoto from "../../../hooks/usePhotoFormat";
+
 
 // --- Validation schema ---
 const schema = yup.object({
@@ -39,35 +41,6 @@ export default function DoctorProfile() {
   } = useForm({
     resolver: yupResolver(schema),
   });
-
-  // Fix profile photo format function
-  const fixProfilePhoto = (photo) => {
-    if (!photo || photo === "None") return "/assets/doctorProfile.jpg";
-
-    // If it already has proper data URI format
-    if (photo.startsWith("data:image/")) {
-      return photo;
-    }
-
-    // If it's malformed like 'dataimage/jpegbase64...'
-    if (photo.startsWith("dataimage/")) {
-      // Extract just the base64 part and reformat
-      const base64Part = photo.substring(photo.indexOf("/9j/"));
-      return `data:image/jpeg;base64,${base64Part}`;
-    }
-
-    // If it's just base64 string starting with /9j/ or similar
-    if (photo.startsWith("/9j/") || photo.startsWith("iVBORw") || photo.startsWith("UklGR")) {
-      return `data:image/jpeg;base64,${photo}`;
-    }
-
-    // If it starts with base64 data but missing data: prefix
-    if (photo.includes("base64,")) {
-      return `data:image/jpeg;${photo}`;
-    }
-
-    return photo; // fallback to original
-  };
 
   // --- Fetch doctor on mount ---
   useEffect(() => {
