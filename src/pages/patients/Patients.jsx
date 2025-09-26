@@ -32,7 +32,7 @@ const schema = yup.object({
     .min(1, "Age must be at least 1")
     .max(120, "Age seems too high"),
   address: yup.string().required("Address is required").min(5, "Address must be at least 5 characters"),
-  gender: yup.string().required("Gender is required").oneOf(["man", "woman"], "Invalid gender selected"),
+  gender: yup.string().required("Gender is required").oneOf(["male", "female"], "Invalid gender selected"),
   disease: yup.string().required("Disease is required").min(3, "Disease name must be at least 3 characters"),
   insurance: yup.string().required("Insurance is required").min(3, "Insurance must be at least 3 characters"),
   policy_number: yup.string().required("Policy number is required").matches(/^\d+$/, "Policy number must be numeric"),
@@ -328,9 +328,10 @@ export default function Patients() {
                 name="gender"
                 register={register}
                 error={errors.gender}
+                className="border w-full p-1 rounded-sm"
                 options={[
-                  { value: "man", label: "Man" },
-                  { value: "woman", label: "Woman" },
+                  { value: "male", label: "Male" },
+                  { value: "female", label: "Female" },
                 ]}
               />
             </div>
@@ -350,6 +351,7 @@ export default function Patients() {
               name="problem"
               register={register}
               error={errors.problem}
+              className="border w-full p-1 rounded-sm"
               options={[
                 { value: "problem1", label: "Problem 1" },
                 { value: "problem2", label: "Problem 2" },

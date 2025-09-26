@@ -1,15 +1,28 @@
 import { useParams } from "react-router-dom";
-import Button from "../../../../UI/Button"
+import Button from "../../../../UI/Button";
+import { useSelector } from "react-redux";
+import { Cake, Stethoscope } from "lucide-react";
 
 export default function PatientInfo() {
-  const {patientId} = useParams();
+  const { patientId } = useParams();
+  const { patients } = useSelector((state) => state.doctor);
+  const patient = patients.find((p) => p.patient_id === Number(patientId));
+
+  if (!patient) {
+    window.location.href = "/patients";
+    return null;
+  }
 
   return (
-    <section className="mx-8">
-      {/* Edit Patient */}
-      <div className="flex justify-end mb-16">
-        <Button varient="primary" className="inline-flex items-center justify-center gap-1" onClick={() => {}}>
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <section className="mx-4 sm:mx-6 lg:mx-8">
+      {/* Edit Patient Button */}
+      <div className="flex justify-end mb-8 sm:mb-12 lg:mb-16">
+        <Button 
+          varient="primary" 
+          className="inline-flex items-center justify-center gap-1 text-sm sm:text-base" 
+          onClick={() => {}}
+        >
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="sm:w-5 sm:h-5">
             <path
               d="M5.43278 13.9171L6.69478 10.7621C6.89592 10.2594 7.197 9.80289 7.57978 9.42006L14.4998 2.50206C14.8976 2.10423 15.4372 1.88074 15.9998 1.88074C16.5624 1.88074 17.102 2.10423 17.4998 2.50206C17.8976 2.89988 18.1211 3.43945 18.1211 4.00206C18.1211 4.56467 17.8976 5.10423 17.4998 5.50206L10.5798 12.4201C10.1968 12.8031 9.73978 13.1051 9.23678 13.3061L6.08278 14.5681C5.99191 14.6044 5.89237 14.6133 5.7965 14.5937C5.70062 14.574 5.61263 14.5266 5.54342 14.4574C5.47421 14.3882 5.42684 14.3002 5.40717 14.2043C5.3875 14.1085 5.39641 14.0089 5.43278 13.9181V13.9171Z"
               fill="white"
@@ -19,23 +32,71 @@ export default function PatientInfo() {
               fill="white"
             />
           </svg>
-          Edit Patient
+          <span className="hidden sm:inline">Edit Patient</span>
+          <span className="sm:hidden">Edit</span>
         </Button>
       </div>
 
-      <div className="flex items-center justify-between">
-        {/* patient info */}
-        <div></div>
+      {/* Main Content */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-8">
+        {/* Patient Info Section */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+          {/* Profile Image */}
+          <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 xl:w-40 xl:h-40 rounded-full border overflow-hidden flex-shrink-0 mx-auto sm:mx-0">
+            <img
+              src={patient?.profile_image ? `data:image/jpeg;base64,${patient.profile_image}` : "/assets/patient.png"}
+              alt="Patient Image"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          
+          {/* Patient Details */}
+          <div className="space-y-2 sm:space-y-3 text-center sm:text-left w-full sm:w-auto">
+            {/* Name and Gender */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 justify-center sm:justify-start">
+              <span
+                className={`block rounded-full w-4 h-4 sm:w-5 sm:h-5 mx-auto sm:mx-0 flex-shrink-0 ${
+                  patient.gender.toLowerCase() === "male" ? "bg-blue-200" : "bg-pink-200"
+                }`}
+              ></span>
+              <h2 className="font-bold text-xl sm:text-2xl lg:text-3xl break-words">
+                {patient.name + " " + patient.lastname}
+              </h2>
+            </div>
+            
+            {/* Birth Date */}
+            <div className="flex items-center gap-2 justify-center sm:justify-start">
+              <div className="bg-black inline-flex p-1 rounded-full flex-shrink-0">
+                <Cake className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+              </div>
+              <p className="text-sm sm:text-base text-gray-700">{patient.date_of_birth}</p>
+            </div>
+            
+            {/* Doctor Name */}
+            <div className="flex items-center gap-2 justify-center sm:justify-start">
+              <div className="bg-black inline-flex p-1 rounded-full flex-shrink-0">
+                <Stethoscope className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+              </div>
+              <p className="text-sm sm:text-base text-gray-700 break-words">{patient.doctor_name}</p>
+            </div>
+          </div>
+        </div>
 
-        {/* last appoinment */}
-        <div>
-          <h4 className="font-bold text-xl">last Session:</h4>
-          <div className="flex items-center gap-4 bg-green-100 p-2">
-            <p>Appoinment</p>
-            <p>18th khordad 1404</p>
-            <span className="w-8 h-8 rounded-full bg-yellow-200">
-              <p className="w-full h-full flex items-center justify-center">5</p>
-            </span>
+        {/* Last Session Section */}
+        <div className="w-full lg:w-auto lg:min-w-[280px] xl:min-w-[320px]">
+          <h4 className="font-bold text-lg sm:text-xl mb-2 sm:mb-3 text-center lg:text-left">
+            last Session:
+          </h4>
+          <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-3 sm:gap-4 bg-green-100 p-3 sm:p-4 rounded-lg">
+            <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-2 sm:gap-3 text-center sm:text-left lg:text-center xl:text-left">
+              <p className="text-sm sm:text-base font-medium">Appoinment</p>
+              <p className="text-sm sm:text-base text-gray-700">18th khordad 1404</p>
+            </div>
+            <div className="flex-shrink-0">
+              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-yellow-200 flex items-center justify-center">
+                <p className="font-bold text-sm sm:text-base">5</p>
+              </span>
+            </div>
           </div>
         </div>
       </div>
