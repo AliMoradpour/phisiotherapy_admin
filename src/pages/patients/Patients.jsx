@@ -16,12 +16,16 @@ import fixProfilePhoto from "../../hooks/usePhotoFormat";
 import SelectInput from "../../UI/SelectInput";
 import { toast } from "react-toastify";
 
-// Image Upload Component (based on your working Doctors.jsx solution)
+// --- Image Upload Component ---
 const ImageUpload = ({ onImageChange, currentImage, error, onUploadProgress }) => {
   const [dragActive, setDragActive] = useState(false);
   const [preview, setPreview] = useState(currentImage || null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
+
+  useEffect(() => {
+    setPreview(currentImage || null);
+  }, [currentImage]);
 
   const handleDrag = (e) => {
     e.preventDefault();
@@ -53,7 +57,7 @@ const ImageUpload = ({ onImageChange, currentImage, error, onUploadProgress }) =
   const simulateProgress = () => {
     setUploadProgress(0);
     setIsUploading(true);
-    onUploadProgress(true);
+    if (onUploadProgress) onUploadProgress(true);
 
     const interval = setInterval(() => {
       setUploadProgress((prev) => {
@@ -61,7 +65,7 @@ const ImageUpload = ({ onImageChange, currentImage, error, onUploadProgress }) =
           clearInterval(interval);
           setTimeout(() => {
             setIsUploading(false);
-            onUploadProgress(false);
+            if (onUploadProgress) onUploadProgress(false);
           }, 300);
           return 100;
         }
@@ -87,7 +91,7 @@ const ImageUpload = ({ onImageChange, currentImage, error, onUploadProgress }) =
     reader.onload = (e) => {
       const base64 = e.target.result;
       setPreview(base64);
-      onImageChange(base64);
+      if (onImageChange) onImageChange(base64);
     };
     reader.readAsDataURL(file);
   };
@@ -96,8 +100,8 @@ const ImageUpload = ({ onImageChange, currentImage, error, onUploadProgress }) =
     setPreview(null);
     setUploadProgress(0);
     setIsUploading(false);
-    onImageChange("");
-    onUploadProgress(false);
+    if (onImageChange) onImageChange("");
+    if (onUploadProgress) onUploadProgress(false);
   };
 
   return (
@@ -164,6 +168,7 @@ const ImageUpload = ({ onImageChange, currentImage, error, onUploadProgress }) =
   );
 };
 
+// --- Validation Schema ---
 const schema = yup.object({
   name: yup.string().required("First name is required").min(2, "First name must be at least 2 characters"),
   lastname: yup.string().required("Last name is required").min(2, "Last name must be at least 2 characters"),
@@ -190,7 +195,7 @@ const schema = yup.object({
 
 export default function Patients() {
   const dispatch = useDispatch();
-  const { patients, isLoading, error } = useSelector((state) => state.doctor);
+  const { patients = [], isLoading, error } = useSelector((state) => state.doctor);
 
   const {
     register,
@@ -238,8 +243,14 @@ export default function Patients() {
 
   const onSubmit = async (data) => {
     setIsAddingPatient(true);
+
+    // If image is a data URL, convert to base64 string only
+    if (data.profile_image && data.profile_image.startsWith("data:")) {
+      data.profile_image = data.profile_image.split(",")[1];
+    }
+
     try {
-      await dispatch(addPatient(patientData)).unwrap();
+      await dispatch(addPatient(data)).unwrap();
       toast.success("Patient added Successfully");
     } catch (error) {
       toast.error(error?.message || "Failed to add patient");
@@ -260,13 +271,13 @@ export default function Patients() {
   };
 
   // Enhanced search functionality
-  const filterPatients = (patients, searchTerm, searchFilter) => {
-    if (!searchTerm) return patients;
+  const filterPatients = (patientsArr, searchTermStr, searchFilterStr) => {
+    if (!searchTermStr) return patientsArr;
 
-    const searchLower = searchTerm.toLowerCase();
+    const searchLower = searchTermStr.toLowerCase();
 
-    return patients.filter((patient) => {
-      switch (searchFilter) {
+    return patientsArr.filter((patient) => {
+      switch (searchFilterStr) {
         case "name":
           const fullName = `${patient.name || ""} ${patient.lastname || ""}`.toLowerCase();
           return fullName.includes(searchLower);
@@ -278,10 +289,10 @@ export default function Patients() {
           return patient.insurance?.toLowerCase().includes(searchLower);
 
         case "ssn":
-          return patient.social_security_number?.includes(searchTerm);
+          return patient.social_security_number?.includes(searchTermStr);
 
         case "age":
-          return patient.age?.toString().includes(searchTerm);
+          return patient.age?.toString().includes(searchTermStr);
 
         case "all":
         default:
@@ -296,18 +307,18 @@ export default function Patients() {
             name.includes(searchLower) ||
             disease.includes(searchLower) ||
             insurance.includes(searchLower) ||
-            ssn.includes(searchTerm) ||
-            age.includes(searchTerm) ||
+            ssn.includes(searchTermStr) ||
+            age.includes(searchTermStr) ||
             address.includes(searchLower)
           );
       }
     });
   };
 
-  const filteredAndLimitedPatients = filterPatients(patients || [], searchTerm, searchFilter).slice(0, limitCount);
+  const filteredAndLimitedPatients = filterPatients(patients, searchTerm, searchFilter).slice(0, limitCount);
 
   const handleDeleteSelected = () => {
-    console.log("Deleting patients:", selectedPatientIds);
+    // Implement actual delete logic here if needed
     setSelectedPatientIds([]);
     setDeletePatModal(false);
   };
