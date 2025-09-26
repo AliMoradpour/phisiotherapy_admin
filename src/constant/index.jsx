@@ -4,10 +4,10 @@ export const pageTitle = {
   "/devices": "Devices",
   "/subscription": "Subscription",
   "/about-us": "About Us",
+  "/setting": "Setting",
 };
 
 export const sidebarTabs = [
-  // Group 1: main navigation
   [
     {
       id: 1,
@@ -225,109 +225,6 @@ export const sidebarTabs = [
       ),
     },
   ],
-];
-
-export const patients = [
-  {
-    id: 1,
-    name: "Ali Reza",
-    pain: "Knee Joint Pain",
-    lastAppoinment: "10:30",
-    isCanceled: true,
-    location: "Tehran, Iran",
-    age: 48,
-    imgSrc: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?fm=jpg&q=60&w=1000",
-  },
-  {
-    id: 2,
-    name: "Sara Hosseini",
-    pain: "Lower Back Pain",
-    lastAppoinment: "14:00",
-    isCanceled: false,
-    location: "Shiraz, Iran",
-    age: 35,
-    imgSrc: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?fm=jpg&q=60&w=1000",
-  },
-  {
-    id: 3,
-    name: "Mehdi Karimi",
-    pain: "Shoulder Pain",
-    lastAppoinment: "09:15",
-    isCanceled: false,
-    location: "Isfahan, Iran",
-    age: 42,
-    imgSrc: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?fm=jpg&q=60&w=1000",
-  },
-  {
-    id: 4,
-    name: "Narges Ahmadi",
-    pain: "Migraine",
-    lastAppoinment: "11:45",
-    isCanceled: true,
-    location: "Tabriz, Iran",
-    age: 29,
-    imgSrc: "https://images.unsplash.com/photo-1520813792240-56fc4a3765a7?fm=jpg&q=60&w=1000",
-  },
-  {
-    id: 5,
-    name: "Hossein Shams",
-    pain: "Neck Stiffness",
-    lastAppoinment: "16:20",
-    isCanceled: false,
-    location: "Mashhad, Iran",
-    age: 51,
-    imgSrc: "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?fm=jpg&q=60&w=1000",
-  },
-  {
-    id: 6,
-    name: "Fatemeh Mohammadi",
-    pain: "Ankle Sprain",
-    lastAppoinment: "13:10",
-    isCanceled: false,
-    location: "Qom, Iran",
-    age: 22,
-    imgSrc: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?fm=jpg&q=60&w=1000",
-  },
-  {
-    id: 7,
-    name: "Reza Jafari",
-    pain: "Elbow Pain",
-    lastAppoinment: "15:45",
-    isCanceled: true,
-    location: "Kerman, Iran",
-    age: 38,
-    imgSrc: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?fm=jpg&q=60&w=1000",
-  },
-  {
-    id: 8,
-    name: "Maryam Ghasemi",
-    pain: "Chronic Fatigue",
-    lastAppoinment: "08:50",
-    isCanceled: false,
-    location: "Rasht, Iran",
-    age: 33,
-    imgSrc: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?fm=jpg&q=60&w=1000",
-  },
-  {
-    id: 9,
-    name: "Omid Rahmani",
-    pain: "Hip Joint Pain",
-    lastAppoinment: "12:25",
-    isCanceled: false,
-    location: "Ahvaz, Iran",
-    age: 47,
-    imgSrc: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?fm=jpg&q=60&w=1000",
-  },
-  {
-    id: 10,
-    name: "Zahra Tavakoli",
-    pain: "Wrist Pain",
-    lastAppoinment: "17:30",
-    isCanceled: true,
-    location: "Yazd, Iran",
-    age: 27,
-    imgSrc: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?fm=jpg&q=60&w=1000",
-  },
 ];
 
 // Filters

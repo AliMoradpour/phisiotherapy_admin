@@ -17,6 +17,7 @@ import Auth from "./pages/auth/Auth.jsx";
 import Patients from "./pages/patients/Patients.jsx";
 import { Bounce, ToastContainer } from "react-toastify";
 import PatientProfile from "./pages/patients/[patientId]/PatientProfile.jsx";
+import Setting from "./pages/setting/Setting.jsx";
 
 const router = createBrowserRouter([
   {
@@ -35,6 +36,7 @@ const router = createBrowserRouter([
       { path: "devices", element: <Devices /> },
       { path: "subscription", element: <Subscription /> },
       { path: "about-us", element: <AboutUs /> },
+      { path: "setting", element: <Setting /> },
     ],
   },
   { path: "/auth", element: <Auth /> },
