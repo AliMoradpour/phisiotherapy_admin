@@ -36,7 +36,7 @@ const Device = ({ id, name, isActive, status }) => {
         </div>
         {/* is active or not */}
         <div
-          className={`text-xs uppercase bg-gray-100 p-1 rounded-sm ${isActive ? "text-green-500" : " text-red-500"}`}>
+          className={`animate-pulse text-xs uppercase bg-gray-100 p-1 rounded-sm ${isActive ? "text-green-500" : " text-red-500"}`}>
           {isActive ? "active" : "Not Active"}
         </div>
       </div>
