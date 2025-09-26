@@ -87,7 +87,7 @@ export default function SessionUI() {
   const progressPercentage = (completedSessions / allSessionsData.length) * 100;
 
   return (
-    <div className="w-full mx-auto p-4 sm:p-6 bg-gray-50 min-h-screen">
+    <div className="w-full mx-auto p-4 sm:p-6">
       {/* Overall Progress Summary */}
       <div className="mb-6 bg-white rounded-lg p-4 shadow-sm">
         <div className="flex justify-between items-center mb-2">
@@ -106,9 +106,9 @@ export default function SessionUI() {
 
       {/* Sessions Navigation */}
       <div className="mb-6 sm:mb-8">
-        {/* Mobile Layout */}
+        {/* Tablet Layout */}
         <div className="block lg:hidden">
-          {/* Page Navigation - Mobile */}
+          {/* Page Navigation - Tablet */}
           <div className="flex justify-between items-center mb-4">
             <div className="flex items-center space-x-2">
               <button
@@ -130,14 +130,14 @@ export default function SessionUI() {
               </button>
             </div>
 
-            {/* Add Session Button - Mobile */}
+            {/* Add Session Button - Tablet */}
             <Button variant="primary" className="flex items-center text-sm" onClick={() => setShowModal(true)}>
               <Plus size={16} className="mr-1" />
               Add
             </Button>
           </div>
 
-          {/* Sessions Grid - Mobile */}
+          {/* Sessions Grid - Tablet */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {currentSessions.map((session) => (
               <div key={session.id} className="text-center">
@@ -156,7 +156,6 @@ export default function SessionUI() {
           </div>
         </div>
 
-        {/* Desktop Layout */}
         <div className="hidden lg:block">
           {/* Page Navigation - Desktop */}
           <div className="flex justify-between items-center mb-6">
@@ -193,7 +192,7 @@ export default function SessionUI() {
           {/* Session Progress Indicator */}
           <div className="relative">
             {/* Continuous Progress Line */}
-            <div className="absolute top-[4.9%] left-0 right-0 h-1 bg-gradient-to-r from-teal-500 via-teal-500 to-gray-300"></div>
+            <div className="absolute top-[5%] left-0 right-0 h-1 bg-gradient-to-r from-teal-500 via-teal-500 to-gray-300"></div>
 
             {/* Progress Elements Container */}
             <div className="flex items-start justify-between relative">
@@ -211,15 +210,16 @@ export default function SessionUI() {
                       }`}></div>
                     {/* Session Button */}
                     <div className="text-center">
-                      <button
+                      <Button
+                        varient="primary"
                         onClick={() => handleSessionClick(session)}
-                        className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 min-w-max ${
+                        className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 !text-black ${
                           selectedSession?.id === session.id
-                            ? "bg-teal-600 text-white"
+                            ? "bg-teal-500 !text-white"
                             : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
                         }`}>
                         {session.date}
-                      </button>
+                      </Button>
                       <div className="text-xs text-gray-500 mt-1">{session.status}</div>
                     </div>
                   </div>
@@ -234,7 +234,7 @@ export default function SessionUI() {
                   {/* Button */}
                   <Button
                     variant="primary"
-                    className="flex flex-col justify-center items-center min-w-max bg-teal-500 text-white"
+                    className="flex flex-col justify-center items-center bg-black text-white"
                     onClick={() => setShowModal(true)}>
                     <Plus size={16} className="mb-1" />
                     <span className="text-xs">Add Session</span>

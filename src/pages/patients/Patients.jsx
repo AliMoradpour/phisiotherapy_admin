@@ -174,9 +174,7 @@ export default function Patients() {
   const filteredAndLimitedPatients = filterPatients(patients || [], searchTerm, searchFilter).slice(0, limitCount);
 
   const handleDeleteSelected = () => {
-    // This function will be called by TopMenu when delete is confirmed
     console.log("Deleting patients:", selectedPatientIds);
-    // Add your delete logic here
     setSelectedPatientIds([]);
     setDeletePatModal(false);
   };

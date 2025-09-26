@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
-import { useDispatch } from "react-redux"; // Add this import
+import { useDispatch } from "react-redux";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
 import { usePatientPage } from "../hooks/useLocationPage";
@@ -46,7 +46,7 @@ export default function Patient({id, name, isChecked, handleCheck, patUrl, imgSr
       await dispatch(deletePatient(patientId)).unwrap();
       toast.success("Patient deleted successfully");
       setDeletePatientModal(false);
-      setShowDropdown(false); // Close dropdown after successful deletion
+      setShowDropdown(false);
     } catch (err) {
       toast.error(err.message || err || "Failed to delete patient");
     }
