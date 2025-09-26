@@ -43,14 +43,17 @@ export const deletePatient = createAsyncThunk("doctor/deletePatient", async (pat
 });
 
 // devices
-export const fetchAllDevices = createAsyncThunk("doctor/fetchAllDevices", async (_, { rejectWithValue }) => {
-  try {
-    const { data } = await api.fetchDevicesApi();
-    return data;
-  } catch (error) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to fetch patients.");
+export const fetchDoctorAllDevices = createAsyncThunk(
+  "doctor/fetchDoctorAllDevices",
+  async (_, { rejectWithValue }) => {
+    try {
+      const { data } = await api.fetchDoctorDevicesApi();
+      return data;
+    } catch (error) {
+      return rejectWithValue(err.response?.data?.detail || "Failed to fetch devices.");
+    }
   }
-});
+);
 
 const doctorSlice = createSlice({
   name: "doctor",
@@ -105,11 +108,12 @@ const doctorSlice = createSlice({
       .addCase(deletePatient.rejected, handleRejected)
 
       // fetch Devices
-      .addCase(fetchAllDevices.pending, handlePending)
-      .addCase(fetchAllDevices.fulfilled, (state, action) => {
-        (state.isLoading = false), (state.devices = action.payload);
+      .addCase(fetchDoctorAllDevices.pending, handlePending)
+      .addCase(fetchDoctorAllDevices.fulfilled, (state, action) => {
+        state.isLoading = false,
+        state.devices = action.payload
       })
-      .addCase(fetchAllDevices.rejected, handleRejected);
+      .addCase(fetchDoctorAllDevices.rejected, handleRejected);
   },
 });
 

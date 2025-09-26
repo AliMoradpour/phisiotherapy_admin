@@ -15,6 +15,6 @@ export const deletePatientApi = (patientId) => {
 };
 
 // Devices
-export const fetchDevicesApi = () => {
+export const fetchDoctorDevicesApi = () => {
   return http.get("/doctor/devices");
 };
