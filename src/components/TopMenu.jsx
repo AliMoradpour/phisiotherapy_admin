@@ -124,7 +124,6 @@ export default function TopMenu({
     }
   };
 
-  // This handles the initial click on the delete button
   const handleDeleteClick = () => {
     setDeleteModal(false); // Close the first confirmation modal
     setReassignModal(true); // Open the reassignment modal
