@@ -4,47 +4,99 @@ import * as api from "../../services/doctorService";
 const initialState = {
   patients: [],
   devices: [],
-  profile: [],
+  profile: null,
+  appointments: [],
+  appointmentStatusFilter: "all",
+  selectedWeek: new Date().toISOString().split("T")[0],
   capacity: null,
   isLoading: false,
   error: null,
 };
 
-// patients
+// --- Patients thunks
 export const fetchAllPatients = createAsyncThunk("doctor/fetchAllPatients", async (_, { rejectWithValue }) => {
   try {
     const { data } = await api.fetchPatientsApi();
     return data;
   } catch (error) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to fetch patients.");
-  }
-});
-export const addPatient = createAsyncThunk("doctor/addPatient", async (data, { rejectWithValue }) => {
-  try {
-    const res = await api.addPatientApi(data);
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to fetch patients.");
-  }
-});
-export const editPatient = createAsyncThunk("doctor/editPatient", async (data, { rejectWithValue }) => {
-  try {
-    const res = await api.editPatientApi(data);
-    return res.data;
-  } catch (error) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to edit patients.");
-  }
-});
-export const deletePatient = createAsyncThunk("doctor/deletePatient", async (patientId, { rejectWithValue }) => {
-  try {
-    const res = await api.deletePatientApi(patientId);
-    return patientId;
-  } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to delete patient.");
+    return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to fetch patients.");
   }
 });
 
-// devices
+export const addPatient = createAsyncThunk("doctor/addPatient", async (payload, { rejectWithValue }) => {
+  try {
+    const { data } = await api.addPatientApi(payload);
+    return data;
+  } catch (error) {
+    return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to add patient.");
+  }
+});
+
+export const editPatient = createAsyncThunk("doctor/editPatient", async (payload, { rejectWithValue }) => {
+  try {
+    const { data } = await api.editPatientApi(payload);
+    return data;
+  } catch (error) {
+    return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to edit patient.");
+  }
+});
+
+export const deletePatient = createAsyncThunk("doctor/deletePatient", async (patientId, { rejectWithValue }) => {
+  try {
+    await api.deletePatientApi(patientId);
+    return patientId;
+  } catch (error) {
+    return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to delete patient.");
+  }
+});
+
+// --- Appointments thunks
+export const fetchAppointments = createAsyncThunk("doctor/fetchAppointments", async (_, { rejectWithValue }) => {
+  try {
+    const { data } = await api.fetchAppointmentsApi();
+    return data;
+  } catch (error) {
+    return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to fetch appointments.");
+  }
+});
+
+export const createAppointment = createAsyncThunk(
+  "doctor/createAppointment",
+  async (appointmentData, { rejectWithValue }) => {
+    try {
+      const { data } = await api.createAppointmentApi(appointmentData);
+      return data;
+    } catch (error) {
+      return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to create appointment.");
+    }
+  }
+);
+
+export const updateAppointment = createAsyncThunk(
+  "doctor/updateAppointment",
+  async ({ appointmentId, updateData }, { rejectWithValue }) => {
+    try {
+      const { data } = await api.updateAppointmentApi(appointmentId, updateData);
+      return data;
+    } catch (error) {
+      return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to update appointment.");
+    }
+  }
+);
+
+export const deleteAppointment = createAsyncThunk(
+  "doctor/deleteAppointment",
+  async (appointmentId, { rejectWithValue }) => {
+    try {
+      await api.deleteAppointmentApi(appointmentId);
+      return appointmentId;
+    } catch (error) {
+      return rejectWithValue(error?.response?.data?.message || error.message || "Failed to delete appointment.");
+    }
+  }
+);
+
+// --- Devices / Profile / Capacity thunks
 export const fetchDoctorAllDevices = createAsyncThunk(
   "doctor/fetchDoctorAllDevices",
   async (_, { rejectWithValue }) => {
@@ -52,104 +104,170 @@ export const fetchDoctorAllDevices = createAsyncThunk(
       const { data } = await api.fetchDoctorDevicesApi();
       return data;
     } catch (error) {
-      return rejectWithValue(err.response?.data?.detail || "Failed to fetch devices.");
+      return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to fetch devices.");
     }
   }
 );
 
-// profile
 export const fetchDoctorProfile = createAsyncThunk("doctor/fetchDoctorProfile", async (_, { rejectWithValue }) => {
   try {
     const { data } = await api.fetchDoctorProfileApi();
     return data;
   } catch (error) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to fetch devices.");
+    return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to fetch profile.");
   }
 });
 
-// capacity
 export const fetchCapacity = createAsyncThunk("doctor/fetchCapacity", async (_, { rejectWithValue }) => {
   try {
     const { data } = await api.fetchCapacityApi();
     return data;
   } catch (error) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to delete capacity.");
+    return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to fetch capacity.");
   }
 });
 
+// --- Slice
 const doctorSlice = createSlice({
   name: "doctor",
   initialState,
-  reducers: {},
+  reducers: {
+    setSelectedWeek: (state, action) => {
+      state.selectedWeek = action.payload;
+    },
+    clearError: (state) => {
+      state.error = null;
+    },
+  },
   extraReducers: (builder) => {
-    // Helper for standard async handling
     const handlePending = (state) => {
       state.isLoading = true;
       state.error = null;
     };
     const handleRejected = (state, action) => {
       state.isLoading = false;
-      state.error = action.payload;
+      state.error = action.payload || action.error?.message || "Something went wrong";
     };
 
     builder
-      // fetch Patients
+      // fetchAllPatients
       .addCase(fetchAllPatients.pending, handlePending)
       .addCase(fetchAllPatients.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.patients = action.payload;
+        state.patients = Array.isArray(action.payload) ? action.payload : [];
+        state.error = null;
       })
       .addCase(fetchAllPatients.rejected, handleRejected)
-      // add patient
+
+      // addPatient
       .addCase(addPatient.pending, handlePending)
       .addCase(addPatient.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.patients.push(action.payload);
+        if (action.payload) state.patients.push(action.payload);
+        state.error = null;
       })
       .addCase(addPatient.rejected, handleRejected)
-      // edit patient
+
+      // editPatient
       .addCase(editPatient.pending, handlePending)
       .addCase(editPatient.fulfilled, (state, action) => {
         state.isLoading = false;
         state.error = null;
-        const updatedPatient = action.payload;
-        const patientIndex = state.patients.findIndex((patient) => patient.patient_id === updatedPatient.patient_id);
-        if (patientIndex !== -1) {
-          state.patients[patientIndex] = updatedPatient;
+        const updated = action.payload;
+        if (!updated) return;
+        const updatedId = updated.id ?? updated.patient_id;
+        const idx = state.patients.findIndex((p) => (p.id ?? p.patient_id) === updatedId);
+        if (idx !== -1) {
+          state.patients[idx] = updated;
         }
       })
       .addCase(editPatient.rejected, handleRejected)
-      // delete patient
+
+      // deletePatient
       .addCase(deletePatient.pending, handlePending)
       .addCase(deletePatient.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.patients = state.patients.filter((pat) => pat.patient_id !== action.payload);
+        const removedId = action.payload;
+        state.patients = state.patients.filter((p) => (p.id ?? p.patient_id) !== removedId);
+        state.error = null;
       })
       .addCase(deletePatient.rejected, handleRejected)
 
-      // fetch Devices
+      // fetchAppointments
+      .addCase(fetchAppointments.pending, handlePending)
+      .addCase(fetchAppointments.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.appointments = action.payload;
+        state.error = null;
+      })
+      .addCase(fetchAppointments.rejected, handleRejected)
+
+      // createAppointment
+      .addCase(createAppointment.pending, handlePending)
+      .addCase(createAppointment.fulfilled, (state, action) => {
+        state.isLoading = false;
+        if (action.payload) state.appointments.push(action.payload);
+        state.error = null;
+      })
+      .addCase(createAppointment.rejected, handleRejected)
+
+      // updateAppointment
+      .addCase(updateAppointment.pending, handlePending)
+      // updateAppointment.fulfilled
+      .addCase(updateAppointment.fulfilled, (state, action) => {
+        state.isLoading = false;
+        const updatedDataFromApi = action.payload;
+        const idx = state.appointments.findIndex((a) => a.id === updatedDataFromApi.id);
+
+        if (idx !== -1) {
+          state.appointments[idx] = {
+            ...state.appointments[idx],
+            ...updatedDataFromApi,
+          };
+        }
+        state.error = null;
+      })
+
+      .addCase(updateAppointment.rejected, handleRejected)
+
+      // deleteAppointment
+      .addCase(deleteAppointment.pending, handlePending)
+      .addCase(deleteAppointment.fulfilled, (state, action) => {
+        state.isLoading = false;
+        const removedId = action.payload;
+        state.appointments = state.appointments.filter((a) => (a.id ?? a.appointmentId) !== removedId);
+        state.error = null;
+      })
+      .addCase(deleteAppointment.rejected, handleRejected)
+
+      // fetchDoctorAllDevices
       .addCase(fetchDoctorAllDevices.pending, handlePending)
       .addCase(fetchDoctorAllDevices.fulfilled, (state, action) => {
-        (state.isLoading = false), (state.devices = action.payload);
+        state.isLoading = false;
+        state.devices = Array.isArray(action.payload) ? action.payload : action.payload ?? [];
+        state.error = null;
       })
       .addCase(fetchDoctorAllDevices.rejected, handleRejected)
 
-      // Get Profile Data for Setting Page
+      // fetchDoctorProfile
       .addCase(fetchDoctorProfile.pending, handlePending)
       .addCase(fetchDoctorProfile.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.profile = action.payload;
+        state.profile = action.payload ?? null;
+        state.error = null;
       })
       .addCase(fetchDoctorProfile.rejected, handleRejected)
 
-      // capacity
+      // fetchCapacity
       .addCase(fetchCapacity.pending, handlePending)
       .addCase(fetchCapacity.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.capacity = action.payload;
+        state.capacity = action.payload ?? null;
+        state.error = null;
       })
       .addCase(fetchCapacity.rejected, handleRejected);
   },
 });
 
+export const { setSelectedWeek } = doctorSlice.actions;
 export default doctorSlice.reducer;

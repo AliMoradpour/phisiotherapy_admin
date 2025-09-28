@@ -1,14 +1,164 @@
-// src/pages/Overview/DoctorOverview.jsx
+import { useEffect, useState, useMemo } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import { UserInfo } from "../../components/Header";
 import DashedHr from "../../UI/DashedHr";
-import SchedulingTable from "./_components/SchedulingTable";
+import WeeklyAppointmentScheduler from "./_components/WeeklyAppointmentScheduler";
 import OverviewList from "./_components/OverviewList";
 import TableTitle from "../../UI/TableTitle";
 import { Link } from "react-router-dom";
 import Statistics from "./_components/Statistics";
 import Button from "../../UI/Button";
+import {
+  fetchAppointments,
+  createAppointment,
+  updateAppointment,
+  deleteAppointment,
+  setSelectedWeek,
+} from "../../redux/slices/doctorSlice";
+import Modal from "../../UI/Modal";
 
 export default function DoctorOverview() {
+  const dispatch = useDispatch();
+  const { appointments, isLoading, selectedWeek } = useSelector((state) => state.doctor);
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [selectedAppointment, setSelectedAppointment] = useState(null);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [appointmentToDelete, setAppointmentToDelete] = useState(null);
+
+  // Form states for Add Modal
+  const [addFormData, setAddFormData] = useState({
+    patient_id: "",
+    dt: "",
+    status: "scheduled",
+    description: "",
+  });
+
+  // Form states for Update Modal
+  const [updateFormData, setUpdateFormData] = useState({
+    dt: "",
+    status: "",
+    description: "",
+  });
+
+  // Fetch appointments on component mount
+  useEffect(() => {
+    dispatch(fetchAppointments());
+  }, [dispatch]);
+
+  // Update form when selectedAppointment changes
+  useEffect(() => {
+    if (selectedAppointment) {
+      setUpdateFormData({
+        dt: selectedAppointment.dt || "",
+        status: selectedAppointment.status || "",
+        description: selectedAppointment.description || "",
+      });
+    }
+  }, [selectedAppointment]);
+
+  // Handle week navigation
+  const navigateWeek = (direction) => {
+    const currentDate = new Date(selectedWeek);
+    currentDate.setDate(currentDate.getDate() + direction * 7);
+    dispatch(setSelectedWeek(currentDate.toISOString().split("T")[0]));
+  };
+
+  // Handle add appointment form submit
+  const handleAddSubmit = async (e) => {
+    e.preventDefault();
+
+    // Validation
+    if (!addFormData.patient_id || !addFormData.dt || !addFormData.description) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
+    try {
+      await dispatch(createAppointment(addFormData)).unwrap();
+      dispatch(fetchAppointments());
+      toast.success("Appointment created successfully!");
+      setShowAddModal(false);
+      // Reset form
+      setAddFormData({
+        patient_id: "",
+        dt: "",
+        status: "scheduled",
+        description: "",
+      });
+    } catch (error) {
+      toast.error("Failed to create appointment. Please try again.");
+    }
+  };
+
+  // Handle update appointment form submit
+  const handleUpdateSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!selectedAppointment) return;
+
+    // Validation
+    if (!updateFormData.dt || !updateFormData.description) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
+    try {
+      await dispatch(
+        updateAppointment({
+          appointmentId: selectedAppointment.id,
+          updateData: updateFormData,
+        })
+      ).unwrap();
+      dispatch(fetchAppointments());
+      toast.info("Appointment updated successfully!");
+      setShowUpdateModal(false);
+      setSelectedAppointment(null);
+    } catch (error) {
+      toast.error("Failed to update appointment. Please try again.");
+    }
+  };
+
+  // Handle delete appointment
+  const handleDeleteAppointment = (appointmentId) => {
+    setAppointmentToDelete(appointmentId);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    try {
+      await dispatch(deleteAppointment(appointmentToDelete)).unwrap();
+      toast.success("Appointment deleted successfully!");
+      setShowDeleteModal(false);
+      setAppointmentToDelete(null);
+    } catch (error) {
+      toast.error("Failed to delete appointment. Please try again.");
+    }
+  };
+
+  // Handle appointment click (for editing)
+  const handleAppointmentClick = (appointment) => {
+    setSelectedAppointment(appointment);
+    setShowUpdateModal(true);
+  };
+
+  // Handle form input changes
+  const handleAddFormChange = (field, value) => {
+    setAddFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handleUpdateFormChange = (field, value) => {
+    setUpdateFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
   return (
     <div className="grid grid-cols-12 h-screen overflow-hidden">
       <div className="col-span-3 bg-[#EFEFEF] py-10 px-4">
@@ -22,7 +172,11 @@ export default function DoctorOverview() {
 
         <div className="flex items-center justify-between gap-2 flex-shrink-0 my-4">
           <h2 className="text-xl font-bold">Today Schedule</h2>
-          <Button varient="primary" onClick={() => {}} className="inline-flex items-center justify-center gap-1">
+          <Button
+            varient="primary"
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center justify-center gap-1"
+            disabled={isLoading}>
             <svg width="20" height="20" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M8.19336 13H16.3867"
@@ -46,11 +200,67 @@ export default function DoctorOverview() {
                 strokeLinejoin="round"
               />
             </svg>
-            Add Appoinment
+            {isLoading ? "Loading..." : "Add Appointment"}
           </Button>
         </div>
 
-        <SchedulingTable />
+        {/* Week Navigation and Status Filter */}
+        <div className="flex items-center justify-between mb-4 flex-shrink-0">
+          <div className="flex items-center space-x-3">
+            <Button
+              varient="primary"
+              className="bg-white !text-black"
+              onClick={() => navigateWeek(-1)}
+              disabled={isLoading}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className="size-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 15.75 3 12m0 0 3.75-3.75M3 12h18" />
+              </svg>
+            </Button>
+
+            <span className="text-sm font-medium text-gray-700">
+              Week of{" "}
+              {new Date(selectedWeek).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+            </span>
+
+            <Button
+              varient="primary"
+              className="bg-white !text-black"
+              onClick={() => navigateWeek(1)}
+              disabled={isLoading}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className="size-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+              </svg>
+            </Button>
+          </div>
+        </div>
+
+        {/* Loading State */}
+        {isLoading ? (
+          <div className="flex items-center justify-center py-8 flex-shrink-0">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <span className="ml-2 text-gray-600">Loading appointments...</span>
+          </div>
+        ) : (
+          <WeeklyAppointmentScheduler
+            appointments={appointments}
+            onAppointmentClick={handleAppointmentClick}
+            onAppointmentDelete={handleDeleteAppointment}
+            selectedWeek={selectedWeek}
+            onWeekChange={navigateWeek}
+          />
+        )}
 
         <div className="flex-shrink-0">
           <DashedHr />
@@ -75,6 +285,174 @@ export default function DoctorOverview() {
           </div>
         </section>
       </div>
+
+      {/* Add Appointment Modal */}
+      {showAddModal && (
+        <Modal open={showAddModal} onClose={() => setShowAddModal(false)} title="Add New Appointment" size="lg">
+          <div className="p-6">
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Patient ID <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  value={addFormData.patient_id}
+                  onChange={(e) => handleAddFormChange("patient_id", e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Enter patient ID"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Date <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  value={addFormData.dt}
+                  onChange={(e) => handleAddFormChange("dt", e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                <select
+                  value={addFormData.status}
+                  onChange={(e) => handleAddFormChange("status", e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                  <option value="scheduled">Scheduled</option>
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Description <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  value={addFormData.description}
+                  onChange={(e) => handleAddFormChange("description", e.target.value)}
+                  rows="4"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Enter appointment description"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
+              <Button varient="secondary" onClick={() => setShowAddModal(false)} disabled={isLoading}>
+                Cancel
+              </Button>
+              <Button varient="primary" onClick={handleAddSubmit} disabled={isLoading}>
+                {isLoading ? "Creating..." : "Create Appointment"}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Update Appointment Modal */}
+      {showUpdateModal && selectedAppointment && (
+        <Modal
+          open={showUpdateModal}
+          onClose={() => {
+            setShowUpdateModal(false);
+            setSelectedAppointment(null);
+          }}
+          title="Update Appointment"
+          size="lg">
+          <div className="p-6">
+            <div className="mb-4 p-4 bg-gray-50 rounded-md">
+              <h4 className="font-medium text-gray-900">
+                Patient: {selectedAppointment.patient_name} {selectedAppointment.patient_lastname}
+              </h4>
+              <p className="text-sm text-gray-600">ID: {selectedAppointment.patient_id}</p>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Date <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  value={updateFormData.dt}
+                  onChange={(e) => handleUpdateFormChange("dt", e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                <select
+                  value={updateFormData.status}
+                  onChange={(e) => handleUpdateFormChange("status", e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                  <option value="scheduled">Scheduled</option>
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Description <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  value={updateFormData.description}
+                  onChange={(e) => handleUpdateFormChange("description", e.target.value)}
+                  rows="4"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Enter appointment description"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
+              <Button
+                varient="secondary"
+                onClick={() => {
+                  setShowUpdateModal(false);
+                  setSelectedAppointment(null);
+                }}
+                disabled={isLoading}>
+                Cancel
+              </Button>
+              <Button varient="primary" onClick={handleUpdateSubmit} disabled={isLoading}>
+                {isLoading ? "Updating..." : "Update Appointment"}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <Modal open={showDeleteModal} onClose={() => setShowDeleteModal(false)} title="Confirm Deletion" size="sm">
+          <div className="p-4 text-center">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              Are you sure you want to delete this appointment?
+            </h3>
+            <p className="text-sm text-gray-500 mb-6">This action cannot be undone.</p>
+            <div className="flex justify-center space-x-4">
+              <Button onClick={() => setShowDeleteModal(false)}>Cancel</Button>
+              <Button varient="primary" className="bg-red-500 text-white" onClick={confirmDelete} disabled={isLoading}>
+                {isLoading ? "Deleting..." : "Delete"}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

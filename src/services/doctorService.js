@@ -4,14 +4,34 @@ import http from "./httpService";
 export const fetchPatientsApi = () => {
   return http.get("/doctor/patients");
 };
+
 export const addPatientApi = (data) => {
   return http.post("/doctor/patients", data);
 };
+
 export const editPatientApi = (data) => {
   return http.put("/doctor/patients", data);
 };
+
 export const deletePatientApi = (patientId) => {
   return http.delete(`/doctor/patients/${patientId}`);
+};
+
+// Appointments
+export const fetchAppointmentsApi = () => {
+  return http.get("/doctor/appointments");
+};
+
+export const createAppointmentApi = (data) => {
+  return http.post("/doctor/appointments", data);
+};
+
+export const updateAppointmentApi = (appointmentId, data) => {
+  return http.put(`/doctor/appointments/${appointmentId}`, data);
+};
+
+export const deleteAppointmentApi = (appointmentId) => {
+  return http.delete(`/doctor/appointments/${appointmentId}`);
 };
 
 // Devices
@@ -24,7 +44,7 @@ export const fetchDoctorProfileApi = () => {
   return http.get("/doctor/profile");
 };
 
-// capacity
-export const fetchCapacityApi = ()=> {
-  return http.get("/doctor/capacity")
-}
+// Capacity
+export const fetchCapacityApi = () => {
+  return http.get("/doctor/capacity");
+};
