@@ -1,14 +1,14 @@
 import PatientInfo from "./_components/PatientInfo";
-import SessionUI from "./_components/SessionUI";
-
+import TreatmentFlow from "./_components/TreatmentFlow"; 
 
 const PatientProfile = () => {
   return (
     <>
+           {" "}
       <div className="mb-12">
-        <PatientInfo />
+                <PatientInfo />     {" "}
       </div>
-      <SessionUI />
+      <TreatmentFlow />   {" "}
     </>
   );
 };
