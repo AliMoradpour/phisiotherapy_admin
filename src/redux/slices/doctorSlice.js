@@ -4,7 +4,7 @@ import * as api from "../../services/doctorService";
 const initialState = {
   patients: [],
   devices: [],
-  profile: null,
+  profile: [],
   appointments: [],
   appointmentStatusFilter: "all",
   selectedWeek: new Date().toISOString().split("T")[0],
@@ -253,7 +253,7 @@ const doctorSlice = createSlice({
       .addCase(fetchDoctorProfile.pending, handlePending)
       .addCase(fetchDoctorProfile.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.profile = action.payload ?? null;
+        state.profile = action.payload;
         state.error = null;
       })
       .addCase(fetchDoctorProfile.rejected, handleRejected)
