@@ -25,6 +25,7 @@ export const createCase = createAsyncThunk(
       toast.success('Case created successfully!');
       return data;
     } catch (error) {
+      toast.error('Failed to create case.');
       return rejectWithValue(error.message);
     }
   }
@@ -38,6 +39,7 @@ export const deleteCase = createAsyncThunk(
       toast.success('Case deleted successfully!');
       return caseId;
     } catch (error) {
+      toast.error('Failed to delete case.');
       return rejectWithValue(error.message);
     }
   }
@@ -51,6 +53,7 @@ export const updateCaseStatus = createAsyncThunk(
       toast.success('Case status updated!');
       return { caseId, status, data }; 
     } catch (error) {
+      toast.error('Failed to update case status.');
       return rejectWithValue(error.message);
     }
   }
@@ -64,6 +67,7 @@ export const createReport = createAsyncThunk(
       toast.success('Report submitted successfully. Starting device selection...');
       return { caseId, report: data }; 
     } catch (error) {
+      toast.error('Failed to create report.');
       return rejectWithValue(error.message);
     }
   }
@@ -77,6 +81,7 @@ export const startTreatmentProcess = createAsyncThunk(
       toast.success('Treatment process started! Timer initiated.');
       return Date.now() + 30 * 60 * 1000;
     } catch (error) {
+      toast.error('Failed to start treatment process.');
       return rejectWithValue(error.message);
     }
   }
@@ -125,52 +130,54 @@ const casesSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchCases.pending, (state) => { state.status = 'loading'; })
+      // FETCH CASES
+      .addCase(fetchCases.pending, (state) => { 
+        state.status = 'loading'; 
+      })
       .addCase(fetchCases.fulfilled, (state, action) => {
         state.status = 'succeeded';
-        // Ensure 'cases' is an array
         const data = action.payload;
         state.cases = Array.isArray(data) ? data : data.cases || [];
       })
-      .addCase(fetchCases.rejected, (state, action) => { state.status = 'failed'; state.error = action.error.message; })
+      .addCase(fetchCases.rejected, (state, action) => { 
+        state.status = 'failed'; 
+        state.error = action.payload || action.error.message; 
+      })
       
-      // FIX: Use map/spread to return a new array instance, guaranteeing UI refresh
       .addCase(createCase.fulfilled, (state, action) => {
-        // Returns a new array with the new case added
-        state.cases = [...state.cases, action.payload];
+        const newCase = action.payload;
+        state.cases.push(newCase);
       })
       
+      // DELETE CASE - FIX: Use case_id instead of id
       .addCase(deleteCase.fulfilled, (state, action) => {
-        // Returns a new array without the deleted case
-        state.cases = state.cases.filter(c => c.id !== action.payload);
-      })
-      
-      // FIX: Use map to update the specific case instance
-      .addCase(updateCaseStatus.fulfilled, (state, action) => {
-        state.cases = state.cases.map(c => 
-          c.id === action.payload.caseId ? { ...c, status: action.payload.status } : c
-        );
+        const deletedCaseId = action.payload;
+        state.cases = state.cases.filter(c => c.case_id !== deletedCaseId);
       })
 
-      // FIX: Use map/spread to ensure nested immutability for the reports array
+      .addCase(updateCaseStatus.fulfilled, (state, action) => {
+        const { caseId, status } = action.payload;
+        const caseIndex = state.cases.findIndex(c => c.case_id === caseId);
+        if (caseIndex !== -1) {
+          state.cases[caseIndex].case_status = status;
+        }
+      })
+
       .addCase(createReport.fulfilled, (state, action) => {
         const { caseId, report } = action.payload;
-        
-        state.cases = state.cases.map(c => {
-          if (c.id !== caseId) return c;
-          
-          // Create new reports array by spreading old reports and adding the new one
-          const updatedReports = [...(c.reports || []), report];
-          
-          // Return a new case object with the updated reports array
-          return { ...c, reports: updatedReports };
-        });
-
+        const caseIndex = state.cases.findIndex(c => c.case_id === caseId);
+        if (caseIndex !== -1) {
+          if (!state.cases[caseIndex].reports) {
+            state.cases[caseIndex].reports = [];
+          }
+          state.cases[caseIndex].reports.push(report);
+        }
         state.isNewReportModalOpen = false; 
         state.isDeviceSelectModalOpen = true; 
         state.currentReport = report;
       })
 
+      // START TREATMENT PROCESS
       .addCase(startTreatmentProcess.fulfilled, (state, action) => {
         state.treatmentTimerEnd = action.payload;
         state.isDeviceSelectModalOpen = false;
@@ -187,4 +194,5 @@ export const {
   setReportDetailsModalOpen,
   setDeviceSelectModalOpen,
 } = casesSlice.actions;
+
 export default casesSlice.reducer;

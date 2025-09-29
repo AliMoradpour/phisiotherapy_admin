@@ -44,6 +44,7 @@ function ReportDetailsModal() {
   );
 }
 
+// --- 2. Select Device Modal ---
 function SelectDeviceModal() {
   const dispatch = useDispatch();
   const { isDeviceSelectModalOpen, status } = useSelector((state) => state.cases);
@@ -125,8 +126,8 @@ function SelectDeviceModal() {
 
 // --- 3. New Report Modal ---
 const newReportSchema = yup.object({
-  description: yup.string().required("Description is required."),
-  questions: yup.string().required(),
+  description: yup.string().trim().required("Report description is required."),
+  questions: yup.string().optional(),
 });
 
 function NewReportModal() {
@@ -141,6 +142,11 @@ function NewReportModal() {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(newReportSchema),
+    mode: "onSubmit",
+    defaultValues: {
+      description: "",
+      questions: "",
+    },
   });
 
   const handleClose = () => {
@@ -200,6 +206,9 @@ function NewReportModal() {
         </div>
 
         <div className="flex justify-end gap-3 pt-4 border-t">
+          <Button type="button" varient="secondary" onClick={handleClose} className="px-6">
+            Cancel
+          </Button>
           <Button type="submit" varient="primary" disabled={status === "loading"} className="px-6">
             Submit Report & Select Device
           </Button>
@@ -242,6 +251,9 @@ function CaseModal() {
             <Plus size={16} className="mr-1" />
             New Report
           </Button>
+          <Button varient="outline" onClick={() => dispatch(setCaseModalOpen(false))}>
+            Close
+          </Button>
         </div>
       </div>
 
@@ -277,12 +289,19 @@ function CaseModal() {
   );
 }
 
+// Export container
 export default function CaseModalsContainer() {
-  const dipatch = useDispatch();
+  const dispatch = useDispatch();
   const { isCaseModalOpen } = useSelector((state) => state.cases);
 
   return (
-    <Modal open={isCaseModalOpen} onClose={()=> dipatch(setCaseModalOpen(false))} title="Case Reports" size="xl">
+    <Modal
+      open={isCaseModalOpen}
+      onClose={() => dispatch(setCaseModalOpen(false))}
+      title="Case Reports"
+      size="xl"
+      showCloseButton={false}
+      closeOnOverlayClick={false}>
       <CaseModal />
     </Modal>
   );
