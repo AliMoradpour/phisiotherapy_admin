@@ -9,7 +9,6 @@ export const fetchCases = createAsyncThunk(
   async (patientId, { rejectWithValue }) => {
     try {
       const { data } = await api.fetchCasesApi(patientId);
-      // Data is returned, often as { cases: [...] }
       return data;
     } catch (error) {
       toast.error('Failed to fetch cases.');
@@ -129,34 +128,44 @@ const casesSlice = createSlice({
       .addCase(fetchCases.pending, (state) => { state.status = 'loading'; })
       .addCase(fetchCases.fulfilled, (state, action) => {
         state.status = 'succeeded';
-        // *** FIX: Ensure 'cases' is an array, handling { cases: [...] } format ***
+        // Ensure 'cases' is an array
         const data = action.payload;
         state.cases = Array.isArray(data) ? data : data.cases || [];
       })
       .addCase(fetchCases.rejected, (state, action) => { state.status = 'failed'; state.error = action.error.message; })
       
+      // FIX: Use map/spread to return a new array instance, guaranteeing UI refresh
       .addCase(createCase.fulfilled, (state, action) => {
-        state.cases.push(action.payload);
+        // Returns a new array with the new case added
+        state.cases = [...state.cases, action.payload];
       })
       
       .addCase(deleteCase.fulfilled, (state, action) => {
+        // Returns a new array without the deleted case
         state.cases = state.cases.filter(c => c.id !== action.payload);
       })
-
+      
+      // FIX: Use map to update the specific case instance
       .addCase(updateCaseStatus.fulfilled, (state, action) => {
-        const index = state.cases.findIndex(c => c.id === action.payload.caseId);
-        if (index !== -1) {
-          state.cases[index].status = action.payload.status;
-        }
+        state.cases = state.cases.map(c => 
+          c.id === action.payload.caseId ? { ...c, status: action.payload.status } : c
+        );
       })
 
+      // FIX: Use map/spread to ensure nested immutability for the reports array
       .addCase(createReport.fulfilled, (state, action) => {
         const { caseId, report } = action.payload;
-        const caseIndex = state.cases.findIndex(c => c.id === caseId);
-        if (caseIndex !== -1) {
-          if (!state.cases[caseIndex].reports) state.cases[caseIndex].reports = [];
-          state.cases[caseIndex].reports.push(report);
-        }
+        
+        state.cases = state.cases.map(c => {
+          if (c.id !== caseId) return c;
+          
+          // Create new reports array by spreading old reports and adding the new one
+          const updatedReports = [...(c.reports || []), report];
+          
+          // Return a new case object with the updated reports array
+          return { ...c, reports: updatedReports };
+        });
+
         state.isNewReportModalOpen = false; 
         state.isDeviceSelectModalOpen = true; 
         state.currentReport = report;

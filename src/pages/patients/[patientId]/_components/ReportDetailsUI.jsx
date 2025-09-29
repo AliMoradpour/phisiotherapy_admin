@@ -7,7 +7,6 @@ export default function ReportDetailsUI({ reportData }) {
   const [reportImages, setReportImages] = useState([]);
   const [imageLoading, setImageLoading] = useState(false);
 
-  // Function to fetch image (base64)
   const fetchReportImages = async (reportId) => {
     if (!reportId) return;
     setImageLoading(true);
