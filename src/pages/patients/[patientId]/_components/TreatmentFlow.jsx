@@ -133,18 +133,13 @@ function DeleteConfirmationModal({ isOpen, onClose, onConfirm, isDeleting, caseT
         )}
 
         <div className="flex justify-end gap-3 pt-2">
-          <Button 
-            type="button" 
-            varient="secondary" 
-            onClick={onClose}
-            disabled={isDeleting}
-            className="px-6">
+          <Button type="button" varient="secondary" onClick={onClose} disabled={isDeleting} className="px-6">
             Cancel
           </Button>
 
-          <Button 
-            type="button" 
-            varient="primary" 
+          <Button
+            type="button"
+            varient="primary"
             onClick={onConfirm}
             disabled={isDeleting}
             className="px-6 bg-red-600 hover:bg-red-700">
@@ -166,7 +161,6 @@ function DeleteConfirmationModal({ isOpen, onClose, onConfirm, isDeleting, caseT
   );
 }
 
-// --- Cases List Component (Main View) ---
 function CasesList() {
   const { patientId } = useParams();
   const dispatch = useDispatch();
@@ -189,14 +183,12 @@ function CasesList() {
     },
   });
 
-  // Fetch cases only once when component mounts or patientId changes
   useEffect(() => {
     if (patientId) {
       dispatch(fetchCases(Number(patientId)));
     }
   }, [dispatch, patientId]);
 
-  // Handle errors separately
   useEffect(() => {
     if (status === "failed" && error) {
       console.error("Case Fetch Failed. Error:", error);
@@ -214,7 +206,7 @@ function CasesList() {
       patient_id: Number(patientId),
       title: data.title,
     };
-    
+
     try {
       const result = await dispatch(createCase(payload));
 
@@ -252,10 +244,10 @@ function CasesList() {
     }
 
     setIsDeleting(true);
-    
+
     try {
       const result = await dispatch(deleteCase(deleteModalState.caseId));
-      
+
       if (deleteCase.fulfilled.match(result)) {
         handleCloseDeleteModal();
       } else {
@@ -272,10 +264,10 @@ function CasesList() {
   const handleUpdateStatus = async (caseItem) => {
     const newStatus = caseItem.case_status === "active" ? "closed" : "active";
     setIsUpdatingStatus(caseItem.case_id);
-    
+
     try {
       const result = await dispatch(updateCaseStatus({ caseId: caseItem.case_id, status: newStatus }));
-      
+
       if (updateCaseStatus.rejected.match(result)) {
         toast.error(result.payload || "Failed to update case status");
       }
@@ -336,14 +328,9 @@ function CasesList() {
         <div className="flex items-start justify-center p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
           <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-1 mr-2" />
           <div>
-            <p className="text-sm font-medium">
-              Error loading cases. Please check your connection and try again.
-            </p>
+            <p className="text-sm font-medium">Error loading cases. Please check your connection and try again.</p>
             <p className="text-xs font-mono bg-red-100 p-2 rounded mt-2 break-words">{error}</p>
-            <Button
-              varient="primary"
-              className="mt-3 text-xs"
-              onClick={() => dispatch(fetchCases(Number(patientId)))}>
+            <Button varient="primary" className="mt-3 text-xs" onClick={() => dispatch(fetchCases(Number(patientId)))}>
               Retry
             </Button>
           </div>
@@ -364,10 +351,10 @@ function CasesList() {
           {cases.map((caseItem) => (
             <div
               key={caseItem.case_id}
-              className="bg-gray-50 p-4 rounded-xl border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center transition-shadow duration-200 hover:shadow-md">
+              className="bg-gray-50 p-4 rounded-xl border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center">
               <div className="flex-1 min-w-0 mb-3 md:mb-0">
                 <p
-                  className="font-semibold text-lg text-gray-900 truncate hover:text-teal-600 transition-colors cursor-pointer"
+                  className="font-semibold text-lg text-black truncate cursor-pointer"
                   onClick={() => handleOpenCaseModal(caseItem.case_id)}>
                   {caseItem.case_title}
                 </p>
@@ -378,9 +365,7 @@ function CasesList() {
                   )}`}>
                   Status: {getStatusDisplay(caseItem.case_status)}
                 </span>
-                <p className="text-sm text-gray-500 mt-1">
-                  Reports: {caseItem.reports?.length || 0}
-                </p>
+                <p className="text-sm text-gray-500 mt-1">Reports: {caseItem.reports?.length || 0}</p>
               </div>
 
               <div className="flex flex-wrap gap-2 md:ml-4">
@@ -419,33 +404,16 @@ function CasesList() {
       )}
 
       {/* Modal for creating a new case */}
-      <Modal 
-        open={isNewCaseModalOpen} 
-        onClose={() => setIsNewCaseModalOpen(false)} 
-        title="Create New Case" 
-        size="sm">
+      <Modal open={isNewCaseModalOpen} onClose={() => setIsNewCaseModalOpen(false)} title="Create New Case" size="sm">
         <form onSubmit={handleSubmit(handleCreateCase)} className="space-y-4">
-          <TextInput 
-            label="Case Title" 
-            name="title" 
-            register={register} 
-            error={errors.title} 
-          />
+          <TextInput label="Case Title" name="title" register={register} error={errors.title} />
 
           <div className="flex justify-end gap-3 pt-4">
-            <Button 
-              type="button" 
-              varient="secondary" 
-              onClick={() => setIsNewCaseModalOpen(false)} 
-              className="px-6">
+            <Button type="button" varient="secondary" onClick={() => setIsNewCaseModalOpen(false)} className="px-6">
               Cancel
             </Button>
 
-            <Button 
-              type="submit" 
-              varient="primary" 
-              disabled={isLoading}
-              className="px-6">
+            <Button type="submit" varient="primary" disabled={isLoading} className="px-6">
               Create
             </Button>
           </div>

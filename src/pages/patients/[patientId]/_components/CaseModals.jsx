@@ -251,9 +251,6 @@ function CaseModal() {
             <Plus size={16} className="mr-1" />
             New Report
           </Button>
-          <Button varient="outline" onClick={() => dispatch(setCaseModalOpen(false))}>
-            Close
-          </Button>
         </div>
       </div>
 
@@ -289,7 +286,6 @@ function CaseModal() {
   );
 }
 
-// Export container
 export default function CaseModalsContainer() {
   const dispatch = useDispatch();
   const { isCaseModalOpen } = useSelector((state) => state.cases);
@@ -300,7 +296,6 @@ export default function CaseModalsContainer() {
       onClose={() => dispatch(setCaseModalOpen(false))}
       title="Case Reports"
       size="xl"
-      showCloseButton={false}
       closeOnOverlayClick={false}>
       <CaseModal />
     </Modal>

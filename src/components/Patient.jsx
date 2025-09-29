@@ -172,8 +172,7 @@ export default function Patient({id, name, isChecked, handleCheck, patUrl, imgSr
                   ref={dropdownRef}
                   className="absolute right-10 top-7 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg px-1 py-2 z-50 min-w-[200px]">
                   <div className="flex flex-col gap-1">
-                    <Button className="text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200">
-                      <Link to={patUrl} className="flex items-center gap-1">
+                    <Button className="flex items-center gap-1 text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200" onClick={()=> navigate(patUrl)}>
                         <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                           <path d="M10 7.27539V11.3004" stroke="#171717" strokeLinecap="round" strokeLinejoin="round" />
                           <path
@@ -190,7 +189,6 @@ export default function Patient({id, name, isChecked, handleCheck, patUrl, imgSr
                           />
                         </svg>
                         Information
-                      </Link>
                     </Button>
 
                     <Button
