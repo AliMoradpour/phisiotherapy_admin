@@ -2,11 +2,14 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import * as api from '../../services/doctorService';
 
+// --- ASYNC THUNKS ---
+
 export const fetchCases = createAsyncThunk(
   'cases/fetchCases',
   async (patientId, { rejectWithValue }) => {
     try {
       const { data } = await api.fetchCasesApi(patientId);
+      // Data is returned, often as { cases: [...] }
       return data;
     } catch (error) {
       toast.error('Failed to fetch cases.');
@@ -45,7 +48,6 @@ export const updateCaseStatus = createAsyncThunk(
   'cases/updateCaseStatus',
   async ({ caseId, status }, { rejectWithValue }) => {
     try {
-      // API expects { case_id: id, status: newStatus }
       const { data } = await api.updateCaseStatusApi({ case_id: caseId, status });
       toast.success('Case status updated!');
       return { caseId, status, data }; 
@@ -59,9 +61,7 @@ export const createReport = createAsyncThunk(
   'cases/createReport',
   async ({ caseId, reportData }, { rejectWithValue }) => {
     try {
-      // reportData must be FormData
       const { data } = await api.createReportApi(caseId, reportData);
-      // Assuming 'data' contains the full new report object
       toast.success('Report submitted successfully. Starting device selection...');
       return { caseId, report: data }; 
     } catch (error) {
@@ -90,10 +90,9 @@ const casesSlice = createSlice({
   initialState: {
     cases: [],
     status: 'idle', 
-    treatmentTimerEnd: null, // Timestamp for 30-min treatment end
-    currentCaseId: null, // ID of the case currently open
-    currentReport: null, // Data of the report currently open
-    // Modals state to manage flow
+    treatmentTimerEnd: null,
+    currentCaseId: null,
+    currentReport: null,
     isCaseModalOpen: false,
     isReportDetailsModalOpen: false,
     isNewReportModalOpen: false,
@@ -127,25 +126,23 @@ const casesSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Fetch Cases
       .addCase(fetchCases.pending, (state) => { state.status = 'loading'; })
       .addCase(fetchCases.fulfilled, (state, action) => {
         state.status = 'succeeded';
-        state.cases = action.payload; 
+        // *** FIX: Ensure 'cases' is an array, handling { cases: [...] } format ***
+        const data = action.payload;
+        state.cases = Array.isArray(data) ? data : data.cases || [];
       })
       .addCase(fetchCases.rejected, (state, action) => { state.status = 'failed'; state.error = action.error.message; })
       
-      // Create Case
       .addCase(createCase.fulfilled, (state, action) => {
         state.cases.push(action.payload);
       })
       
-      // Delete Case
       .addCase(deleteCase.fulfilled, (state, action) => {
         state.cases = state.cases.filter(c => c.id !== action.payload);
       })
 
-      // Update Case Status
       .addCase(updateCaseStatus.fulfilled, (state, action) => {
         const index = state.cases.findIndex(c => c.id === action.payload.caseId);
         if (index !== -1) {
@@ -153,7 +150,6 @@ const casesSlice = createSlice({
         }
       })
 
-      // Create Report (Success -> Open Device Modal)
       .addCase(createReport.fulfilled, (state, action) => {
         const { caseId, report } = action.payload;
         const caseIndex = state.cases.findIndex(c => c.id === caseId);
@@ -163,7 +159,7 @@ const casesSlice = createSlice({
         }
         state.isNewReportModalOpen = false; 
         state.isDeviceSelectModalOpen = true; 
-        state.currentReport = report; 
+        state.currentReport = report;
       })
 
       .addCase(startTreatmentProcess.fulfilled, (state, action) => {

@@ -2,51 +2,51 @@ import http from "./httpService";
 
 // Patients
 export const fetchPatientsApi = () => {
-  return http.get("/doctor/patients");
+return http.get("/doctor/patients");
 };
 
 export const addPatientApi = (data) => {
-  return http.post("/doctor/patients", data);
+return http.post("/doctor/patients", data);
 };
 
 export const editPatientApi = (data) => {
-  return http.put("/doctor/patients", data);
+return http.put("/doctor/patients", data);
 };
 
 export const deletePatientApi = (patientId) => {
-  return http.delete(`/doctor/patients/${patientId}`);
+return http.delete(`/doctor/patients/${patientId}`);
 };
 
 // Appointments
 export const fetchAppointmentsApi = () => {
-  return http.get("/doctor/appointments");
+return http.get("/doctor/appointments");
 };
 
 export const createAppointmentApi = (data) => {
-  return http.post("/doctor/appointments", data);
+return http.post("/doctor/appointments", data);
 };
 
 export const updateAppointmentApi = (appointmentId, data) => {
-  return http.put(`/doctor/appointments/${appointmentId}`, data);
+return http.put(`/doctor/appointments/${appointmentId}`, data);
 };
 
 export const deleteAppointmentApi = (appointmentId) => {
-  return http.delete(`/doctor/appointments/${appointmentId}`);
+return http.delete(`/doctor/appointments/${appointmentId}`);
 };
 
 // Devices
 export const fetchDoctorDevicesApi = () => {
-  return http.get("/doctor/devices");
+return http.get("/doctor/devices");
 };
 
 // Doctor Profile
 export const fetchDoctorProfileApi = () => {
-  return http.get("/doctor/profile");
+return http.get("/doctor/profile");
 };
 
 // Capacity
 export const fetchCapacityApi = () => {
-  return http.get("/doctor/capacity");
+return http.get("/doctor/capacity");
 };
 
 // Cases
@@ -59,6 +59,7 @@ export const createCaseApi = (data) => {
 };
 
 export const updateCaseStatusApi = (data) => {
+    // Expects { case_id: id, status: newStatus }
     return http.put("/doctor/cases/status", data);
 };
 
@@ -66,13 +67,16 @@ export const deleteCaseApi = (caseId) => {
     return http.delete(`/doctor/cases/${caseId}`);
 };
 
+// Reports
 export const createReportApi = (caseId, data) => {
+    // data is expected to be FormData for multipart/form-data
     return http.post(`/doctor/cases/${caseId}/reports`, data, {
         headers: { 'Content-Type': 'multipart/form-data' },
     });
 };
 
 export const getReportImageApi = (reportId) => {
+    // Returns base64 image data
     return http.get(`/doctor/reports/${reportId}/image`);
 };
 

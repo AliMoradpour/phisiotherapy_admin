@@ -1,14 +1,13 @@
 import PatientInfo from "./_components/PatientInfo";
-import TreatmentFlow from "./_components/TreatmentFlow"; 
+import TreatmentFlow from "./_components/TreatmentFlow";
 
 const PatientProfile = () => {
   return (
     <>
-           {" "}
       <div className="mb-12">
-                <PatientInfo />     {" "}
+        <PatientInfo />
       </div>
-      <TreatmentFlow />   {" "}
+      <TreatmentFlow />
     </>
   );
 };

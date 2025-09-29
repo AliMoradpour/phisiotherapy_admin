@@ -3,8 +3,6 @@ import { toast } from "react-toastify";
 import { FileText, Calendar, User, Image, Zap, Loader2 } from 'lucide-react';
 import axios from "axios";
 
-// This component is now responsible only for displaying the details of a single Report.
-// It reuses the aesthetic design of the old SessionUI details section.
 export default function ReportDetailsUI({ reportData }) {
   const [reportImages, setReportImages] = useState([]);
   const [imageLoading, setImageLoading] = useState(false);
@@ -14,13 +12,9 @@ export default function ReportDetailsUI({ reportData }) {
     if (!reportId) return;
     setImageLoading(true);
     try {
-        // Fetch the image data (which is base64 encoded)
-        // Endpoint: GET /doctor/reports/{report_id}/image
         const { data } = await axios.get(`/api/doctor/reports/${reportId}/image`);
         
-        // Check if data is a valid base64 string and prepend the mime type
         if (data) {
-             // Assuming the image is JPEG for simplicity; adjust mime type if necessary
              setReportImages([`data:image/jpeg;base64,${data}`]); 
         } else {
              setReportImages([]);
@@ -34,7 +28,6 @@ export default function ReportDetailsUI({ reportData }) {
   };
 
   useEffect(() => {
-    // Re-fetch images whenever the report ID changes
     if (reportData?.id) {
         fetchReportImages(reportData.id);
     } else {
@@ -71,7 +64,6 @@ export default function ReportDetailsUI({ reportData }) {
               <User className="w-5 h-5 text-gray-300 flex-shrink-0 mt-1" />
               <div className="ml-3">
                 <span className="text-gray-300 block text-sm">Recording Doctor:</span>
-                {/* Assuming doctor_name is provided in the report data from the backend */}
                 <span className="text-base font-medium">{report.doctor_name || 'N/A'}</span> 
               </div>
             </div>
