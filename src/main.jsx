@@ -18,6 +18,7 @@ import Patients from "./pages/patients/Patients.jsx";
 import { Bounce, ToastContainer } from "react-toastify";
 import PatientProfile from "./pages/patients/[patientId]/PatientProfile.jsx";
 import Setting from "./pages/setting/Setting.jsx";
+import PaymentResult from "./pages/subscription/_components/PaymentResult.jsx";
 
 const router = createBrowserRouter([
   {
@@ -35,6 +36,7 @@ const router = createBrowserRouter([
       { path: "patients/:patientId", element: <PatientProfile /> },
       { path: "devices", element: <Devices /> },
       { path: "subscription", element: <Subscription /> },
+      { path: "/payment/result", element: <PaymentResult /> },
       { path: "about-us", element: <AboutUs /> },
       { path: "setting", element: <Setting /> },
     ],
@@ -57,7 +59,7 @@ createRoot(document.getElementById("root")).render(
         theme="light"
         transition={Bounce}
       />
-        <RouterProvider router={router} />
+      <RouterProvider router={router} />
     </Provider>
   </StrictMode>
 );

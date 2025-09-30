@@ -6,7 +6,7 @@ import { specialtyOptions, availabilityOptions, experienceOptions } from "../con
 import Drawer from "../UI/Drawer";
 import { useDoctorPage, usePatientPage } from "../hooks/useLocationPage";
 import DoctorReassignmentModal from "./DoctorReassignmentModal";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { reassignAndDeleteDoctors } from "../redux/slices/adminSlice";
 import { toast } from "react-toastify";
 import SelectInput from "../UI/SelectInput";

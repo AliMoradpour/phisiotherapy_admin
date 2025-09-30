@@ -13,14 +13,10 @@ export const addDoctorApi = (data) => {
 export const updateDoctorApi = (doctorId, data) => {
   return http.put(`/admin/doctors/${doctorId}`, data);
 };
-
 export const deleteDoctorApi = (doctorId) => {
   return http.delete(`/admin/doctors/${doctorId}`);
 };
-
-// Reassign doctor data and delete doctors
 export const reassignAndDeleteDoctorsApi = (payload) => {
-  // payload should be { doctor_ids: [...], reassign_to_id: ... }
   return http.delete("/admin/doctors", { data: payload });
 };
 
@@ -28,7 +24,6 @@ export const reassignAndDeleteDoctorsApi = (payload) => {
 export const grantDevicePermissionApi = (doctorId, deviceId) => {
   return http.post(`/admin/doctors/${doctorId}/devices/${deviceId}/permission`);
 };
-
 export const revokeDevicePermissionApi = (doctorId, deviceId) => {
   return http.delete(`/admin/doctors/${doctorId}/devices/${deviceId}/permission`);
 };
@@ -53,4 +48,14 @@ export const getSubscriptionsApi = () => {
 };
 export const getSubscriptionsOffersApi = () => {
   return http.get("/admin/subscriptions/offers");
+};
+
+// ==== Payment (Sizpay Integration)
+export const createPaymentApi = (data) => {
+  // Requires { plan_id, clinic_id }
+  return http.post("/pay/create", data);
+};
+
+export const getSubscriptionStatusApi = (clinicId) => {
+  return http.get(`/pay/status/${clinicId}`);
 };

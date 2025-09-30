@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchSubscription } from "../../redux/slices/adminSlice";
 import { UserInfo } from "../../components/Header";
@@ -12,27 +12,52 @@ import { Link } from "react-router-dom";
 export default function AdminOverview() {
   const dispatch = useDispatch();
   const { subscription, subscriptionLoading, subscriptionError } = useSelector((state) => state.admin);
+  const hasFetchedRef = useRef(false);
 
   useEffect(() => {
-    dispatch(fetchSubscription());
-  }, [dispatch]);
+    // Only fetch once when component mounts
+    if (!hasFetchedRef.current && !subscription && !subscriptionLoading) {
+      dispatch(fetchSubscription());
+      hasFetchedRef.current = true;
+    }
+  }, [dispatch, subscription, subscriptionLoading]);
+
 
   if (subscriptionLoading) {
-    return <p className="text-center text-gray-500">Loading subscription...</p>;
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p className="text-center text-gray-500">Loading subscription...</p>
+      </div>
+    );
   }
+
   if (subscriptionError) {
-    return <p className="text-center text-red-500">Error: {subscriptionError}</p>;
-  }
-  if (!subscription) {
-    return <p className="text-center text-gray-500 animate-pulse">Loading Subscriptions</p>;
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p className="text-center text-red-500">Error: {subscriptionError}</p>
+      </div>
+    );
   }
 
-  const { total_capacity_minutes, remaining } = subscription;
-  const hoursProgress =
-    total_capacity_minutes > 0 ? Math.round((remaining / total_capacity_minutes) * 100) : 0;
+  if (!subscription || subscription.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p className="text-center text-gray-500 animate-pulse">Loading Subscriptions</p>
+      </div>
+    );
+  }
 
-  const remainingHours = Math.floor(remaining / 60);
-  const remainingDays = Math.floor(remainingHours / 24);
+  // Handle both array and object subscription data
+  const subscriptionData = Array.isArray(subscription) ? subscription[0] : subscription;
+  
+  // Safe access to subscription properties with defaults
+  const totalCapacityMinutes = Number(subscriptionData?.total_capacity_minutes) || 0;
+  const remaining = Number(subscriptionData?.remaining) || Number(subscriptionData?.remaining_minutes) || 0;
+  
+  // Safe calculations with fallback to 0
+  const hoursProgress = totalCapacityMinutes > 0 ? Math.round((remaining / totalCapacityMinutes) * 100) : 0;
+  const remainingHours = Math.floor(remaining / 60) || 0;
+  const remainingDays = Math.floor(remainingHours / 24) || 0;
 
   // Mocked values
   const deviceProgress = 20;

@@ -39,6 +39,10 @@ export const fetchDoctorDevicesApi = () => {
 return http.get("/doctor/devices");
 };
 
+export const fetchDoctorAllDevices = () => {
+return http.get("/doctor/devices/all");
+};
+
 // Doctor Profile
 export const fetchDoctorProfileApi = () => {
 return http.get("/doctor/profile");
@@ -67,12 +71,28 @@ export const deleteCaseApi = (caseId) => {
     return http.delete(`/doctor/cases/${caseId}`);
 };
 
-// Reports
 export const createReportApi = (caseId, data) => {
-    // data is expected to be FormData for multipart/form-data
-    return http.post(`/doctor/cases/${caseId}/reports`, data, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const isFormData = data instanceof FormData;
+    
+    console.log('=== createReportApi DEBUG ===');
+    console.log('Case ID:', caseId);
+    console.log('Data type:', isFormData ? 'FormData' : typeof data);
+    console.log('URL:', `/doctor/cases/${caseId}/reports`);
+    
+    if (isFormData) {
+        console.log('FormData contents:');
+        for (let [key, value] of data.entries()) {
+            console.log(`${key}:`, value);
+        }
+        
+        // For FormData, don't set Content-Type - let browser handle it
+        return http.post(`/doctor/cases/${caseId}/reports`, data);
+    } else {
+        // For JSON data, explicitly set Content-Type
+        return http.post(`/doctor/cases/${caseId}/reports`, data, {
+            headers: { 'Content-Type': 'application/json' },
+        });
+    }
 };
 
 export const getReportImageApi = (reportId) => {
