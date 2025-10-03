@@ -7,13 +7,19 @@ export const loginApi = ({ username, password }) => {
     password,
   });
 
-  return http.post("/auth/login", body, {
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-  });
+  return http
+    .post("/auth/login", body, {
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    })
+    .then(({ data }) => data);
+};
+
+export const registerClinicApi = (clinicData) => {
+  return http.post("/register/clinics", clinicData).then(({ data }) => data);
 };
 
 export const logoutApi = () => {
-  return http.post("/auth/logout");
+  return http.post("/auth/logout").then(({ data }) => data);
 };
 
 export const getProfileApi = () => {
@@ -21,6 +27,5 @@ export const getProfileApi = () => {
 };
 
 export const refreshTokenApi = () => {
-  return http.post("/auth/refresh", {}, { withCredentials: true });
+  return http.post("/auth/refresh", {}, { withCredentials: true }).then(({ data }) => data);
 };
-

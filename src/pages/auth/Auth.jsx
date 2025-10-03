@@ -270,22 +270,23 @@ export default function Auth() {
               </div>
 
               {/* Forgot Password Link */}
-              <div className="text-left">
+              <div className="flex items-center justify-between">
                 <Link to="/auth/recovery" className="text-xs text-gray-600 hover:text-blue-600 transition-colors">
                   Forgot Password?
                 </Link>
+                <Link to="/auth/register" className="text-xs text-gray-600 hover:text-blue-600 transition-colors">
+                  Create Account
+                </Link>
               </div>
 
-              {/* Error Message */}
-              {error && (
-                <div className="bg-red-100 border border-red-300 rounded-lg p-3 text-red-700 text-sm">{error}</div>
-              )}
+              {/* Powered By Text */}
+              <p className="text-xs text-center text-gray-500 mt-6 -mb-4">
+                Powered By{" "}
+                <Link to="https://partotaprayan.ir/" target="_blank" className="font-bold">
+                  Partotap Rayan
+                </Link>
+              </p>
             </div>
-
-            {/* Powered By Text */}
-            <p className="text-xs text-center text-gray-500 mt-6 -mb-4">
-              Powered By <span className="font-bold">Partotap Rayan</span>
-            </p>
           </form>
 
           {/* Submit Button */}
