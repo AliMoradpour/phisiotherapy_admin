@@ -37,19 +37,21 @@ export default function AboutUs() {
         {/* btns and copyright */}
         <div className="flex justify-between">
           <div className="flex gap-4">
-            <Button varient="outline">Contact us</Button>
+            <Button varient="outline">
+              <a href="mailto:Protop2010@gmail.com">Contact us</a>
+            </Button>
             <Button varient="primary">
               <a href="https://partotaprayan.ir/" target="_blank">
                 Visit Website
               </a>
             </Button>
           </div>
-          <p className="text-xs font-medium">Copyright 2025 ©  PartoTapRayan.com</p>
+          <p className="text-xs font-medium">Copyright 2025 © PartoTapRayan.com</p>
         </div>
 
         {/* Social media icon */}
         <div className="flex items-center gap-4">
-          <a href="#" target="_blank">
+          <a href="https://www.instagram.com/partotaprayan?igsh=MXV1b2IyOTVyYXp5dQ==" target="_blank">
             <svg width="20" height="20" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M2.5 16.2875V18.75C2.5 25 5 27.5 11.25 27.5H18.75C25 27.5 27.5 25 27.5 18.75V11.25C27.5 5 25 2.5 18.75 2.5H11.25C5 2.5 2.5 5 2.5 11.25"
@@ -74,7 +76,7 @@ export default function AboutUs() {
               />
             </svg>
           </a>
-          <a href="#" target="_blank">
+          <a href="mailto:Protop2010@gmail.com" target="_blank">
             <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M29.3337 17.307V20.667C29.3337 25.3337 26.667 27.3337 22.667 27.3337H9.33366C5.33366 27.3337 2.66699 25.3337 2.66699 20.667V11.3337C2.66699 6.66699 5.33366 4.66699 9.33366 4.66699H22.667C26.667 4.66699 29.3337 6.66699 29.3337 11.3337"
