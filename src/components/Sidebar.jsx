@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { sidebarTabs } from "../constant/index";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../redux/slices/authSlice";
@@ -19,9 +19,10 @@ export default function Sidebar() {
   return (
     <aside className="col-span-2 bg-black text-white py-8 h-screen w-full">
       {/* logo */}
-      <div className="w-full">
-        <img src="/assets/logo.png" alt="logo" className="w-14 lg:w-18 mx-auto" />
-      </div>
+      <Link to="/" className="w-full flex flex-col justify-center items-center">
+        <img src="/assets/logo.png" alt="logo" className="w-14 lg:w-18" />
+        <p className="font-bold text-xs text-[#4081BF]">PartoTopRayan</p>
+      </Link>
 
       {/* logout modal */}
       <Modal open={logoutModal} title="Are you sure?" size="sm" onClose={() => setLogoutModal(false)}>
@@ -44,9 +45,7 @@ export default function Sidebar() {
               <li key={tab.id}>
                 <NavLink
                   to={tab.url}
-                  className={({ isActive }) =>
-                    `flex items-center py-3 ${isActive ? "opacity-100" : "opacity-50"}`
-                  }>
+                  className={({ isActive }) => `flex items-center py-3 ${isActive ? "opacity-100" : "opacity-50"}`}>
                   {({ isActive }) => (
                     <>
                       <div className={`${isActive ? "visible" : "invisible"} absolute left-0`}>
