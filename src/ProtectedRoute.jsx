@@ -8,7 +8,6 @@ export default function ProtectedRoute({ children }) {
   const { username, isAuthChecked, isLoading, profileCheckInProgress } = useSelector((state) => state.auth);
 
   useEffect(() => {
-    console.log("ProtectedRoute: Checking auth status", { isAuthChecked, username }); // Debug
     if (!isAuthChecked && !profileCheckInProgress) {
       dispatch(checkAuthStatus());
     }
@@ -28,10 +27,8 @@ export default function ProtectedRoute({ children }) {
 
   // Redirect to login if not authenticated
   if (!username) {
-    console.log("ProtectedRoute: No username, redirecting to /auth"); // Debug
     return <Navigate to="/auth" replace />;
   }
 
-  console.log("ProtectedRoute: User authenticated, rendering children"); // Debug
   return children;
 }

@@ -3,17 +3,16 @@ import { loginApi, logoutApi, getProfileApi, refreshTokenApi, registerClinicApi 
 
 // Initial State
 const initialState = {
-  // Auth state
   isLoading: false,
   username: null,
   role: null,
   accessToken: null,
   clinicId: null,
+  doctorId: null,
   error: null,
   isAuthChecked: false,
   profileCheckInProgress: false,
 
-  // Registration state
   registration: {
     isLoading: false,
     error: null,
@@ -22,18 +21,27 @@ const initialState = {
 };
 
 // Async Thunks
-export const login = createAsyncThunk("auth/login", async ({ username, password }, { rejectWithValue }) => {
+export const login = createAsyncThunk("auth/login", async ({ username, password }, { rejectWithValue, dispatch }) => {
   try {
     const res = await loginApi({ username, password });
-    console.log("Login response:", res); // Debug log
 
-    return {
-      username,
-      role: res.role,
-      accessToken: res.access_token,
-    };
+    try {
+      const profile = await dispatch(fetchUserProfile()).unwrap();
+      return {
+        username,
+        role: res.role,
+        accessToken: res.access_token,
+        clinicId: profile.clinic_id,
+        doctorId: profile.doctor_id,
+      };
+    } catch (profileError) {
+      return {
+        username,
+        role: res.role,
+        accessToken: res.access_token,
+      };
+    }
   } catch (err) {
-    console.error("Login error:", err); // Debug log
     return rejectWithValue(err.response?.data?.detail || "Login failed");
   }
 });
@@ -46,16 +54,21 @@ export const logout = createAsyncThunk("auth/logout", async (_, { rejectWithValu
   }
 });
 
+export const fetchUserProfile = createAsyncThunk("auth/fetchUserProfile", async (_, { rejectWithValue }) => {
+  try {
+    const response = await getProfileApi();
+    return response;
+  } catch (error) {
+    return rejectWithValue(error.response?.data?.detail || "Failed to fetch profile");
+  }
+});
+
 export const checkAuthStatus = createAsyncThunk("auth/checkAuthStatus", async (_, { rejectWithValue }) => {
   try {
-    const res = await getProfileApi();
-    return {
-      username: res.username,
-      role: res.role,
-      clinicId: res.clinic_id,
-    };
-  } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Not authenticated");
+    const response = await getProfileApi();
+    return response;
+  } catch (error) {
+    return rejectWithValue(error.response?.data?.detail || "Auth check failed");
   }
 });
 
@@ -72,12 +85,9 @@ export const refreshToken = createAsyncThunk("auth/refreshToken", async (_, { re
 
 export const registerClinic = createAsyncThunk("auth/registerClinic", async (clinicData, { rejectWithValue }) => {
   try {
-    console.log("Sending registration data:", clinicData); // Debug log
     const res = await registerClinicApi(clinicData);
-    console.log("Registration response:", res); // Debug log
     return res;
   } catch (err) {
-    console.error("Registration error:", err); // Debug log
     const errorMessage = err.response?.data?.detail || err.response?.data?.message || "Registration failed";
     return rejectWithValue(errorMessage);
   }
@@ -115,6 +125,8 @@ const authSlice = createSlice({
         state.username = action.payload.username;
         state.role = action.payload.role;
         state.accessToken = action.payload.accessToken;
+        state.clinicId = action.payload.clinicId || null;
+        state.doctorId = action.payload.doctorId || null;
         state.isAuthChecked = true;
         state.error = null;
       })
@@ -125,6 +137,7 @@ const authSlice = createSlice({
         state.role = null;
         state.accessToken = null;
         state.clinicId = null;
+        state.doctorId = null;
         state.isAuthChecked = true;
       })
 
@@ -143,29 +156,43 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
 
+      // Fetch User Profile
+      .addCase(fetchUserProfile.pending, (state) => {
+        state.profileCheckInProgress = true;
+      })
+      .addCase(fetchUserProfile.fulfilled, (state, action) => {
+        state.profileCheckInProgress = false;
+        state.clinicId = action.payload.clinic_id;
+        state.doctorId = action.payload.doctor_id;
+        state.username = action.payload.username || state.username;
+        state.role = action.payload.role || state.role;
+      })
+      .addCase(fetchUserProfile.rejected, (state, action) => {
+        state.profileCheckInProgress = false;
+        state.error = action.payload;
+      })
+
       // Check Auth Status
       .addCase(checkAuthStatus.pending, (state) => {
-        state.isLoading = true;
         state.profileCheckInProgress = true;
       })
       .addCase(checkAuthStatus.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.username = action.payload.username;
-        state.role = action.payload.role;
-        state.clinicId = action.payload.clinicId;
         state.isAuthChecked = true;
         state.profileCheckInProgress = false;
-        state.error = null;
+        state.username = action.payload.username;
+        state.clinicId = action.payload.clinic_id;
+        state.doctorId = action.payload.doctor_id;
+        state.role = action.payload.role;
       })
       .addCase(checkAuthStatus.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.payload;
+        state.isAuthChecked = true;
+        state.profileCheckInProgress = false;
         state.username = null;
         state.role = null;
         state.accessToken = null;
         state.clinicId = null;
-        state.isAuthChecked = true;
-        state.profileCheckInProgress = false;
+        state.doctorId = null;
+        state.error = action.payload;
       })
 
       // Refresh Token
@@ -178,6 +205,7 @@ const authSlice = createSlice({
         state.role = null;
         state.accessToken = null;
         state.clinicId = null;
+        state.doctorId = null;
         state.isAuthChecked = false;
         state.profileCheckInProgress = false;
       })

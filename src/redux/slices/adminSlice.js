@@ -13,7 +13,6 @@ const initialState = {
   subscriptionLoading: false,
   subscriptionError: null,
 
-  // Payment flow state (remove clinicId from here)
   paymentRedirect: null,
   subscriptionDetails: null,
   paymentLoading: false,
@@ -200,6 +199,26 @@ export const fetchSubscriptionOffers = createAsyncThunk(
 
 // ====================== Payment Thunks ======================
 
+export const createPayment = createAsyncThunk("admin/createPayment", async (paymentData, { rejectWithValue }) => {
+  try {
+    const { data } = await api.createPaymentApi(paymentData);
+    return data;
+  } catch (error) {
+    const errorResponse = {
+      status: error.response?.status,
+      message:
+        error.response?.status === 409
+          ? "You already have an active subscription. Please wait for it to expire before purchasing a new one."
+          : error.response?.data?.message || error.response?.data?.detail || error.message || "Payment creation failed",
+      detail: error.response?.data?.detail,
+      data: error.response?.data,
+    };
+
+    console.error("Payment creation error:", errorResponse);
+    return rejectWithValue(errorResponse);
+  }
+});
+
 export const checkCurrentSubscription = createAsyncThunk(
   "admin/checkCurrentSubscription",
   async (_, { getState, rejectWithValue }) => {
@@ -214,26 +233,14 @@ export const checkCurrentSubscription = createAsyncThunk(
       const { data } = await api.getSubscriptionStatusApi(clinicId);
       return data;
     } catch (error) {
-      if (error.response?.status === 500) {
-        console.warn("Subscription status endpoint is currently unavailable");
-        return null;
-      }
-      if (error.response?.status === 404) {
-        return null;
+      if (error.response?.status === 404 || error.response?.status === 500) {
+        return null; // No active subscription
       }
       return rejectWithValue(error.response?.data?.message || "Failed to check subscription");
     }
   }
 );
 
-export const createPayment = createAsyncThunk("admin/createPayment", async (paymentData, { rejectWithValue }) => {
-  try {
-    const { data } = await api.createPaymentApi(paymentData);
-    return data;
-  } catch (error) {
-    return rejectWithValue(error);
-  }
-});
 export const fetchSubscriptionStatus = createAsyncThunk(
   "admin/fetchSubscriptionStatus",
   async (_, { getState, rejectWithValue }) => {
@@ -268,17 +275,22 @@ const adminSlice = createSlice({
     setDeleteError: (state, action) => {
       state.deleteError = action.payload;
     },
-    setPaymentRedirect: (state, action) => {
-      state.paymentRedirect = action.payload;
-    },
-    clearPaymentRedirect: (state) => {
-      state.paymentRedirect = null;
-    },
-    clearPaymentError: (state) => {
-      state.paymentError = null;
-    },
-    setClinicId: (state, action) => {
-      state.clinicId = action.payload;
+    reducers: {
+      clearError: (state) => {
+        state.error = null;
+        state.deleteError = null;
+        state.subscriptionError = null;
+        state.paymentError = null;
+      },
+      setDeleteError: (state, action) => {
+        state.deleteError = action.payload;
+      },
+      clearPaymentRedirect: (state) => {
+        state.paymentRedirect = null;
+      },
+      clearPaymentError: (state) => {
+        state.paymentError = null;
+      },
     },
   },
   extraReducers: (builder) => {
@@ -421,7 +433,8 @@ const adminSlice = createSlice({
       })
       .addCase(createPayment.fulfilled, (state, action) => {
         state.paymentLoading = false;
-        state.paymentRedirect = action.payload;
+        state.currentSubscription = action.payload;
+        state.subscription = action.payload;
       })
       .addCase(createPayment.rejected, (state, action) => {
         state.paymentLoading = false;
@@ -445,12 +458,11 @@ const adminSlice = createSlice({
       .addCase(checkCurrentSubscription.rejected, (state, action) => {
         state.currentSubscriptionLoading = false;
         state.currentSubscriptionError = action.payload;
-        state.currentSubscription = null; // No active subscription
+        state.currentSubscription = null;
       });
   },
 });
 
-export const { clearError, setDeleteError, setPaymentRedirect, clearPaymentError, clearPaymentRedirect, setClinicId } =
-  adminSlice.actions;
+export const { clearError, setDeleteError, clearPaymentError, clearPaymentRedirect } = adminSlice.actions;
 
 export default adminSlice.reducer;
