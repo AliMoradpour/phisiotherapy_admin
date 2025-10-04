@@ -113,7 +113,7 @@ export default function TopMenu({
         {/* Title & Delete Button */}
         <div className="flex items-center gap-4">
           <h2 className="text-xl font-bold">{pageTitle}</h2>
-          {selectedCount > 0 && (
+          {selectedCount > 0 || !isPatientPage && (
             <DeleteButton selectedCount={selectedCount} onClick={handleDeleteButtonClick} entityType={entityType} />
           )}
         </div>

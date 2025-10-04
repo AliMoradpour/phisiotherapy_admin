@@ -1,25 +1,44 @@
 import { useNavigate } from "react-router-dom";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
+
+// Components
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
-import { usePatientPage } from "../hooks/useLocationPage";
-import { toast } from "react-toastify";
+
+// Redux
 import { deletePatient } from "../redux/slices/doctorSlice";
 
-export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgSrc, pain, lastApp, isCanceled }) {
+// Hooks
+import { usePatientPage } from "../hooks/useLocationPage";
+
+export default function Patient({ 
+  id, 
+  name, 
+  isChecked, 
+  handleCheck, 
+  patUrl, 
+  imgSrc, 
+  pain, 
+  lastApp, 
+  isCanceled 
+}) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const isPatientPage = usePatientPage();
 
+  // Modal and dropdown states
   const [deletePatientModal, setDeletePatientModal] = useState(false);
-
   const [showDropdown, setShowDropdown] = useState(false);
+
+  // Refs for click outside detection
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
 
+  // ====================== EFFECTS ======================
   useEffect(() => {
-    function handleClickOutside(event) {
+    const handleClickOutside = (event) => {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target) &&
@@ -28,33 +47,42 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
       ) {
         setShowDropdown(false);
       }
-    }
+    };
 
     document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleActionClick = () => {
-    setShowDropdown(!showDropdown);
-  };
+  // ====================== HANDLERS ======================
+  const handleCheckboxChange = useCallback((e) => {
+    e.stopPropagation(); // ✅ Prevent event bubbling
+    handleCheck(id); // ✅ Call parent handler with ID
+  }, [id, handleCheck]);
 
-  const handleDeleteClick = async (patientId) => {
+  const handleActionClick = useCallback(() => {
+    setShowDropdown((prev) => !prev);
+  }, []);
+
+  const handleDeleteClick = useCallback(async () => {
     try {
-      await dispatch(deletePatient(patientId)).unwrap();
+      await dispatch(deletePatient(id)).unwrap();
       toast.success("Patient deleted successfully");
       setDeletePatientModal(false);
       setShowDropdown(false);
     } catch (err) {
-      toast.error(err.message || err || "Failed to delete patient");
+      toast.error(err?.message || "Failed to delete patient");
     }
-  };
+  }, [dispatch, id]);
 
+  const handleNavigateToDetails = useCallback(() => {
+    navigate(patUrl);
+  }, [navigate, patUrl]);
+
+  // ====================== RENDER ======================
   return (
-    <div>
+    <>
       <div
-        className={`w-full grid grid-cols-11 items-center gap-4 my-2 py-3 px-2 rounded-lg ${
+        className={`w-full grid grid-cols-11 items-center gap-4 my-2 py-3 px-2 rounded-lg transition-colors ${
           isChecked ? "text-white bg-black" : "bg-white text-black"
         }`}>
         {/* Checkbox - 1 column */}
@@ -63,72 +91,41 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
             type="checkbox"
             className="w-3.5 cursor-pointer accent-gray-400"
             checked={isChecked}
-            onChange={handleCheck}
+            onChange={handleCheckboxChange}
+            onClick={(e) => e.stopPropagation()} // ✅ Extra safety
           />
         </div>
 
-        {/* Patient profile & name - 4 columns */}
+        {/* Patient profile & name - 3 columns */}
         <div className="col-span-3 flex items-center gap-3">
-          <img src={imgSrc} alt="patient Image" className="w-10 h-10 rounded-full flex-shrink-0 object-cover" />
+          <img 
+            src={imgSrc} 
+            alt={`${name} profile`} 
+            className="w-10 h-10 rounded-full flex-shrink-0 object-cover" 
+          />
           <p className="text-sm font-bold truncate">{name}</p>
         </div>
-        {/* space */}
+
+        {/* Spacer - 1 column */}
         <div className="col-span-1"></div>
 
-        {/* Appointment Situation */}
+        {/* Appointment Situation - 3 columns */}
         <div className="col-span-3">
-          <div className={`text-xs ${isCanceled ? "text-red-500" : " text-green-500"}`}>
-            {isCanceled ? "Canceled Appointment" : <span>Appointment Time: {lastApp ? lastApp[0] : "ـــــ"}</span>}
+          <div className={`text-xs ${isCanceled ? "text-red-500" : "text-green-500"}`}>
+            {isCanceled ? (
+              "Canceled Appointment"
+            ) : (
+              <span>Appointment Time: {lastApp?.[0] || "ـــــ"}</span>
+            )}
           </div>
         </div>
 
-        {/* pain */}
+        {/* Pain - 2 columns */}
         <div className="col-span-2">
-          <p className="text-xs border px-2 py-1 inline-flex rounded-lg">{pain ? pain : "unknown"}</p>
+          <p className="text-xs border px-2 py-1 inline-flex rounded-lg">
+            {pain || "unknown"}
+          </p>
         </div>
-
-        {/* === Modals === */}
-        <Modal open={deletePatientModal} onClose={() => setDeletePatientModal(false)}>
-          <div className="w-full flex flex-col gap-6 items-center">
-            <div className="border-3 p-4 rounded-full">
-              <svg width="84" height="84" viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M73.7451 18.305C68.1101 17.745 62.4751 17.325 56.8051 17.01V16.975L56.0351 12.425C55.5101 9.205 54.7401 4.375 46.5501 4.375H37.3801C29.2251 4.375 28.4551 8.995 27.8951 12.39L27.1601 16.87C23.9051 17.08 20.6501 17.29 17.3951 17.605L10.2551 18.305C8.78506 18.445 7.73506 19.74 7.87506 21.175C8.01506 22.61 9.27506 23.66 10.7451 23.52L17.8851 22.82C36.2251 21 54.7051 21.7 73.2551 23.555C73.3601 23.555 73.4301 23.555 73.5351 23.555C74.8651 23.555 76.0201 22.54 76.1601 21.175C76.2651 19.74 75.2151 18.445 73.7451 18.305Z"
-                  fill="#121212"
-                />
-                <path
-                  opacity="0.3991"
-                  d="M67.3051 28.49C66.4651 27.615 65.3101 27.125 64.1201 27.125H19.8801C18.6901 27.125 17.5001 27.615 16.6951 28.49C15.8901 29.365 15.4351 30.555 15.5051 31.78L17.6751 67.69C18.0601 73.01 18.5501 79.66 30.7651 79.66H53.2351C65.4501 79.66 65.9401 73.045 66.3251 67.69L68.4951 31.815C68.5651 30.555 68.1101 29.365 67.3051 28.49Z"
-                  fill="#121212"
-                />
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M33.53 59.5C33.53 58.0503 34.7053 56.875 36.155 56.875H47.81C49.2598 56.875 50.435 58.0503 50.435 59.5C50.435 60.9497 49.2598 62.125 47.81 62.125H36.155C34.7053 62.125 33.53 60.9497 33.53 59.5Z"
-                  fill="#121212"
-                />
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M30.625 45.5C30.625 44.0503 31.8003 42.875 33.25 42.875H50.75C52.1997 42.875 53.375 44.0503 53.375 45.5C53.375 46.9497 52.1997 48.125 50.75 48.125H33.25C31.8003 48.125 30.625 46.9497 30.625 45.5Z"
-                  fill="#121212"
-                />
-              </svg>
-            </div>
-            <div>
-              <h5 className="font-semibold text-lg">You Want To Delete Patient "{name}"</h5>
-              <p className="font-light text-sm">Are you sure?</p>
-            </div>
-            <div className="flex gap-4">
-              <Button varient="outline" onClick={() => setDeletePatientModal(false)} className="!px-2 !py-1.5">
-                Cancel
-              </Button>
-              <Button varient="primary" className="bg-red-500 text-white" onClick={() => handleDeleteClick(id)}>
-                Delete
-              </Button>
-            </div>
-          </div>
-        </Modal>
 
         {/* Action Button - 1 column */}
         <div className="col-span-1 flex justify-center relative">
@@ -138,14 +135,17 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
                 ref={buttonRef}
                 type="button"
                 onClick={handleActionClick}
-                className="rounded-full p-1.5 hover:bg-gray-200 cursor-pointer transition-colors">
+                className={`rounded-full p-1.5 cursor-pointer transition-colors ${
+                  isChecked ? "text-white hover:bg-gray-600" : "text-gray-700 hover:bg-gray-200"
+                }`}
+                aria-label="More options"
+                aria-expanded={showDropdown}>
                 <svg
                   width="22"
                   height="22"
                   viewBox="0 0 24 24"
                   fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className={isChecked ? "text-white" : "text-gray-700"}>
+                  xmlns="http://www.w3.org/2000/svg">
                   <path
                     d="M12 22.75C6.07 22.75 1.25 17.93 1.25 12C1.25 6.07 6.07 1.25 12 1.25C17.93 1.25 22.75 6.07 22.75 12C22.75 17.93 17.93 22.75 12 22.75ZM12 2.75C6.9 2.75 2.75 6.9 2.75 12C2.75 17.1 6.9 21.25 12 21.25C17.1 21.25 21.25 17.1 21.25 12C21.25 6.9 17.1 2.75 12 2.75Z"
                     fill="currentColor"
@@ -165,16 +165,18 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
                 </svg>
               </button>
 
-              {/* Action Box */}
+              {/* Action Dropdown */}
               {showDropdown && (
                 <div
                   ref={dropdownRef}
-                  className="absolute right-10 top-7 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg px-1 py-2 z-50 min-w-[200px]">
+                  className="absolute right-10 top-7 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg px-1 py-2 z-50 min-w-[200px]"
+                  role="menu">
                   <div className="flex flex-col gap-1">
                     <Button
-                      className="flex items-center gap-1 text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200"
-                      onClick={() => navigate(patUrl)}>
-                      <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      className="flex items-center gap-2 text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 justify-start"
+                      onClick={handleNavigateToDetails}
+                      role="menuitem">
+                      <svg width="18" height="18" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M10 7.27539V11.3004" stroke="#171717" strokeLinecap="round" strokeLinejoin="round" />
                         <path
                           d="M3.5334 5.66706C3.5334 4.78372 4.2584 4.05872 5.14173 4.05872H6.5834C6.91673 4.05872 7.3834 3.88372 7.6334 3.67539L8.95006 2.55039C9.5334 2.05872 10.4751 2.05872 11.0417 2.55039L12.3584 3.67539C12.6084 3.88372 13.0834 4.05872 13.4167 4.05872H14.8334C15.7167 4.05872 16.4417 4.78372 16.4417 5.66706V7.08372C16.4417 7.41706 16.6167 7.88372 16.8251 8.13372L17.9501 9.45039C18.4417 10.0337 18.4417 10.9754 17.9501 11.5421L16.8251 12.8587C16.6167 13.1087 16.4417 13.5754 16.4417 13.9087V15.3254C16.4417 16.2087 15.7167 16.9337 14.8334 16.9337H13.4167C13.0834 16.9337 12.6167 17.1087 12.3667 17.3171L11.0501 18.4421C10.4667 18.9337 9.52506 18.9337 8.9584 18.4421L7.64173 17.3171C7.39173 17.1087 6.91673 16.9337 6.59173 16.9337H5.14173C4.2584 16.9337 3.5334 16.2087 3.5334 15.3254V13.9004C3.5334 13.5754 3.36673 13.1004 3.1584 12.8587L2.0334 11.5337C1.55007 10.9587 1.55007 10.0254 2.0334 9.45039L2.50007 8.90039"
@@ -193,9 +195,10 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
                     </Button>
 
                     <Button
-                      className="flex items-center gap-1 text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200"
-                      onClick={() => setDeletePatientModal(true)}>
-                      <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      className="flex items-center gap-2 text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 justify-start"
+                      onClick={() => setDeletePatientModal(true)}
+                      role="menuitem">
+                      <svg width="18" height="18" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                           d="M1.66675 11.3753V13.0003C1.66675 17.167 3.33341 18.8337 7.50008 18.8337H12.5001C16.6667 18.8337 18.3334 17.167 18.3334 13.0003V8.00033C18.3334 3.83366 16.6667 2.16699 12.5001 2.16699H7.50008C3.33341 2.16699 1.66675 3.83366 1.66675 8.00033"
                           stroke="currentColor"
@@ -231,9 +234,10 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
             <button
               type="button"
               onClick={() => navigate(`/patients/${id}`)}
-              className={`rounded-full p-1.5 hover:bg-gray-200 cursor-pointer ${
-                isChecked ? "bg-gray-500" : "bg-gray-300"
-              }`}>
+              className={`rounded-full p-1.5 cursor-pointer transition-colors ${
+                isChecked ? "bg-gray-500 hover:bg-gray-600" : "bg-gray-300 hover:bg-gray-400"
+              }`}
+              aria-label="View patient details">
               <svg width="20" height="20" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
                   opacity="0.4"
@@ -249,6 +253,34 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
           )}
         </div>
       </div>
-    </div>
+
+      {/* Delete Confirmation Modal */}
+      <Modal open={deletePatientModal} onClose={() => setDeletePatientModal(false)} title="Delete Patient" size="md">
+        <div className="w-full flex flex-col gap-6 items-center p-4">
+          <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center">
+            <svg className="w-8 h-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              />
+            </svg>
+          </div>
+          <div className="text-center">
+            <h5 className="font-semibold text-lg text-gray-900 mb-2">Delete Patient "{name}"</h5>
+            <p className="text-sm text-gray-600">Are you sure you want to delete this patient? This action cannot be undone.</p>
+          </div>
+          <div className="flex gap-4">
+            <Button varient="secondary" onClick={() => setDeletePatientModal(false)} className="!px-4 !py-2">
+              Cancel
+            </Button>
+            <Button varient="danger" className="bg-red-600 hover:bg-red-700 text-white !px-4 !py-2" onClick={handleDeleteClick}>
+              Delete Patient
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </>
   );
 }
