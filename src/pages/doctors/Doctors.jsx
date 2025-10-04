@@ -26,7 +26,7 @@ import {
 } from "../../redux/slices/adminSlice";
 
 // Utils
-import fixProfilePhoto from "../../hooks/usePhotoFormat";
+import fixProfilePhoto from "../../utils/fixProfilePhoto";
 
 // ====================== CONSTANTS ======================
 const DOCTOR_SCHEMA = yup.object({

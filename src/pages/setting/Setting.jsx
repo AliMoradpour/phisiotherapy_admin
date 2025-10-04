@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchCapacity, fetchDoctorProfile } from "../../redux/slices/doctorSlice";
 
 import DashedHr from "../../UI/DashedHr";
-import fixProfilePhoto from "../../hooks/usePhotoFormat";
+import fixProfilePhoto from "../../utils/fixProfilePhoto";
 
 export default function Setting() {
   const dispatch = useDispatch();

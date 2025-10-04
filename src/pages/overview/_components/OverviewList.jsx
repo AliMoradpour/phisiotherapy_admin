@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchAllDoctors } from "../../../redux/slices/adminSlice";
 import { fetchAllPatients } from "../../../redux/slices/doctorSlice";
-import fixProfilePhoto from "../../../hooks/usePhotoFormat";
+import fixProfilePhoto from "../../../utils/fixProfilePhoto";
 
 export default function OverviewList() {
   const dispatch = useDispatch();
