@@ -1,6 +1,6 @@
 import http from "./httpService";
 
-// ==== Doctors (keep as is)
+// ==== Doctors
 export const getAllDoctorsApi = () => {
   return http.get("/admin/doctors").then((data) => data);
 };

@@ -1,8 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import { toast } from "react-toastify";
+
+// Components
 import TopMenu from "../../components/TopMenu";
 import Modal from "../../UI/Modal";
 import Button from "../../UI/Button";
@@ -11,6 +14,9 @@ import Doctor from "../../components/Doctor";
 import TextInput from "../../UI/TextInput";
 import TableTitle from "../../UI/TableTitle";
 import DoctorReassignmentModal from "../../components/DoctorReassignmentModal";
+import ImageUpload from "../../components/ImageUpload";
+
+// Redux
 import {
   fetchAllDoctors,
   fetchAllDevices,
@@ -18,208 +24,231 @@ import {
   reassignAndDeleteDoctors,
   clearError,
 } from "../../redux/slices/adminSlice";
-import { toast } from "react-toastify";
+
+// Utils
 import fixProfilePhoto from "../../hooks/usePhotoFormat";
 
-const schema = yup.object({
-  name: yup.string().required("First name is required"),
-  lastname: yup.string().required("Last name is required"),
+// ====================== CONSTANTS ======================
+const DOCTOR_SCHEMA = yup.object({
+  name: yup.string().required("First name is required").trim(),
+  lastname: yup.string().required("Last name is required").trim(),
   social_security_number: yup
     .string()
     .required("SSN is required")
     .matches(/^\d{10}$/, "SSN must be 10 digits"),
-  specialization: yup.string().required("Specialization is required"),
+  specialization: yup.string().required("Specialization is required").trim(),
   phone_number_office: yup
     .string()
     .required("Office phone is required")
     .matches(/^(\+98|0)?9\d{9}$/, "Phone number not valid"),
-  username: yup.string().required("Username is required"),
-  password: yup.string().required("Password is required").min(8),
+  username: yup.string().required("Username is required").trim(),
+  password: yup.string().required("Password is required").min(8, "Password must be at least 8 characters"),
   profile_photo: yup.string().optional(),
 });
 
-// Image Upload Component
-const ImageUpload = ({ onImageChange, currentImage, error, onUploadProgress }) => {
-  const [dragActive, setDragActive] = useState(false);
-  const [preview, setPreview] = useState(currentImage || null);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [isUploading, setIsUploading] = useState(false);
+const DEFAULT_LIMIT = 100;
 
-  const handleDrag = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
-    }
-  };
+// ====================== SUB COMPONENTS ======================
+const LoadingState = () => (
+  <div className="flex items-center justify-center py-12">
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+    <span className="ml-3 text-gray-600">Loading doctors...</span>
+  </div>
+);
 
-  const handleDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFile(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleChange = (e) => {
-    e.preventDefault();
-    if (e.target.files && e.target.files[0]) {
-      handleFile(e.target.files[0]);
-    }
-  };
-
-  const simulateProgress = () => {
-    setUploadProgress(0);
-    setIsUploading(true);
-    onUploadProgress(true);
-
-    const interval = setInterval(() => {
-      setUploadProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setTimeout(() => {
-            setIsUploading(false);
-            onUploadProgress(false);
-          }, 300);
-          return 100;
-        }
-        return prev + 10;
-      });
-    }, 50);
-  };
-
-  const handleFile = (file) => {
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image size should be less than 5MB");
-      return;
-    }
-
-    simulateProgress();
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const base64 = e.target.result;
-      setPreview(base64);
-      onImageChange(base64);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const removeImage = () => {
-    setPreview(null);
-    setUploadProgress(0);
-    setIsUploading(false);
-    onImageChange("");
-    onUploadProgress(false);
-  };
-
-  return (
-    <div className="space-y-2">
-      <label className="block text-sm font-medium text-gray-700">Profile Photo</label>
-
-      {preview ? (
-        <div className="relative">
-          <div className="w-full h-32 rounded-xl border-2 border-gray-300 overflow-hidden bg-gray-50 flex items-center justify-center">
-            <img src={preview} alt="Profile preview" className="w-full h-full object-cover" />
-          </div>
-          {!isUploading && (
-            <button
-              type="button"
-              onClick={removeImage}
-              className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition-colors">
-              ×
-            </button>
-          )}
-
-          {/* Progress overlay */}
-          {isUploading && (
-            <div className="absolute inset-0 bg-black bg-opacity-50 rounded-xl flex items-center justify-center">
-              <div className="bg-white rounded-lg p-4 w-48">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-700">Uploading...</span>
-                  <span className="text-sm text-gray-500">{uploadProgress}%</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div
-                    className="bg-blue-500 h-2 rounded-full transition-all duration-300 ease-out"
-                    style={{ width: `${uploadProgress}%` }}></div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div
-          className={`relative w-full h-32 rounded-xl border-2 border-dashed transition-colors ${
-            dragActive ? "border-blue-400 bg-blue-50" : "border-gray-300 hover:border-gray-400"
-          } bg-gray-50 flex flex-col items-center justify-center cursor-pointer`}
-          onDragEnter={handleDrag}
-          onDragLeave={handleDrag}
-          onDragOver={handleDrag}
-          onDrop={handleDrop}
-          onClick={() => document.getElementById("fileInput").click()}>
-          <input id="fileInput" type="file" accept="image/*" onChange={handleChange} className="hidden" />
-
-          <svg className="w-8 h-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-            />
-          </svg>
-
-          <div className="text-center">
-            <p className="text-sm text-gray-600 font-medium">Drop an image here or click to browse</p>
-            <p className="text-xs text-gray-500 mt-1">PNG, JPG up to 5MB</p>
-          </div>
-        </div>
-      )}
-
-      {error && <p className="text-sm text-red-600">{error}</p>}
+const ErrorState = ({ message }) => (
+  <div className="flex items-center justify-center py-12">
+    <div className="text-red-500 text-center">
+      <svg className="w-12 h-12 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+      <p>{message}</p>
     </div>
-  );
-};
+  </div>
+);
 
+const EmptyState = ({ searchTerm }) => (
+  <div className="text-center py-12 text-gray-500">
+    <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+      />
+    </svg>
+    <p className="text-lg font-medium">
+      {searchTerm ? `No doctors found matching "${searchTerm}"` : "No doctors available"}
+    </p>
+    {!searchTerm && <p className="text-sm mt-2">Click "Add Doctor" to create your first doctor profile</p>}
+  </div>
+);
+
+const DeleteConfirmationModal = ({ isOpen, onClose, selectedCount, onConfirm }) => (
+  <Modal open={isOpen} onClose={onClose} title="Delete Doctors" size="md">
+    <div className="p-6 text-center">
+      <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-4">
+        <svg className="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z"
+          />
+        </svg>
+      </div>
+      <h3 className="text-lg font-medium text-gray-900 mb-2">
+        Delete {selectedCount} Doctor{selectedCount > 1 ? "s" : ""}
+      </h3>
+      <p className="text-sm text-gray-500 mb-6">
+        You are about to delete {selectedCount} doctor{selectedCount > 1 ? "s" : ""}. Their data will need to be
+        reassigned to another doctor before deletion.
+      </p>
+      <div className="flex justify-center gap-4">
+        <Button varient="secondary" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button varient="danger" onClick={onConfirm}>
+          Continue to Reassignment
+        </Button>
+      </div>
+    </div>
+  </Modal>
+);
+
+const AddDoctorForm = ({
+  onSubmit,
+  onCancel,
+  isLoading,
+  isImageUploading,
+  register,
+  errors,
+  handleImageChange,
+  handleImageUploadProgress,
+  profileImage,
+}) => (
+  <form onSubmit={onSubmit} className="px-5 space-y-4">
+    <ImageUpload
+      onImageChange={handleImageChange}
+      currentImage={profileImage}
+      error={errors.profile_photo}
+      onUploadProgress={handleImageUploadProgress}
+    />
+
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <TextInput
+        label="First Name"
+        name="name"
+        register={register}
+        error={errors.name}
+        placeholder="Enter first name"
+      />
+      <TextInput
+        label="Last Name"
+        name="lastname"
+        register={register}
+        error={errors.lastname}
+        placeholder="Enter last name"
+      />
+    </div>
+
+    <TextInput
+      label="Social Security Number"
+      name="social_security_number"
+      register={register}
+      error={errors.social_security_number}
+      placeholder="10 digits"
+    />
+
+    <TextInput
+      label="Specialization"
+      name="specialization"
+      register={register}
+      error={errors.specialization}
+      placeholder="e.g., Cardiologist"
+    />
+
+    <TextInput
+      label="Office Phone"
+      name="phone_number_office"
+      register={register}
+      error={errors.phone_number_office}
+      placeholder="09123456789"
+    />
+
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <TextInput
+        label="Username"
+        name="username"
+        register={register}
+        error={errors.username}
+        placeholder="Choose username"
+      />
+      <TextInput
+        type="password"
+        label="Password"
+        name="password"
+        register={register}
+        error={errors.password}
+        placeholder="Min 8 characters"
+      />
+    </div>
+
+    <div className="flex justify-end gap-3 pt-4 border-t sticky bottom-0 bg-white">
+      <Button type="button" varient="secondary" onClick={onCancel} disabled={isLoading}>
+        Cancel
+      </Button>
+      <Button type="submit" varient="primary" disabled={isLoading || isImageUploading}>
+        {isLoading ? (
+          <div className="flex items-center">
+            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+            <span>Adding...</span>
+          </div>
+        ) : (
+          "Add Doctor"
+        )}
+      </Button>
+    </div>
+  </form>
+);
+
+// ====================== MAIN COMPONENT ======================
 export default function Doctors() {
   const dispatch = useDispatch();
-  const { doctors, devices, isLoading, isDeleting, isReassigning, error, deleteError } = useSelector(
-    (state) =>
-      state.admin || {
-        doctors: [],
-        devices: [],
-        isDeleting: false,
-        isReassigning: false,
-        deleteError: null,
-      }
-  );
+
+  // Redux state
+  const {
+    doctors = [],
+    devices = [],
+    isLoading,
+    isDeleting,
+    isReassigning,
+    error,
+    deleteError,
+  } = useSelector((state) => state.admin);
   const { role } = useSelector((state) => state.auth);
 
   // Modal states
   const [addDoctorModal, setAddDoctorModal] = useState(false);
   const [deleteConfirmModal, setDeleteConfirmModal] = useState(false);
   const [reassignmentModal, setReassignmentModal] = useState(false);
-  const [selectedReassignDoctor, setSelectedReassignDoctor] = useState(null);
 
   // Selection and filtering states
   const [selectedDoctorIds, setSelectedDoctorIds] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [limitCount, setLimitCount] = useState(100);
+  const [limitCount, setLimitCount] = useState(DEFAULT_LIMIT);
   const [isAddingDoctor, setIsAddingDoctor] = useState(false);
 
   // Image upload state
   const [profileImage, setProfileImage] = useState("");
   const [isImageUploading, setIsImageUploading] = useState(false);
 
+  // Form handling
   const {
     register,
     handleSubmit,
@@ -227,10 +256,10 @@ export default function Doctors() {
     reset,
     setValue,
   } = useForm({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(DOCTOR_SCHEMA),
   });
 
-  // Fetch doctors & devices on mount
+  // ====================== EFFECTS ======================
   useEffect(() => {
     if (role === "admin") {
       dispatch(fetchAllDoctors());
@@ -238,7 +267,6 @@ export default function Doctors() {
     }
   }, [dispatch, role]);
 
-  // Handle delete error
   useEffect(() => {
     if (deleteError) {
       toast.error(deleteError);
@@ -246,110 +274,141 @@ export default function Doctors() {
     }
   }, [deleteError, dispatch]);
 
-  const handleDoctorCheck = (doctorId) => {
+  // ====================== MEMOIZED VALUES ======================
+  const filteredAndLimitedDoctors = useMemo(() => {
+    if (!doctors?.length) return [];
+
+    const searchLower = searchTerm.toLowerCase().trim();
+
+    return doctors
+      .filter((doc) => {
+        if (!searchLower) return true;
+
+        const fullName = `${doc.name || ""} ${doc.lastname || ""}`.toLowerCase();
+        const ssn = doc.social_security_number || "";
+        const phone = doc.phone_number_office || "";
+
+        return fullName.includes(searchLower) || ssn.includes(searchTerm) || phone.includes(searchTerm);
+      })
+      .slice(0, limitCount);
+  }, [doctors, searchTerm, limitCount]);
+
+  // ====================== HANDLERS ======================
+  const handleDoctorCheck = useCallback((doctorId) => {
     setSelectedDoctorIds((prev) =>
       prev.includes(doctorId) ? prev.filter((id) => id !== doctorId) : [...prev, doctorId]
     );
-  };
+  }, []);
 
-  const handleDeleteClick = () => {
-    if (!selectedDoctorIds.length) return toast.error("Please select doctors to delete");
-    console.log(selectedDoctorIds)
+  const handleDeleteClick = useCallback(() => {
+    if (!selectedDoctorIds.length) {
+      toast.error("Please select doctors to delete");
+      return;
+    }
+
     setDeleteConfirmModal(false);
     setReassignmentModal(true);
-  };
+  }, [selectedDoctorIds]);
 
-  const handleReassignmentConfirm = async ({ doctor_ids, reassign_to_id }) => {
-    if (!doctor_ids.length) return toast.error("No doctors selected!");
-    if (!reassign_to_id) return toast.error("Select a doctor to reassign to!");
+  const handleReassignmentConfirm = useCallback(
+    async ({ doctor_ids, reassign_to_id }) => {
+      if (!doctor_ids?.length) {
+        toast.error("No doctors selected!");
+        return;
+      }
+      if (!reassign_to_id) {
+        toast.error("Select a doctor to reassign to!");
+        return;
+      }
 
-    const payload = { doctor_ids, reassign_to_id };
+      try {
+        await dispatch(reassignAndDeleteDoctors({ doctor_ids, reassign_to_id })).unwrap();
+        toast.success(`${doctor_ids.length} doctor${doctor_ids.length > 1 ? "s" : ""} deleted successfully!`);
+        setSelectedDoctorIds([]);
+        setReassignmentModal(false);
+        dispatch(fetchAllDoctors());
+      } catch (err) {
+        toast.error(err?.message || "Failed to delete doctors.");
+      }
+    },
+    [dispatch]
+  );
 
-    try {
-      await dispatch(reassignAndDeleteDoctors(payload)).unwrap();
-      toast.success(`${doctor_ids.length} doctor${doctor_ids.length > 1 ? "s" : ""} deleted successfully!`);
-      setSelectedDoctorIds([]);
-      setReassignmentModal(false);
-      dispatch(fetchAllDoctors());
-    } catch (err) {
-      toast.error(err?.message || "Failed to delete doctors.");
-    }
-  };
-
-  const handleIndividualDelete = (doctorId) => {
+  const handleIndividualDelete = useCallback((doctorId) => {
     setSelectedDoctorIds([doctorId]);
     setReassignmentModal(true);
-  };
+  }, []);
 
-  const handleImageChange = (base64Image) => {
-    setProfileImage(base64Image);
-    setValue("profile_photo", base64Image);
-  };
+  const handleImageChange = useCallback(
+    (base64Image) => {
+      setProfileImage(base64Image);
+      setValue("profile_photo", base64Image);
+    },
+    [setValue]
+  );
 
-  const handleImageUploadProgress = (isUploading) => {
+  const handleImageUploadProgress = useCallback((isUploading) => {
     setIsImageUploading(isUploading);
-  };
+  }, []);
 
-  const handleAddDoctor = async (data) => {
-    setIsAddingDoctor(true);
-    try {
-      const doctorData = {
-        ...data,
-        profile_photo: profileImage,
-      };
-      await dispatch(addDoctor(doctorData)).unwrap();
-      toast.success("Doctor added successfully!");
-      reset();
-      setProfileImage("");
-      setIsImageUploading(false);
-      setAddDoctorModal(false);
-      dispatch(fetchAllDoctors());
-    } catch (err) {
-      toast.error(err?.message || "Failed to add doctor.");
-    } finally {
-      setIsAddingDoctor(false);
-    }
-  };
+  const handleAddDoctor = useCallback(
+    async (data) => {
+      setIsAddingDoctor(true);
+      try {
+        await dispatch(addDoctor({ ...data, profile_photo: profileImage })).unwrap();
+        toast.success("Doctor added successfully!");
+        reset();
+        setProfileImage("");
+        setIsImageUploading(false);
+        setAddDoctorModal(false);
+        dispatch(fetchAllDoctors());
+      } catch (err) {
+        toast.error(err?.message || "Failed to add doctor.");
+      } finally {
+        setIsAddingDoctor(false);
+      }
+    },
+    [dispatch, profileImage, reset]
+  );
 
-  const handleModalClose = () => {
+  const handleModalClose = useCallback(() => {
     setAddDoctorModal(false);
     reset();
     setProfileImage("");
     setIsImageUploading(false);
-  };
+  }, [reset]);
 
-  const filteredAndLimitedDoctors = doctors
-    ?.filter((doc) => {
-      const fullName = `${doc.name || ""} ${doc.lastname || ""}`.toLowerCase();
-      const searchLower = searchTerm.toLowerCase();
-      return (
-        fullName.includes(searchLower) ||
-        (doc.social_security_number && doc.social_security_number.includes(searchTerm)) ||
-        (doc.phone_number_office && doc.phone_number_office.includes(searchTerm))
-      );
-    })
-    .slice(0, limitCount);
+  const handleOpenDeleteModal = useCallback(() => {
+    setDeleteConfirmModal(true);
+  }, []);
 
+  // ====================== PERMISSION CHECK ======================
   if (role !== "admin") {
     return (
-      <p className="text-center text-gray-500 h-32 flex items-center justify-center">
-        You do not have permission to view this page.
-      </p>
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+            />
+          </svg>
+          <p className="text-gray-500 text-lg font-medium">Access Denied</p>
+          <p className="text-gray-400 text-sm mt-2">You do not have permission to view this page.</p>
+        </div>
+      </div>
     );
   }
 
+  // ====================== RENDER ======================
   return (
     <section className="px-8 h-full flex flex-col overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
-      {/* Add Doctor */}
+      {/* Header - Add Doctor Button */}
       <div className="flex justify-end mb-2">
-        <Button varient="primary" className="flex items-center gap-1" onClick={() => setAddDoctorModal(true)}>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 25 26"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="flex-shrink-0 sm:w-5 sm:h-5">
+        <Button varient="primary" className="flex items-center gap-2" onClick={() => setAddDoctorModal(true)}>
+          <svg width="16" height="16" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M8.19336 13H16.3867"
               stroke="white"
@@ -379,88 +438,26 @@ export default function Doctors() {
 
       {/* Add Doctor Modal */}
       <Modal open={addDoctorModal} onClose={handleModalClose} title="Add New Doctor" size="lg">
-        <form onSubmit={handleSubmit(handleAddDoctor)} className="px-5 space-y-4">
-          {/* Image Upload */}
-          <ImageUpload
-            onImageChange={handleImageChange}
-            currentImage={profileImage}
-            error={errors.profile_photo?.message}
-            onUploadProgress={handleImageUploadProgress}
-          />
-
-          <div className="flex gap-4">
-            <TextInput label="First Name" name="name" register={register} error={errors.name?.message} />
-            <TextInput label="Last Name" name="lastname" register={register} error={errors.lastname?.message} />
-          </div>
-          <TextInput
-            label="Social Security Number"
-            name="social_security_number"
-            register={register}
-            error={errors.social_security_number?.message}
-          />
-          <TextInput
-            label="Specialization"
-            name="specialization"
-            register={register}
-            error={errors.specialization?.message}
-          />
-          <TextInput
-            label="Office Phone"
-            name="phone_number_office"
-            register={register}
-            error={errors.phone_number_office?.message}
-          />
-          <div className="flex gap-4">
-            <TextInput label="Username" name="username" register={register} error={errors.username?.message} />
-            <TextInput
-              type="password"
-              label="Password"
-              name="password"
-              register={register}
-              error={errors.password?.message}
-            />
-          </div>
-          <div className="flex justify-end gap-2 mt-4">
-            <Button varient="secondary" onClick={handleModalClose}>
-              Cancel
-            </Button>
-            <Button type="submit" varient="primary" disabled={isAddingDoctor || isImageUploading}>
-              {isAddingDoctor ? "Adding Doctor..." : "Add Doctor"}
-            </Button>
-          </div>
-        </form>
+        <AddDoctorForm
+          onSubmit={handleSubmit(handleAddDoctor)}
+          onCancel={handleModalClose}
+          isLoading={isAddingDoctor}
+          isImageUploading={isImageUploading}
+          register={register}
+          errors={errors}
+          handleImageChange={handleImageChange}
+          handleImageUploadProgress={handleImageUploadProgress}
+          profileImage={profileImage}
+        />
       </Modal>
 
       {/* Delete Confirmation Modal */}
-      <Modal open={deleteConfirmModal} onClose={() => setDeleteConfirmModal(false)} title="Delete Doctors" size="md">
-        <div className="p-6 text-center">
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-4">
-            <svg className="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z"
-              />
-            </svg>
-          </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">
-            Delete {selectedDoctorIds.length} Doctor{selectedDoctorIds.length > 1 ? "s" : ""}
-          </h3>
-          <p className="text-sm text-gray-500 mb-6">
-            You are about to delete {selectedDoctorIds.length} doctor{selectedDoctorIds.length > 1 ? "s" : ""}. Their
-            data will need to be reassigned to another doctor before deletion.
-          </p>
-          <div className="flex justify-center gap-4">
-            <Button varient="secondary" onClick={() => setDeleteConfirmModal(false)}>
-              Cancel
-            </Button>
-            <Button varient="danger" onClick={handleDeleteClick}>
-              Continue to Reassignment
-            </Button>
-          </div>
-        </div>
-      </Modal>
+      <DeleteConfirmationModal
+        isOpen={deleteConfirmModal}
+        onClose={() => setDeleteConfirmModal(false)}
+        selectedCount={selectedDoctorIds.length}
+        onConfirm={handleDeleteClick}
+      />
 
       {/* Doctor Reassignment Modal */}
       <DoctorReassignmentModal
@@ -468,36 +465,33 @@ export default function Doctors() {
         onClose={() => {
           setReassignmentModal(false);
           setSelectedDoctorIds([]);
-          setSelectedReassignDoctor(null);
         }}
         onConfirm={handleReassignmentConfirm}
         selectedDoctorIds={selectedDoctorIds}
-        selectedReassignDoctor={selectedReassignDoctor}
-        setSelectedReassignDoctor={setSelectedReassignDoctor}
         isLoading={isDeleting || isReassigning}
       />
 
-      {/* Top Menu + Table */}
+      {/* Top Menu + Search */}
       <TopMenu
-        deleteModal={deleteConfirmModal}
         selectedCount={selectedDoctorIds.length}
-        setDeleteModal={setDeleteConfirmModal}
+        selectedItems={selectedDoctorIds}
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
-        onDeleteSelected={() => setDeleteConfirmModal(true)}
+        onDeleteClick={handleOpenDeleteModal}
         limitCount={limitCount}
         setLimitCount={setLimitCount}
         role={role}
       />
+
       <DashedHr />
       <TableTitle />
 
       {/* Doctor List */}
       <div className="flex-1 overflow-y-auto">
         {isLoading ? (
-          <p>Loading doctors...</p>
+          <LoadingState />
         ) : error ? (
-          <p className="text-red-500">{error}</p>
+          <ErrorState message={error} />
         ) : filteredAndLimitedDoctors.length > 0 ? (
           filteredAndLimitedDoctors.map((doc) => {
             const doctorDevices = devices.filter((d) => doc.device_ids?.includes(d.id));
@@ -507,7 +501,7 @@ export default function Doctors() {
                 id={doc.doctor_id}
                 name={`${doc.name} ${doc.lastname}`}
                 profile={fixProfilePhoto(doc.profile_photo)}
-                devices={doctorDevices || []}
+                devices={doctorDevices}
                 patient={doc.patients_count || 0}
                 usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
                 canceledPatient={doc.canceledPatients || 0}
@@ -519,10 +513,8 @@ export default function Doctors() {
               />
             );
           })
-        ) : searchTerm ? (
-          <p className="text-gray-500 text-center">No doctors found matching "{searchTerm}".</p>
         ) : (
-          <p className="text-gray-500 text-center">No doctors available.</p>
+          <EmptyState searchTerm={searchTerm} />
         )}
       </div>
     </section>
