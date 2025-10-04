@@ -86,6 +86,19 @@ export const createReport = createAsyncThunk(
   }
 );
 
+export const fetchTreatmentQuestions = createAsyncThunk(
+  "cases/fetchTreatmentQuestions",
+  async (_, { rejectWithValue }) => {
+    try {
+      const { data } = await api.fetchTreatmentQuestionsApi();
+      return data;
+    } catch (error) {
+      console.error("Failed to fetch treatment questions:", error);
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
 export const startTreatmentProcess = createAsyncThunk(
   "cases/startTreatmentProcess",
   async (deviceId, { rejectWithValue }) => {
@@ -114,6 +127,8 @@ const casesSlice = createSlice({
     isReportDetailsModalOpen: false,
     isNewReportModalOpen: false,
     isDeviceSelectModalOpen: false,
+    treatmentQuestions: [],
+    questionsStatus: "idle",
     error: null,
   },
   reducers: {
@@ -195,11 +210,21 @@ const casesSlice = createSlice({
       })
       .addCase(createReport.rejected, (state, action) => {
         state.status = "failed";
-        // Store only the message string, not the full object
         state.error = action.payload?.message || "Failed to create report";
         console.error("createReport rejected in slice:", action.payload);
       })
-
+      // FETCH TREATMENT QUESTIONS
+      .addCase(fetchTreatmentQuestions.pending, (state) => {
+        state.questionsStatus = "loading";
+      })
+      .addCase(fetchTreatmentQuestions.fulfilled, (state, action) => {
+        state.questionsStatus = "succeeded";
+        state.treatmentQuestions = action.payload;
+      })
+      .addCase(fetchTreatmentQuestions.rejected, (state, action) => {
+        state.questionsStatus = "failed";
+        state.treatmentQuestions = [];
+      })
       // START TREATMENT PROCESS
       .addCase(startTreatmentProcess.fulfilled, (state, action) => {
         state.treatmentTimerEnd = action.payload;
