@@ -6,12 +6,7 @@ import Button from "../UI/Button";
 import Drawer from "../UI/Drawer";
 
 // Sub-components
-import {
-  DeleteButton,
-  SearchInput,
-  LimitSelector,
-  FilterButton,
-} from "../pages/doctors/_components/TopMenuComponents";
+import { DeleteButton, SearchInput, LimitSelector, FilterButton } from "../pages/doctors/_components/TopMenuComponents";
 
 // Hooks
 import { useDoctorPage, usePatientPage } from "../hooks/useLocationPage";
@@ -113,7 +108,7 @@ export default function TopMenu({
         {/* Title & Delete Button */}
         <div className="flex items-center gap-4">
           <h2 className="text-xl font-bold">{pageTitle}</h2>
-          {selectedCount > 0 || !isPatientPage && (
+          {selectedCount > 0 && !isPatientPage && (
             <DeleteButton selectedCount={selectedCount} onClick={handleDeleteButtonClick} entityType={entityType} />
           )}
         </div>
