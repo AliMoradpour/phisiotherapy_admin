@@ -47,6 +47,7 @@ const DOCTOR_SCHEMA = yup.object({
 });
 
 const DEFAULT_LIMIT = 100;
+const MAX_DOCTORS_LIMIT = 2; // Maximum number of doctors allowed
 
 // ====================== SUB COMPONENTS ======================
 const LoadingState = () => (
@@ -87,6 +88,43 @@ const EmptyState = ({ searchTerm }) => (
     </p>
     {!searchTerm && <p className="text-sm mt-2">Click "Add Doctor" to create your first doctor profile</p>}
   </div>
+);
+
+const DoctorLimitReachedModal = ({ isOpen, onClose, currentCount, maxLimit }) => (
+  <Modal open={isOpen} onClose={onClose} title="Doctor Limit Reached" size="md">
+    <div className="p-6 text-center">
+      <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-amber-100 mb-4">
+        <svg className="h-8 w-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3l-7.108-12c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </svg>
+      </div>
+      <h3 className="text-lg font-medium text-gray-900 mb-2">Cannot Add More Doctors</h3>
+      <p className="text-sm text-gray-600 mb-4">
+        You have reached the maximum limit of <strong>{maxLimit} doctors</strong>. You currently have{" "}
+        <strong>{currentCount} doctors</strong> registered.
+      </p>
+      <p className="text-sm text-gray-700 mb-6">
+        To add more doctors, please contact our support team to upgrade your plan.
+      </p>
+      <div className="flex justify-center gap-4">
+        <Button varient="secondary" onClick={onClose}>
+          Close
+        </Button>
+        <Button
+          varient="primary"
+          onClick={() => {
+            window.location.href = "mailto:Protop2010@gmail.com?subject=Request to Add More Doctors";
+          }}>
+          Contact Support
+        </Button>
+      </div>
+    </div>
+  </Modal>
 );
 
 const DeleteConfirmationModal = ({ isOpen, onClose, selectedCount, onConfirm }) => (
@@ -237,6 +275,7 @@ export default function Doctors() {
   const [addDoctorModal, setAddDoctorModal] = useState(false);
   const [deleteConfirmModal, setDeleteConfirmModal] = useState(false);
   const [reassignmentModal, setReassignmentModal] = useState(false);
+  const [limitReachedModal, setLimitReachedModal] = useState(false);
 
   // Selection and filtering states
   const [selectedDoctorIds, setSelectedDoctorIds] = useState([]);
@@ -293,7 +332,20 @@ export default function Doctors() {
       .slice(0, limitCount);
   }, [doctors, searchTerm, limitCount]);
 
+  // Check if doctor limit is reached
+  const isDoctorLimitReached = useMemo(() => {
+    return doctors.length >= MAX_DOCTORS_LIMIT;
+  }, [doctors.length]);
+
   // ====================== HANDLERS ======================
+  const handleAddDoctorClick = useCallback(() => {
+    if (isDoctorLimitReached) {
+      setLimitReachedModal(true);
+      return;
+    }
+    setAddDoctorModal(true);
+  }, [isDoctorLimitReached]);
+
   const handleDoctorCheck = useCallback((doctorId) => {
     setSelectedDoctorIds((prev) =>
       prev.includes(doctorId) ? prev.filter((id) => id !== doctorId) : [...prev, doctorId]
@@ -353,6 +405,13 @@ export default function Doctors() {
 
   const handleAddDoctor = useCallback(
     async (data) => {
+      // Double-check limit before adding
+      if (doctors.length >= MAX_DOCTORS_LIMIT) {
+        setAddDoctorModal(false);
+        setLimitReachedModal(true);
+        return;
+      }
+
       setIsAddingDoctor(true);
       try {
         await dispatch(addDoctor({ ...data, profile_photo: profileImage })).unwrap();
@@ -368,7 +427,7 @@ export default function Doctors() {
         setIsAddingDoctor(false);
       }
     },
-    [dispatch, profileImage, reset]
+    [dispatch, profileImage, reset, doctors.length]
   );
 
   const handleModalClose = useCallback(() => {
@@ -407,7 +466,7 @@ export default function Doctors() {
     <section className="px-8 h-full flex flex-col overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
       {/* Header - Add Doctor Button */}
       <div className="flex justify-end mb-2">
-        <Button varient="primary" className="flex items-center gap-2" onClick={() => setAddDoctorModal(true)}>
+        <Button varient="primary" className="flex items-center gap-2" onClick={handleAddDoctorClick}>
           <svg width="16" height="16" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M8.19336 13H16.3867"
@@ -435,6 +494,14 @@ export default function Doctors() {
           <span className="inline lg:hidden">Add</span>
         </Button>
       </div>
+
+      {/* Doctor Limit Reached Modal */}
+      <DoctorLimitReachedModal
+        isOpen={limitReachedModal}
+        onClose={() => setLimitReachedModal(false)}
+        currentCount={doctors.length}
+        maxLimit={MAX_DOCTORS_LIMIT}
+      />
 
       {/* Add Doctor Modal */}
       <Modal open={addDoctorModal} onClose={handleModalClose} title="Add New Doctor" size="lg">
