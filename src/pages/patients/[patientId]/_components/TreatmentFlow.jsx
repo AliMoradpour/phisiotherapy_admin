@@ -17,6 +17,8 @@ import {
   fetchCases,
 } from "../../../../redux/slices/casesSlice";
 
+import { fetchDoctorAllDevices } from "../../../../redux/slices/doctorSlice";
+
 import Modal from "../../../../UI/Modal";
 import Button from "../../../../UI/Button";
 import TextInput from "../../../../UI/TextInput";
@@ -186,6 +188,7 @@ function CasesList() {
   useEffect(() => {
     if (patientId) {
       dispatch(fetchCases(Number(patientId)));
+      dispatch(fetchDoctorAllDevices());
     }
   }, [dispatch, patientId]);
 
