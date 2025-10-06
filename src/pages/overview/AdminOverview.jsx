@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchSubscription } from "../../redux/slices/adminSlice";
+import { fetchAllDoctors, fetchSubscription } from "../../redux/slices/adminSlice";
 import { UserInfo } from "../../components/Header";
 import DashedHr from "../../UI/DashedHr";
 import SubscriptionOverview from "./_components/SubscriptionOverview";
@@ -8,6 +8,8 @@ import Statistics from "./_components/Statistics";
 import OverviewList from "./_components/OverviewList";
 import TableTitle from "../../UI/TableTitle";
 import { Link } from "react-router-dom";
+
+const MINUTES_PER_PATIENT = 30;
 
 export default function AdminOverview() {
   const dispatch = useDispatch();
@@ -17,16 +19,15 @@ export default function AdminOverview() {
   useEffect(() => {
     // Only fetch once when component mounts
     if (!hasFetchedRef.current && !subscription && !subscriptionLoading) {
-      dispatch(fetchSubscription());
+      dispatch(fetchSubscription(), fetchAllDoctors());
       hasFetchedRef.current = true;
     }
   }, [dispatch, subscription, subscriptionLoading]);
 
-
   if (subscriptionLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <p className="text-center text-gray-500">Loading subscription...</p>
+        <p className="text-center text-gray-500">Loading...</p>
       </div>
     );
   }
@@ -49,19 +50,26 @@ export default function AdminOverview() {
 
   // Handle both array and object subscription data
   const subscriptionData = Array.isArray(subscription) ? subscription[0] : subscription;
-  
+
   // Safe access to subscription properties with defaults
   const totalCapacityMinutes = Number(subscriptionData?.total_capacity_minutes) || 0;
+  const usedCapacityMinutes = Number(subscriptionData?.used_capacity_minutes) || 0;
   const remaining = Number(subscriptionData?.remaining) || Number(subscriptionData?.remaining_minutes) || 0;
-  
-  // Safe calculations with fallback to 0
+
+  // Calculate patient capacity
+  const totalPatientCapacity = Math.floor(totalCapacityMinutes / MINUTES_PER_PATIENT);
+  const usedPatientCapacity = Math.floor(usedCapacityMinutes / MINUTES_PER_PATIENT);
+  const remainingPatientCapacity = Math.floor(remaining / MINUTES_PER_PATIENT);
+
+  // Calculate progress percentages
   const hoursProgress = totalCapacityMinutes > 0 ? Math.round((remaining / totalCapacityMinutes) * 100) : 0;
+
+  const patientProgress =
+    totalPatientCapacity > 0 ? Math.round((remainingPatientCapacity / totalPatientCapacity) * 100) : 0;
+
+  // Calculate remaining time
   const remainingHours = Math.floor(remaining / 60) || 0;
   const remainingDays = Math.floor(remainingHours / 24) || 0;
-
-  // Mocked values
-  const deviceProgress = 20;
-  const patientProgress = 90;
 
   return (
     <div className="grid grid-cols-12 h-screen overflow-hidden">
@@ -82,9 +90,8 @@ export default function AdminOverview() {
         </div>
 
         <div className="flex items-center justify-around flex-shrink-0">
-          <SubscriptionOverview progress={deviceProgress} label="Device Left" />
-          <SubscriptionOverview progress={patientProgress} label="Patient Left" />
-          <SubscriptionOverview progress={hoursProgress} label="Hours Left" />
+          <SubscriptionOverview progress={patientProgress} label={`Patients Left`} />
+          <SubscriptionOverview progress={hoursProgress} label={`Hours Left`} />
         </div>
 
         <div className="flex-shrink-0">

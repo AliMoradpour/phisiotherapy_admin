@@ -61,14 +61,11 @@ export const WarningIcon = ({ className = "w-16 h-16" }) => (
 
 // ====================== SUB COMPONENTS ======================
 export const DeleteButton = ({ selectedCount, onClick, entityType = "Doctor" }) => {
-  console.log("🔴 DeleteButton rendered with:", { selectedCount, onClick: !!onClick, entityType });
-  
   return (
     <Button
       varient="outline"
       className="text-red-600 border-red-600 hover:bg-red-50 text-xs flex items-center gap-2 transition-colors"
       onClick={() => {
-        console.log("🔴 DeleteButton clicked!");
         onClick && onClick();
       }}>
       <TrashIcon />

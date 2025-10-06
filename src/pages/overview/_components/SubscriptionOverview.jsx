@@ -38,7 +38,11 @@ const SubscriptionOverview = ({ progress, label }) => {
 
   return (
     <div className="relative">
-      <svg className="md:size-36 lg:size-50 xl:size-64" viewBox="0 0 288 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg
+        className="md:size-36 lg:size-50 xl:size-64"
+        viewBox="0 0 288 300"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg">
         {/* BACKGROUND ARC (light gradient) */}
         <path
           opacity="0.1"
@@ -59,7 +63,7 @@ const SubscriptionOverview = ({ progress, label }) => {
             strokeLinecap="round"
             strokeDasharray={pathLength}
             strokeDashoffset={dashOffset}
-            className="transition-all duration-[1500ms] ease-out"
+            className="transition-all duration-[800ms] ease-out"
           />
         </g>
 
@@ -74,8 +78,8 @@ const SubscriptionOverview = ({ progress, label }) => {
               ? arcRef.current.getPointAtLength(progressEndPosition).y - 3.5
               : startY - 3.5
           })`}
-          className="transition-transform duration-[1500ms] ease-out">
-          <circle cx="3.5" cy="3.5" r="3.5" fill={strokeColor} className="transition-colors duration-500 ease-in-out" />
+          className="transition-transform duration-[800ms] ease-out">
+          <circle cx="3.5" cy="3.5" r="3.5" fill={strokeColor} className="transition-colors duration-100 ease-in-out" />
         </g>
 
         {/* DASHED INNER ARC */}
@@ -88,7 +92,7 @@ const SubscriptionOverview = ({ progress, label }) => {
           stroke={strokeColor}
           strokeLinecap="round"
           strokeDasharray="0 1 14 0 1 14"
-          className="transition-colors duration-500 ease-in-out animate-dash-move"
+          className="transition-colors duration-100 ease-in-out animate-dash-move"
         />
 
         {/* TEXT LABEL */}
