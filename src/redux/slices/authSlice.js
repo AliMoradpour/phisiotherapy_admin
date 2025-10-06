@@ -88,8 +88,7 @@ export const registerClinic = createAsyncThunk("auth/registerClinic", async (cli
     const res = await registerClinicApi(clinicData);
     return res;
   } catch (err) {
-    const errorMessage = err.response?.data?.detail || err.response?.data?.message || "Registration failed";
-    return rejectWithValue(errorMessage);
+    return rejectWithValue(err.response?.data?.detail || "Registration Faild");
   }
 });
 

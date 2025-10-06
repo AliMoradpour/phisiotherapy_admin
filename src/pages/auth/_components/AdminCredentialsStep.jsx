@@ -102,10 +102,10 @@ export default function AdminCredentialsStep({ onSubmit, error }) {
         {/* Error Message */}
         {error && <div className="bg-red-100 border border-red-300 rounded-lg p-3 text-red-700 text-sm">{error}</div>}
 
-        <div className="text-center">
+        <div>
           <p className="text-sm text-gray-600">
-            Already have an account?{" "}
-            <Link to="/auth" className="text-blue-600 hover:text-blue-700 font-medium">
+            Already have an account?
+            <Link to="/auth" className="text-blue-600 hover:text-blue-700 font-medium ml-2">
               Login here
             </Link>
           </p>

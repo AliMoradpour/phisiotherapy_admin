@@ -23,7 +23,6 @@ export default function Register() {
 
   // Handle step 1 submission
   const handleClinicInfoSubmit = (data) => {
-    console.log("Step 1 completed with data:", data); // Debug
     setStep1Data(data);
     goToNextStep();
   };
@@ -40,12 +39,9 @@ export default function Register() {
         amount_paid: 0,
       };
 
-      console.log("Submitting registration with data:", clinicData); // Debug
 
       // Wait for the registration to complete
       const result = await dispatch(registerClinic(clinicData)).unwrap();
-
-      console.log("Registration successful:", result); // Debug
 
       // Only show success and navigate if we reach here
       toast.success("Clinic registered successfully! Please login with your credentials.");
@@ -57,10 +53,8 @@ export default function Register() {
       }, 1500);
     } catch (err) {
       // Error is caught here, don't navigate
-      console.error("Registration failed:", err); // Debug
       const errorMessage = typeof err === "string" ? err : "Registration failed. Please try again.";
       toast.error(errorMessage);
-      // Stay on the form so user can correct errors
     }
   };
 

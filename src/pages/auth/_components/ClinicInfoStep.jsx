@@ -61,10 +61,10 @@ export default function ClinicInfoStep({ onNext, defaultValues }) {
         <TextInput label="Website" name="website" type="url" register={register} error={errors.website} />
         <TextInput label="License Number" name="license_number" register={register} error={errors.license_number} />
 
-        <div className="md:col-span-2 text-center">
+        <div className="md:col-span-2">
           <p className="text-sm text-gray-600">
             Already have an account?
-            <Link to="/auth" className="text-blue-600 hover:text-blue-700 font-medium">
+            <Link to="/auth" className="text-blue-600 hover:text-blue-700 font-medium ml-2">
               Login here
             </Link>
           </p>
