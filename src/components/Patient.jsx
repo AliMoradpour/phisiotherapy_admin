@@ -13,17 +13,7 @@ import { deletePatient } from "../redux/slices/doctorSlice";
 // Hooks
 import { usePatientPage } from "../hooks/useLocationPage";
 
-export default function Patient({ 
-  id, 
-  name, 
-  isChecked, 
-  handleCheck, 
-  patUrl, 
-  imgSrc, 
-  pain, 
-  lastApp, 
-  isCanceled 
-}) {
+export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgSrc, pain, lastApp, isCanceled }) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const isPatientPage = usePatientPage();
@@ -54,12 +44,16 @@ export default function Patient({
   }, []);
 
   // ====================== HANDLERS ======================
-  const handleCheckboxChange = useCallback((e) => {
-    e.stopPropagation(); // ✅ Prevent event bubbling
-    handleCheck(id); // ✅ Call parent handler with ID
-  }, [id, handleCheck]);
+  const handleCheckboxChange = useCallback(
+    (e) => {
+      e.stopPropagation();
+      handleCheck(id);
+    },
+    [id, handleCheck]
+  );
 
-  const handleActionClick = useCallback(() => {
+  const handleActionClick = useCallback((e) => {
+    e.stopPropagation();
     setShowDropdown((prev) => !prev);
   }, []);
 
@@ -78,31 +72,32 @@ export default function Patient({
     navigate(patUrl);
   }, [navigate, patUrl]);
 
+  const handleRowClick = useCallback(() => {
+    navigate(patUrl);
+  }, [navigate, patUrl]);
+
   // ====================== RENDER ======================
   return (
     <>
       <div
-        className={`w-full grid grid-cols-11 items-center gap-4 my-2 py-3 px-2 rounded-lg transition-colors ${
-          isChecked ? "text-white bg-black" : "bg-white text-black"
+        onClick={handleRowClick}
+        className={`w-full grid grid-cols-11 items-center gap-4 my-2 py-3 px-2 rounded-lg transition-colors cursor-pointer ${
+          isChecked ? "text-white bg-black" : "bg-white text-black hover:bg-gray-100"
         }`}>
         {/* Checkbox - 1 column */}
-        <div className="col-span-1 flex justify-center">
+        <div className="col-span-1 flex justify-center" onClick={(e) => e.stopPropagation()}>
           <input
             type="checkbox"
             className="w-3.5 cursor-pointer accent-gray-400"
             checked={isChecked}
             onChange={handleCheckboxChange}
-            onClick={(e) => e.stopPropagation()} // ✅ Extra safety
+            onClick={(e) => e.stopPropagation()}
           />
         </div>
 
         {/* Patient profile & name - 3 columns */}
         <div className="col-span-3 flex items-center gap-3">
-          <img 
-            src={imgSrc} 
-            alt={`${name} profile`} 
-            className="w-10 h-10 rounded-full flex-shrink-0 object-cover" 
-          />
+          <img src={imgSrc} alt={`${name} profile`} className="w-10 h-10 rounded-full flex-shrink-0 object-cover" />
           <p className="text-sm font-bold truncate">{name}</p>
         </div>
 
@@ -112,23 +107,17 @@ export default function Patient({
         {/* Appointment Situation - 3 columns */}
         <div className="col-span-3">
           <div className={`text-xs ${isCanceled ? "text-red-500" : "text-green-500"}`}>
-            {isCanceled ? (
-              "Canceled Appointment"
-            ) : (
-              <span>Appointment Time: {lastApp?.[0] || "ـــــ"}</span>
-            )}
+            {isCanceled ? "Canceled Appointment" : <span>Appointment Time: {lastApp?.[0] || "ـــــ"}</span>}
           </div>
         </div>
 
         {/* Pain - 2 columns */}
         <div className="col-span-2">
-          <p className="text-xs border px-2 py-1 inline-flex rounded-lg">
-            {pain || "unknown"}
-          </p>
+          <p className="text-xs border px-2 py-1 inline-flex rounded-lg">{pain || "unknown"}</p>
         </div>
 
         {/* Action Button - 1 column */}
-        <div className="col-span-1 flex justify-center relative">
+        <div className="col-span-1 flex justify-center relative" onClick={(e) => e.stopPropagation()}>
           {isPatientPage ? (
             <>
               <button
@@ -140,12 +129,7 @@ export default function Patient({
                 }`}
                 aria-label="More options"
                 aria-expanded={showDropdown}>
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path
                     d="M12 22.75C6.07 22.75 1.25 17.93 1.25 12C1.25 6.07 6.07 1.25 12 1.25C17.93 1.25 22.75 6.07 22.75 12C22.75 17.93 17.93 22.75 12 22.75ZM12 2.75C6.9 2.75 2.75 6.9 2.75 12C2.75 17.1 6.9 21.25 12 21.25C17.1 21.25 21.25 17.1 21.25 12C21.25 6.9 17.1 2.75 12 2.75Z"
                     fill="currentColor"
@@ -233,7 +217,10 @@ export default function Patient({
           ) : (
             <button
               type="button"
-              onClick={() => navigate(`/patients/${id}`)}
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/patients/${id}`);
+              }}
               className={`rounded-full p-1.5 cursor-pointer transition-colors ${
                 isChecked ? "bg-gray-500 hover:bg-gray-600" : "bg-gray-300 hover:bg-gray-400"
               }`}
@@ -269,13 +256,18 @@ export default function Patient({
           </div>
           <div className="text-center">
             <h5 className="font-semibold text-lg text-gray-900 mb-2">Delete Patient "{name}"</h5>
-            <p className="text-sm text-gray-600">Are you sure you want to delete this patient? This action cannot be undone.</p>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to delete this patient? This action cannot be undone.
+            </p>
           </div>
           <div className="flex gap-4">
             <Button varient="secondary" onClick={() => setDeletePatientModal(false)} className="!px-4 !py-2">
               Cancel
             </Button>
-            <Button varient="danger" className="bg-red-600 hover:bg-red-700 text-white !px-4 !py-2" onClick={handleDeleteClick}>
+            <Button
+              varient="danger"
+              className="bg-red-600 hover:bg-red-700 text-white !px-4 !py-2"
+              onClick={handleDeleteClick}>
               Delete Patient
             </Button>
           </div>
