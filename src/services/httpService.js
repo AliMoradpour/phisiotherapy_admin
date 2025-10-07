@@ -8,7 +8,7 @@ const http = axios.create({
 // Public endpoints that don't need authentication
 const PUBLIC_ENDPOINTS = [
   "/auth/login",
-  "/register/clinics",  // ← Registration should be public
+  "/register/clinics",
   "/auth/refresh"
 ];
 

@@ -89,7 +89,9 @@ export const createReportApi = (caseId, data) => {
 };
 
 export const getReportImageApi = (reportId) => {
-  return http.get(`/doctor/reports/${reportId}/image`);
+  return http.get(`/doctor/reports/${reportId}/image`, {
+    responseType: 'arraybuffer',
+  });
 };
 
 // Process

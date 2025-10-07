@@ -54,12 +54,8 @@ function ReportDetailsModal() {
 
   const handleClose = () => dispatch(setReportDetailsModalOpen(false));
 
-  const title = currentReport
-    ? `Report Details #${currentReport.report_id || currentReport.id || "New"}`
-    : "Report Details";
-
   return (
-    <Modal open={isReportDetailsModalOpen} onClose={handleClose} title={title} size="full">
+    <Modal open={isReportDetailsModalOpen} onClose={handleClose} title={"Report Details"} size="full">
       {currentReport ? (
         <ReportDetailsUI reportData={currentReport} />
       ) : (
@@ -406,7 +402,6 @@ function NewReportModal() {
       );
 
       if (createReport.fulfilled.match(result)) {
-        toast.success("Report created successfully! Please select a device.");
         reset(defaultValues);
         setSelectedFile(null);
         setFileInputKey(Date.now());
