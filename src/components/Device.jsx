@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
 import { useDoctorPage } from "../hooks/useLocationPage";
@@ -11,20 +11,23 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
   const isDoctorPage = useDoctorPage();
   const { doctors } = useSelector((state) => state.admin);
 
-  // Corrected logic to filter doctors who are using this device
-  const doctorUsingDevice = doctors.filter((doctor) => doctorIds && doctorIds.includes(doctor.doctor_id));
+  const doctorUsingDevice = useMemo(() => {
+    if (!doctorIds || !doctors || doctors.length === 0) {
+      return [];
+    }
+    return doctors.filter((doctor) => doctorIds.includes(doctor.doctor_id));
+  }, [doctors, doctorIds]);
 
   const [deleteDeviceModal, setDeleteDeviceModal] = useState(false);
   const [doctorDeviceUsage, setDoctorDeviceUsage] = useState(false);
   const [isTogglingDevice, setIsTogglingDevice] = useState(false);
 
-  const handleDeviceDelete = async (id) => {
+  const handleDeviceDelete = async () => {
     try {
-      await dispatch(deleteDevice(id)).unwrap();
+      await dispatch(deleteDevice(deviceSN)).unwrap();
       setDeleteDeviceModal(false);
       toast.success(`${name} deleted successfully!`);
     } catch (err) {
-      console.error(err);
       toast.error(`Failed to delete ${name}`);
     }
   };
@@ -38,8 +41,6 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
           isActive: !isToggled,
         })
       ).unwrap();
-
-      await dispatch(fetchAllDevices());
 
       toast.success(`${name} ${!isToggled ? "activated" : "deactivated"} successfully!`);
     } catch (err) {
@@ -90,7 +91,7 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
             <Button varient="outline" onClick={() => setDeleteDeviceModal(false)} className="!px-2 !py-1.5">
               Cancel
             </Button>
-            <Button varient="primary" className="bg-red-500 text-white" onClick={() => handleDeviceDelete(deviceId)}>
+            <Button varient="primary" className="bg-red-500 text-white" onClick={handleDeviceDelete}>
               Delete
             </Button>
           </div>
@@ -98,53 +99,69 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
       </Modal>
 
       {/* Device Doctor Usage Modal */}
-      <Modal open={doctorDeviceUsage} onClose={() => setDoctorDeviceUsage(false)} title={"Doctor Using This Device"}>
+      <Modal open={doctorDeviceUsage} onClose={() => setDoctorDeviceUsage(false)} title={"Doctors Using This Device"}>
         <div className="space-y-3">
           {doctorUsingDevice.length > 0 ? (
             doctorUsingDevice.map((doc) => (
               <div
                 key={doc.doctor_id}
-                className="flex items-center justify-between py-2 px-8 w-full bg-gray-200 rounded-lg">
-                <button type="button" className="cursor-pointer">
-                  <svg width="24" height="24" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                      d="M26.3376 7.0375C24.3251 6.8375 22.3126 6.6875 20.2876 6.575V6.5625L20.0126 4.9375C19.8251 3.7875 19.5501 2.0625 16.6251 2.0625H13.3501C10.4376 2.0625 10.1626 3.7125 9.96257 4.925L9.70008 6.525C8.53757 6.6 7.37507 6.675 6.21257 6.7875L3.66257 7.0375C3.13757 7.0875 2.76257 7.55 2.81257 8.0625C2.86257 8.575 3.31257 8.95 3.83757 8.9L6.38758 8.65C12.9376 8 19.5376 8.25 26.1626 8.9125C26.2001 8.9125 26.2251 8.9125 26.2626 8.9125C26.7376 8.9125 27.1501 8.55 27.2001 8.0625C27.2376 7.55 26.8626 7.0875 26.3376 7.0375Z"
-                      fill="#121212"
-                    />
-                    <path
-                      opacity="0.3991"
-                      d="M24.0374 10.675C23.7374 10.3625 23.3249 10.1875 22.8999 10.1875H7.09993C6.67493 10.1875 6.24993 10.3625 5.96243 10.675C5.67493 10.9875 5.51243 11.4125 5.53743 11.85L6.31243 24.675C6.44993 26.575 6.62493 28.95 10.9874 28.95H19.0124C23.3749 28.95 23.5499 26.5875 23.6874 24.675L24.4624 11.8625C24.4874 11.4125 24.3249 10.9875 24.0374 10.675Z"
-                      fill="#121212"
-                    />
-                    <path
-                      fillRule="evenodd"
-                      clipRule="evenodd"
-                      d="M11.9751 21.75C11.9751 21.2322 12.3948 20.8125 12.9126 20.8125H17.0751C17.5929 20.8125 18.0126 21.2322 18.0126 21.75C18.0126 22.2678 17.5929 22.6875 17.0751 22.6875H12.9126C12.3948 22.6875 11.9751 22.2678 11.9751 21.75Z"
-                      fill="#121212"
-                    />
-                    <path
-                      fillRule="evenodd"
-                      clipRule="evenodd"
-                      d="M10.9375 16.75C10.9375 16.2322 11.3572 15.8125 11.875 15.8125H18.125C18.6428 15.8125 19.0625 16.2322 19.0625 16.75C19.0625 17.2678 18.6428 17.6875 18.125 17.6875H11.875C11.3572 17.6875 10.9375 17.2678 10.9375 16.75Z"
-                      fill="#121212"
-                    />
-                  </svg>
-                </button>
-                <div>{doc.name}</div>
-                <div className="col-span-2 flex flex-col items-center">
-                  <span className="text-sm font-medium text-gray-700">{doc.usage}%</span>
-                  <div className="w-12 h-1 bg-gray-400 rounded-full mt-1">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        doc.usage > 80 ? "bg-red-500" : doc.usage > 60 ? "bg-yellow-500" : "bg-green-500"
-                      }`}
-                      style={{ width: `${doc.usage}%` }}></div>
+                className="flex items-center justify-between py-3 px-4 w-full bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                <div className="flex items-center gap-3 flex-1">
+                  <div className="flex-shrink-0">
+                    <svg width="24" height="24" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        opacity="0.4"
+                        d="M15 2.5625C11.4875 2.5625 8.625 5.425 8.625 8.9375C8.625 12.3875 11.3125 15.1875 14.8375 15.2625C14.9375 15.25 15.0375 15.25 15.1125 15.2625C15.1375 15.2625 15.15 15.2625 15.175 15.2625C15.1875 15.2625 15.1875 15.2625 15.2 15.2625C18.6625 15.1875 21.35 12.3875 21.375 8.9375C21.375 5.425 18.5125 2.5625 15 2.5625Z"
+                        fill="#171717"
+                      />
+                      <path
+                        d="M21.7875 18.0625C17.9625 15.5625 12.0875 15.5625 8.2375 18.0625C6.4875 19.1875 5.5 20.7375 5.5 22.3875C5.5 24.0375 6.4875 25.575 8.225 26.6875C10.15 27.925 12.575 28.5625 15 28.5625C17.425 28.5625 19.85 27.925 21.775 26.6875C23.5125 25.5625 24.5 24.025 24.5 22.3625C24.4875 20.7375 23.5125 19.2 21.7875 18.0625Z"
+                        fill="#171717"
+                      />
+                    </svg>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-800 truncate">{doc.name}</p>
+                    {doc.email && <p className="text-xs text-gray-500 truncate">{doc.email}</p>}
                   </div>
                 </div>
+
+                {/* Usage indicator - only show if usage data exists */}
+                {doc.usage !== undefined && doc.usage !== null && (
+                  <div className="flex flex-col items-end ml-4">
+                    <span className="text-sm font-medium text-gray-700">{doc.usage}%</span>
+                    <div className="w-16 h-2 bg-gray-300 rounded-full mt-1">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          doc.usage > 80 ? "bg-red-500" : doc.usage > 60 ? "bg-yellow-500" : "bg-green-500"
+                        }`}
+                        style={{ width: `${Math.min(doc.usage, 100)}%` }}></div>
+                    </div>
+                  </div>
+                )}
               </div>
             ))
           ) : (
-            <p className="text-center text-gray-500">No doctors are using this device.</p>
+            <div className="flex flex-col items-center justify-center py-8 text-gray-500">
+              <svg
+                width="48"
+                height="48"
+                viewBox="0 0 30 31"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="mb-3 opacity-50">
+                <path
+                  opacity="0.4"
+                  d="M15 2.5625C11.4875 2.5625 8.625 5.425 8.625 8.9375C8.625 12.3875 11.3125 15.1875 14.8375 15.2625C14.9375 15.25 15.0375 15.25 15.1125 15.2625C15.1375 15.2625 15.15 15.2625 15.175 15.2625C15.1875 15.2625 15.1875 15.2625 15.2 15.2625C18.6625 15.1875 21.35 12.3875 21.375 8.9375C21.375 5.425 18.5125 2.5625 15 2.5625Z"
+                  fill="currentColor"
+                />
+                <path
+                  d="M21.7875 18.0625C17.9625 15.5625 12.0875 15.5625 8.2375 18.0625C6.4875 19.1875 5.5 20.7375 5.5 22.3875C5.5 24.0375 6.4875 25.575 8.225 26.6875C10.15 27.925 12.575 28.5625 15 28.5625C17.425 28.5625 19.85 27.925 21.775 26.6875C23.5125 25.5625 24.5 24.025 24.5 22.3625C24.4875 20.7375 23.5125 19.2 21.7875 18.0625Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <p className="text-center">No doctors are using this device.</p>
+            </div>
           )}
         </div>
       </Modal>
@@ -209,7 +226,7 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
       {!isDoctorPage ? (
         <div className="col-span-2 flex justify-center">
           <button
-            className="flex bg-gray-200 rounded-md px-2 py-0.5 cursor-pointer"
+            className="flex items-center gap-2 bg-gray-200 rounded-md px-3 py-1.5 cursor-pointer hover:bg-gray-300 transition-colors"
             onClick={() => setDoctorDeviceUsage(true)}>
             <svg width="18" height="18" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path

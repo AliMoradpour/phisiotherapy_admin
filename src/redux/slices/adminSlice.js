@@ -125,18 +125,47 @@ export const fetchAllDevices = createAsyncThunk("admin/fetchAllDevices", async (
 
 export const addDevice = createAsyncThunk("admin/addDevice", async (payload, { rejectWithValue }) => {
   try {
+    console.log("Sending to API:", payload);
     const response = await api.addDeviceApi(payload);
+    console.log("API Response:", response);
     return response.data;
   } catch (error) {
-    toast.error("Failed to add device");
-    return rejectWithValue(error.response?.data?.message || "Failed to add device");
+    console.error("API Error:", error);
+    console.error("Error response:", error.response);
+    console.error("Error data:", error.response?.data);
+
+    // Handle specific error responses from backend
+    const errorData = error.response?.data;
+
+    // Handle validation errors (array format)
+    if (Array.isArray(errorData)) {
+      return rejectWithValue(errorData);
+    }
+
+    const errorMessage =
+      errorData?.message || errorData?.detail || errorData?.error || error.message || "Failed to add device";
+
+    // Check for duplicate errors
+    if (error.response?.status === 409 || error.response?.status === 400 || error.response?.status === 422) {
+      if (typeof errorMessage === "string") {
+        if (errorMessage.toLowerCase().includes("name")) {
+          return rejectWithValue("A device with this name already exists");
+        } else if (errorMessage.toLowerCase().includes("serial") || errorMessage.toLowerCase().includes("sn")) {
+          return rejectWithValue("A device with this serial number already exists");
+        } else if (errorMessage.toLowerCase().includes("duplicate")) {
+          return rejectWithValue("This device already exists");
+        }
+      }
+    }
+
+    return rejectWithValue(errorMessage);
   }
 });
 
-export const deleteDevice = createAsyncThunk("admin/deleteDevice", async (deviceId, { rejectWithValue }) => {
+export const deleteDevice = createAsyncThunk("admin/deleteDevice", async (serialNumber, { rejectWithValue }) => {
   try {
-    const response = await api.deleteDeviceApi(deviceId);
-    return response.data;
+    const response = await api.deleteDeviceApi(serialNumber);
+    return { data: response.data, serialNumber };
   } catch (error) {
     toast.error("Failed to delete device");
     return rejectWithValue(error.response?.data?.message || "Failed to delete device");
@@ -147,8 +176,8 @@ export const activeDevice = createAsyncThunk(
   "admin/activeDevice",
   async ({ deviceId, isActive }, { rejectWithValue }) => {
     try {
-      const response = await api.activeDeviceApi(deviceId, { active: isActive });
-      return response.data;
+      const response = await api.activeDeviceApi(deviceId, { is_active: isActive });
+      return { ...response.data, deviceId, isActive };
     } catch (error) {
       toast.error(`Failed to ${isActive ? "activate" : "deactivate"} device`);
       return rejectWithValue(error.response?.data?.message || "Failed to update device status");
@@ -392,19 +421,20 @@ const adminSlice = createSlice({
       })
       .addCase(deleteDevice.fulfilled, (state, action) => {
         state.isDeleting = false;
-        state.devices = state.devices.filter((device) => device.id !== action.meta.arg);
+        state.devices = state.devices.filter((device) => device.serial_number !== action.payload.serialNumber);
       })
-      .addCase(deleteDevice.rejected, (state, action) => {
-        state.isDeleting = false;
-        state.error = action.payload;
-      })
+      .addCase(deleteDevice.rejected, handleRejected)
 
       .addCase(activeDevice.pending, handlePending)
       .addCase(activeDevice.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.devices.findIndex((device) => device.id === action.meta.arg.deviceId);
+        const { deviceId, isActive } = action.payload;
+        const index = state.devices.findIndex((device) => device.id === deviceId);
         if (index !== -1) {
-          state.devices[index] = { ...state.devices[index], active: action.meta.arg.isActive };
+          state.devices[index] = {
+            ...state.devices[index],
+            is_active: isActive,
+          };
         }
       })
       .addCase(activeDevice.rejected, handleRejected)

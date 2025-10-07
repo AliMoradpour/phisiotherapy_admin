@@ -237,12 +237,10 @@ export default function Statistics() {
               </div>
               <div className="text-sm">
                 <p>
-                  <span className="text-[#2B7FFF]">●</span> Male ({doctorStats.genderStats.malePercentage}% -{" "}
-                  {doctorStats.genderStats.maleCount})
+                  <span className="text-[#2B7FFF]">●</span> Male
                 </p>
                 <p>
-                  <span className="text-[#F6339A]">●</span> Female ({doctorStats.genderStats.femalePercentage}% -{" "}
-                  {doctorStats.genderStats.femaleCount})
+                  <span className="text-[#F6339A]">●</span> Female
                 </p>
               </div>
             </div>

@@ -25,9 +25,9 @@ export default function DeviceTitle() {
         <div className="col-span-2"></div>
       )}
 
-      {/* Device ID - 2 columns */}
+      {/* Serial Number - 2 columns */}
       <div className="col-span-2 text-center">
-        <p>Device ID</p>
+        <p>Serial Number</p>
       </div>
 
       {/* Usage - 2 columns (conditional) */}
@@ -41,7 +41,7 @@ export default function DeviceTitle() {
 
       {/* Toggle Action space - 1 column */}
       <div className="col-span-1 text-center">
-        <p>Status</p>
+        <p>Active</p>
       </div>
     </div>
   );
