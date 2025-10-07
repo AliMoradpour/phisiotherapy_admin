@@ -14,7 +14,6 @@ export default function Setting() {
     dispatch(fetchCapacity());
   }, []);
 
-
   if (isLoading) return <p className="animate-pulse">Loading ...</p>;
 
   return (
