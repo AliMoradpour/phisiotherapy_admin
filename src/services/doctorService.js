@@ -1,6 +1,6 @@
 import http from "./httpService";
 
-// Patients
+// ==================== PATIENTS ====================
 export const fetchPatientsApi = () => {
   return http.get("/doctor/patients");
 };
@@ -17,7 +17,7 @@ export const deletePatientApi = (patientId) => {
   return http.delete(`/doctor/patients/${patientId}`);
 };
 
-// Appointments
+// ==================== APPOINTMENTS ====================
 export const fetchAppointmentsApi = () => {
   return http.get("/doctor/appointments");
 };
@@ -34,7 +34,7 @@ export const deleteAppointmentApi = (appointmentId) => {
   return http.delete(`/doctor/appointments/${appointmentId}`);
 };
 
-// Devices
+// ==================== DEVICES ====================
 export const fetchDoctorDevicesApi = () => {
   return http.get("/doctor/devices");
 };
@@ -43,23 +43,19 @@ export const fetchDoctorAllDevices = () => {
   return http.get("/doctor/devices/all");
 };
 
-// Doctor Profile
+// ==================== DOCTOR PROFILE ====================
 export const fetchDoctorProfileApi = () => {
   return http.get("/doctor/profile");
 };
 
-// Capacity
+// ==================== CAPACITY ====================
 export const fetchCapacityApi = () => {
   return http.get("/doctor/capacity");
 };
 
-// Cases
+// ==================== CASES ====================
 export const fetchCasesApi = (patientId) => {
   return http.get(`/doctor/patients/${patientId}/cases`);
-};
-
-export const fetchTreatmentQuestionsApi = () => {
-  return http.get("/doctor/questions");
 };
 
 export const createCaseApi = (data) => {
@@ -74,14 +70,33 @@ export const deleteCaseApi = (caseId) => {
   return http.delete(`/doctor/cases/${caseId}`);
 };
 
+// ==================== REPORTS ====================
+export const fetchTreatmentQuestionsApi = () => {
+  return http.get("/doctor/questions");
+};
+
 export const createReportApi = (caseId, data) => {
   const isFormData = data instanceof FormData;
 
   if (isFormData) {
+    // Debug: Log FormData contents
+    console.log("📤 Sending FormData to create report:");
+    console.log("  Case ID:", caseId);
     for (let [key, value] of data.entries()) {
+      if (value instanceof File) {
+        console.log(`  ${key}:`, value.name, `(${value.size} bytes, ${value.type})`);
+      } else {
+        console.log(`  ${key}:`, value);
+      }
     }
-    return http.post(`/doctor/cases/${caseId}/reports`, data);
+    
+    return http.post(`/doctor/cases/${caseId}/reports`, data, {
+      headers: { 
+        'Content-Type': 'multipart/form-data'
+      },
+    });
   } else {
+    console.log("📤 Sending JSON to create report:", data);
     return http.post(`/doctor/cases/${caseId}/reports`, data, {
       headers: { "Content-Type": "application/json" },
     });
@@ -94,7 +109,21 @@ export const getReportImageApi = (reportId) => {
   });
 };
 
-// Process
-export const startTreatmentProcessApi = (deviceId) => {
-  return http.post(`/doctor/process/${deviceId}`);
+// ==================== PROCESS / EXECUTION ====================
+
+// Get case execution status
+export const getCaseExecutionStatusApi = (caseId) => {
+  return http.get(`/doctor/cases/${caseId}/execution`);
+};
+
+// Start process for a specific report 
+export const startProcessApi = (reportId, deviceId) => {
+  return http.post(`/doctor/reports/${reportId}/process`, {
+    device_id: deviceId
+  });
+};
+
+// Cancel active process
+export const cancelProcessApi = (reportId) => {
+  return http.post(`/doctor/reports/${reportId}/cancel`);
 };

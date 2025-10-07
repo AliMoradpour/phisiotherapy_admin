@@ -23,85 +23,7 @@ import Modal from "../../../../UI/Modal";
 import Button from "../../../../UI/Button";
 import TextInput from "../../../../UI/TextInput";
 import CaseModalsContainer from "./CaseModals";
-
-function ProcessTimer() {
-  const dispatch = useDispatch();
-  const treatmentTimerEnd = useSelector((state) => state.cases.treatmentTimerEnd);
-  const [remainingTime, setRemainingTime] = useState(null);
-
-  useEffect(() => {
-    if (!treatmentTimerEnd) {
-      setRemainingTime(null);
-      return;
-    }
-
-    const calculateRemainingTime = () => {
-      const now = Date.now();
-      const difference = treatmentTimerEnd - now;
-
-      if (difference <= 0) {
-        dispatch(clearTreatmentTimer());
-        toast.info("Treatment time has ended.");
-        return 0;
-      }
-      return difference;
-    };
-
-    setRemainingTime(calculateRemainingTime());
-
-    const interval = setInterval(() => {
-      const newRemainingTime = calculateRemainingTime();
-      setRemainingTime(newRemainingTime);
-      if (newRemainingTime === 0) {
-        clearInterval(interval);
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [treatmentTimerEnd, dispatch]);
-
-  if (remainingTime === null || remainingTime <= 0) {
-    return null;
-  }
-
-  const totalDuration = 30 * 60 * 1000;
-  const elapsed = totalDuration - remainingTime;
-  const progressPercentage = (elapsed / totalDuration) * 100;
-
-  const minutes = Math.floor(remainingTime / (60 * 1000));
-  const seconds = Math.floor((remainingTime % (60 * 1000)) / 1000);
-  const displayTime = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-
-  return (
-    <div className="fixed bottom-4 right-4 z-40 p-4 bg-teal-600 text-white rounded-xl shadow-2xl w-full max-w-xs transition-all duration-300 transform hover:scale-[1.02]">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2">
-          <Clock className="w-5 h-5 animate-pulse" />
-          <p className="font-semibold text-lg">Active Treatment</p>
-        </div>
-        <button
-          onClick={() => {
-            dispatch(clearTreatmentTimer());
-            toast.warning("Treatment manually stopped.");
-          }}
-          className="text-white/80 hover:text-white transition-colors text-sm underline">
-          Stop
-        </button>
-      </div>
-
-      <div className="mt-2 text-center">
-        <p className="text-4xl font-extrabold">{displayTime}</p>
-        <p className="text-sm mt-1">Time Remaining (30 min)</p>
-      </div>
-
-      <div className="mt-3 w-full bg-white/30 rounded-full h-2">
-        <div
-          className="bg-white h-2 rounded-full transition-all duration-1000 ease-linear"
-          style={{ width: `${progressPercentage}%` }}></div>
-      </div>
-    </div>
-  );
-}
+import ProcessTimer from "./ProcessTimer"; // Import the separate ProcessTimer component
 
 // --- Validation Schema ---
 const newCaseSchema = yup.object({
@@ -317,7 +239,6 @@ function CasesList() {
           <Plus size={16} className="mr-1" /> Create New Case
         </Button>
       </div>
-
       {/* Loading State */}
       {isLoading && (
         <div className="flex justify-center items-center py-10">
@@ -326,13 +247,14 @@ function CasesList() {
         </div>
       )}
 
-      {/* Error State */}
       {!isLoading && status === "failed" && error && (
         <div className="flex items-start justify-center p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
           <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-1 mr-2" />
           <div>
             <p className="text-sm font-medium">Error loading cases. Please check your connection and try again.</p>
-            <p className="text-xs font-mono bg-red-100 p-2 rounded mt-2 break-words">{error}</p>
+            <p className="text-xs font-mono bg-red-100 p-2 rounded mt-2 break-words">
+              {typeof error === "object" ? JSON.stringify(error) : error}
+            </p>
             <Button varient="primary" className="mt-3 text-xs" onClick={() => dispatch(fetchCases(Number(patientId)))}>
               Retry
             </Button>
@@ -347,7 +269,6 @@ function CasesList() {
           <p>This patient has no cases. Create a new case to start the treatment process.</p>
         </div>
       )}
-
       {/* List Cases */}
       {!isLoading && status === "succeeded" && hasCases && (
         <div className="space-y-4">
@@ -405,7 +326,6 @@ function CasesList() {
           ))}
         </div>
       )}
-
       {/* Modal for creating a new case */}
       <Modal open={isNewCaseModalOpen} onClose={() => setIsNewCaseModalOpen(false)} title="Create New Case" size="sm">
         <form onSubmit={handleSubmit(handleCreateCase)} className="space-y-4">
@@ -422,7 +342,6 @@ function CasesList() {
           </div>
         </form>
       </Modal>
-
       {/* Delete Confirmation Modal */}
       <DeleteConfirmationModal
         isOpen={deleteModalState.isOpen}

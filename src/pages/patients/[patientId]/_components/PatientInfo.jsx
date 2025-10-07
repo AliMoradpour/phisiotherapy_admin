@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import Button from "../../../../UI/Button";
 import TextInput from "../../../../UI/TextInput";
-import Modal from "../../../../UI/Modal"; // <-- use your custom Modal
+import Modal from "../../../../UI/Modal";
 import { useSelector, useDispatch } from "react-redux";
 import { Cake, Stethoscope, Check, Camera } from "lucide-react";
 import { editPatient } from "../../../../redux/slices/doctorSlice";
