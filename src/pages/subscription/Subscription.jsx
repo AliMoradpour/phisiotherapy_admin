@@ -11,23 +11,17 @@ import {
   clearPaymentRedirect,
   checkCurrentSubscription,
   clearPaymentError,
+  resetPaymentState,
 } from "../../redux/slices/adminSlice";
 import { checkAuthStatus } from "../../redux/slices/authSlice";
-import { submitPaymentForm } from "../../utils/paymentHelper";
+import { submitPaymentForm, validatePaymentParams, isSubscriptionConflictError } from "../../utils/paymentHelper";
 import { LoadingSpinner, ErrorAlert, WarningIcon, CheckIcon, EmptyState } from "./_components/SubscriptionIcons";
 
 // ====================== Constants ======================
 const PLAN_TABS = ["Suggestion", "Customize"];
-const CONFLICT_ERROR_KEYWORDS = ["conflict", "اشتراک فعال"];
 
 // ====================== Helper Functions ======================
 const normalizeString = (str) => str?.toLowerCase().trim() || "";
-
-const isConflictError = (error) => {
-  const status = error?.status;
-  const message = error?.message || "";
-  return status === 409 || CONFLICT_ERROR_KEYWORDS.some((keyword) => message.toLowerCase().includes(keyword));
-};
 
 const extractErrorMessage = (error) => {
   if (!error) return "An error occurred";
@@ -175,6 +169,7 @@ export default function Subscription() {
   );
 
   // ====================== Effects ======================
+
   // Check authentication
   useEffect(() => {
     if (!isAuthChecked && !profileCheckInProgress) {
@@ -190,26 +185,51 @@ export default function Subscription() {
     }
   }, [dispatch, clinicId]);
 
-  // Handle payment redirection
+  // ===== CRITICAL: Handle payment redirection to Sizpay =====
   useEffect(() => {
     if (paymentRedirect?.redirect_url && paymentRedirect?.params) {
-      submitPaymentForm(paymentRedirect.redirect_url, paymentRedirect.params);
-      dispatch(clearPaymentRedirect());
+      try {
+        // Validate parameters before submission
+        if (!validatePaymentParams(paymentRedirect.params)) {
+          console.error("Invalid payment parameters received");
+          dispatch(clearPaymentRedirect());
+          return;
+        }
+
+        // Submit form to redirect to Sizpay
+        submitPaymentForm(paymentRedirect.redirect_url, paymentRedirect.params);
+
+        // Clear redirect data after submission
+        dispatch(clearPaymentRedirect());
+      } catch (error) {
+        console.error("Failed to submit payment form:", error);
+        // Optionally show error to user
+        dispatch(clearPaymentRedirect());
+      }
     }
   }, [paymentRedirect, dispatch]);
 
   // Handle payment errors
   useEffect(() => {
     if (paymentError && paymentError !== dismissedError) {
-      if (isConflictError(paymentError)) {
+      if (isSubscriptionConflictError(paymentError)) {
         setConflictModalOpen(true);
       }
     }
   }, [paymentError, dismissedError]);
 
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      dispatch(resetPaymentState());
+    };
+  }, [dispatch]);
+
   // ====================== Event Handlers ======================
+
   const handleBuyButtonClick = useCallback(
     (planId) => {
+      // Check if user already has active subscription
       if (hasActiveSubscription) {
         setConflictModalOpen(true);
         return;
@@ -225,16 +245,22 @@ export default function Subscription() {
   );
 
   const handleAcceptTerms = useCallback(() => {
-    if (selectedPlanId && clinicId) {
-      dispatch(
-        createPayment({
-          plan_id: parseInt(selectedPlanId),
-          clinic_id: parseInt(clinicId),
-        })
-      );
-      setTermsOpen(false);
-      setSelectedPlanId(null);
+    if (!selectedPlanId || !clinicId) {
+      console.error("Missing required data:", { selectedPlanId, clinicId });
+      return;
     }
+
+    // Dispatch payment creation
+    dispatch(
+      createPayment({
+        plan_id: parseInt(selectedPlanId, 10),
+        clinic_id: parseInt(clinicId, 10),
+      })
+    );
+
+    // Close terms modal
+    setTermsOpen(false);
+    setSelectedPlanId(null);
   }, [selectedPlanId, clinicId, dispatch]);
 
   const handleTermsClose = useCallback(() => {
@@ -245,7 +271,8 @@ export default function Subscription() {
   const handleConflictModalClose = useCallback(() => {
     setConflictModalOpen(false);
     setDismissedError(paymentError);
-  }, [paymentError]);
+    dispatch(clearPaymentError());
+  }, [paymentError, dispatch]);
 
   const handleDismissError = useCallback(() => {
     setDismissedError(paymentError);
@@ -256,7 +283,14 @@ export default function Subscription() {
     navigate("/auth");
   }, [navigate]);
 
+  const handleRefreshSubscription = useCallback(() => {
+    if (clinicId) {
+      dispatch(checkCurrentSubscription());
+    }
+  }, [clinicId, dispatch]);
+
   // ====================== Plan Matching Logic ======================
+
   const isCurrentPlan = useCallback(
     (planName) => {
       if (!hasActiveSubscription) return false;
@@ -268,6 +302,8 @@ export default function Subscription() {
   );
 
   // ====================== Render Functions ======================
+
+  // Loading state during authentication check
   if (!isAuthChecked || profileCheckInProgress) {
     return (
       <section className="w-full flex flex-col items-center justify-center py-20">
@@ -276,6 +312,7 @@ export default function Subscription() {
     );
   }
 
+  // Not authenticated
   if (!isAuthenticated) {
     return (
       <section className="w-full flex flex-col items-center justify-center py-20">
@@ -346,7 +383,8 @@ export default function Subscription() {
           <div className="bg-white rounded-xl p-8 max-w-sm mx-4 text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Processing Payment</h3>
-            <p className="text-gray-600">Please wait while we prepare your payment...</p>
+            <p className="text-gray-600">Redirecting to payment gateway...</p>
+            <p className="text-xs text-gray-500 mt-2">Please do not close this window</p>
           </div>
         </div>
       )}
@@ -361,17 +399,16 @@ export default function Subscription() {
           <Button
             varient="primary"
             onClick={handleAcceptTerms}
-            disabled={paymentLoading || !clinicId}
+            disabled={paymentLoading || !clinicId || !selectedPlanId}
             className="px-4 py-2 min-w-[120px] text-sm">
             {paymentLoading ? <LoadingSpinner size="sm" text="Processing..." /> : "Accept & Continue"}
           </Button>
         </div>
       </Modal>
 
-      {/* Conflict Modal */}
+      {/* Conflict Modal - Active Subscription Exists */}
       <Modal open={conflictModalOpen} onClose={handleConflictModalClose} title="Active Subscription" size="md">
         <div className="text-center py-4">
-          {" "}
           <div className="w-16 h-16 mx-auto mb-4 bg-orange-100 rounded-full flex items-center justify-center">
             <WarningIcon />
           </div>
@@ -381,7 +418,10 @@ export default function Subscription() {
           <p className="text-gray-600 mt-4 text-sm">
             You cannot purchase a new subscription while the current one is active.
           </p>
-          <div className="flex justify-center mt-6">
+          <div className="flex justify-center gap-3 mt-6">
+            <Button varient="outline" onClick={handleRefreshSubscription} className="px-4 py-2 text-sm">
+              Refresh Status
+            </Button>
             <Button varient="primary" onClick={handleConflictModalClose} className="px-6 py-2">
               Got It
             </Button>

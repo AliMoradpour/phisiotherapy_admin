@@ -8,8 +8,6 @@ export default function ReportDetailsUI({ reportData }) {
   const [imageLoading, setImageLoading] = useState(false);
   const [imageError, setImageError] = useState(null);
 
-  console.log("reportData:", reportData);
-
   // Function to fetch image (binary/base64)
   const fetchReportImages = async (reportId) => {
     if (!reportId) {
@@ -78,7 +76,6 @@ export default function ReportDetailsUI({ reportData }) {
 
             imageUrl = `data:${mimeType};base64,${imageData}`;
           }
-          console.log("Processed image URL (string):", imageUrl.substring(0, 100) + "...");
         }
         // Handle object response
         else if (typeof imageData === "object") {
@@ -211,9 +208,6 @@ export default function ReportDetailsUI({ reportData }) {
                     src={src}
                     alt={`Report Image ${index + 1}`}
                     className="w-full h-64 object-contain bg-white"
-                    onLoad={() => {
-                      console.log(`Image ${index + 1} loaded successfully`);
-                    }}
                     onError={(e) => {
                       console.error(`Image ${index + 1} failed to load`);
                       console.error("Failed src:", e.target.src.substring(0, 100) + "...");
