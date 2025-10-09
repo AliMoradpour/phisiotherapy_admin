@@ -48,9 +48,9 @@ export const fetchDoctorProfileApi = () => {
   return http.get("/doctor/profile");
 };
 
-// ==================== CAPACITY ====================
-export const fetchCapacityApi = () => {
-  return http.get("/doctor/capacity");
+// ==================== DEVICE USAGE STATISTICS ====================
+export const fetchDeviceUsageApi = () => {
+  return http.get("/doctor/device-usage");
 };
 
 // ==================== CASES ====================

@@ -1,20 +1,24 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchCapacity, fetchDoctorProfile } from "../../redux/slices/doctorSlice";
+import { fetchDoctorProfile } from "../../redux/slices/doctorSlice";
 
 import DashedHr from "../../UI/DashedHr";
 import fixProfilePhoto from "../../utils/fixProfilePhoto";
+import SkeletonLoader from "../../UI/SkeletonLoader";
+import DeviceUsageStats from "./_components/DeviceUsageStats";
+import Modal from "../../UI/Modal";
+import Button from "../../UI/Button";
 
 export default function Setting() {
   const dispatch = useDispatch();
-  const { profile, isLoading, capacity } = useSelector((state) => state.doctor);
+  const { profile, isLoading } = useSelector((state) => state.doctor);
+  const [showStatsModal, setShowStatsModal] = useState(false);
 
   useEffect(() => {
     dispatch(fetchDoctorProfile());
-    dispatch(fetchCapacity());
-  }, []);
+  }, [dispatch]);
 
-  if (isLoading) return <p className="animate-pulse">Loading ...</p>;
+  if (isLoading) return <div className="m-8"><SkeletonLoader variant="profile" count={1} /></div>;
 
   return (
     <section className="mx-8">
@@ -88,42 +92,41 @@ export default function Setting() {
 
       <DashedHr className="my-8" />
 
-      <div className="mt-8 relative bg-black p-20">
+      {/* Device Usage Section - Clean Card with Button */}
+      <div className="relative bg-gradient-to-br from-gray-900 to-black p-12 rounded-2xl">
+        {/* Decorative Corners */}
         <div className="absolute w-4 h-4 bg-white inline-flex rounded-full top-3 left-3" />
         <div className="absolute w-4 h-4 bg-white inline-flex rounded-full top-3 right-3" />
         <div className="absolute w-4 h-4 bg-white inline-flex rounded-full bottom-3 left-3" />
         <div className="absolute w-4 h-4 bg-white inline-flex rounded-full bottom-3 right-3" />
-        {/* Capacity / Usage Section */}
-        <div className="">
-          <h3 className="text-xl font-bold mb-4 text-white">Usage Summary</h3>
-
-          {/* Progress Bar */}
-          {capacity ? (
-            <>
-              {(() => {
-                const percentage = Math.min((capacity.used_minutes / capacity.allocated_minutes) * 100, 100);
-                return (
-                  <>
-                    <div className="w-full bg-gray-200 rounded-full h-4 mb-4">
-                      <div
-                        className="bg-green-500 h-4 rounded-full transition-all duration-500"
-                        style={{ width: `${percentage}%` }}></div>
-                    </div>
-
-                    <div className="flex justify-between text-sm font-medium text-white">
-                      <span>Used: {capacity.used_minutes} min</span>
-                      <span>Allocated: {capacity.allocated_minutes} min</span>
-                    </div>
-                    <p className="mt-2 text-right text-white/60">{percentage.toFixed(1)}% used</p>
-                  </>
-                );
-              })()}
-            </>
-          ) : (
-            <p className="text-gray-400">Loading capacity...</p>
-          )}
+        
+        <div className="text-center">
+          <svg className="mx-auto w-16 h-16 text-white/20 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <h3 className="text-2xl font-bold text-white mb-2">Device Usage Statistics</h3>
+          <p className="text-white/60 mb-6">View your complete device usage analytics and insights</p>
+          
+          <Button varient="primary" onClick={() => setShowStatsModal(true)}>
+            <div className="flex items-center gap-2">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              View Statistics
+            </div>
+          </Button>
         </div>
       </div>
+
+      {/* Modal */}
+      <Modal
+        open={showStatsModal}
+        onClose={() => setShowStatsModal(false)}
+        title="Device Usage Statistics"
+        size="xl"
+      >
+        <DeviceUsageStats />
+      </Modal>
     </section>
   );
 }

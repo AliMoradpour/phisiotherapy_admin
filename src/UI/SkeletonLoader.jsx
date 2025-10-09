@@ -1,12 +1,3 @@
-/**
- * Reusable Skeleton Loader Component - For Page/Content Loading
- * 
- * @param {string} variant - Type: 'text' | 'circle' | 'rectangle' | 'card' | 'table' | 'list' | 'profile' | 'form'
- * @param {number} count - Number of skeleton items to show
- * @param {string} className - Additional CSS classes
- * @param {object} props - Additional props
- */
-
 export default function SkeletonLoader({ 
   variant = "text", 
   count = 1, 

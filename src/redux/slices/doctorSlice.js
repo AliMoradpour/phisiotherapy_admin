@@ -8,7 +8,7 @@ const initialState = {
   appointments: [],
   appointmentStatusFilter: "all",
   selectedWeek: new Date().toISOString().split("T")[0],
-  capacity: null,
+  deviceUsage: null,
   questions: [],
   questionsLoading: false,
   isLoading: false,
@@ -98,7 +98,7 @@ export const deleteAppointment = createAsyncThunk(
   }
 );
 
-// --- Devices / Profile / Capacity thunks
+// --- Devices / Profile thunks
 export const fetchDoctorAllDevices = createAsyncThunk(
   "doctor/fetchDoctorAllDevices",
   async (_, { rejectWithValue }) => {
@@ -120,14 +120,21 @@ export const fetchDoctorProfile = createAsyncThunk("doctor/fetchDoctorProfile", 
   }
 });
 
-export const fetchCapacity = createAsyncThunk("doctor/fetchCapacity", async (_, { rejectWithValue }) => {
-  try {
-    const { data } = await api.fetchCapacityApi();
-    return data;
-  } catch (error) {
-    return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to fetch capacity.");
+// ADDED: Device Usage
+export const fetchDeviceUsage = createAsyncThunk(
+  "doctor/fetchDeviceUsage",
+  async (_, { rejectWithValue }) => {
+    try {
+      const { data } = await api.fetchDeviceUsageApi();
+      const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
+      return parsedData;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.detail || error.message || "Failed to fetch device usage."
+      );
+    }
   }
-});
+);
 
 export const fetchDoctorQuestions = createAsyncThunk("doctor/fetchDoctorQuestions", async (_, { rejectWithValue }) => {
   try {
@@ -267,14 +274,20 @@ const doctorSlice = createSlice({
       })
       .addCase(fetchDoctorProfile.rejected, handleRejected)
 
-      // fetchCapacity
-      .addCase(fetchCapacity.pending, handlePending)
-      .addCase(fetchCapacity.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.capacity = action.payload ?? null;
+      // fetchDeviceUsage
+      .addCase(fetchDeviceUsage.pending, (state) => {
+        // Don't set isLoading here to avoid blocking the whole page
         state.error = null;
       })
-      .addCase(fetchCapacity.rejected, handleRejected)
+      .addCase(fetchDeviceUsage.fulfilled, (state, action) => {
+        state.deviceUsage = action.payload;
+        state.error = null;
+      })
+      .addCase(fetchDeviceUsage.rejected, (state, action) => {
+        state.error = action.payload;
+        // Set empty data on error
+        state.deviceUsage = null;
+      })
 
       // fetchDoctorQuestions
       .addCase(fetchDoctorQuestions.pending, (state) => {

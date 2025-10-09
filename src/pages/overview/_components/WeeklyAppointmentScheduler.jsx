@@ -127,12 +127,11 @@ const WeeklyAppointmentScheduler = ({
                       onMouseLeave={() => setHoveredAppointment(null)}>
                       <div className="relative">
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 truncate">
+                          <p className="text-xs font-medium text-gray-900 truncate">
                             {appointment.patient_name} {appointment.patient_lastname}
                           </p>
-                          <p className="text-xs text-gray-600 my-1 line-clamp-2">{appointment.description}</p>
-                          <div className="">
-                            <span className="inline-flex mt-2 px-2 py-1 rounded-full text-xs font-medium capitalize bg-white/60">
+                          <div>
+                            <span className="inline-flex mt-2 px-2 py-1 rounded-full text-xs font-extralight capitalize bg-white/60">
                               {appointment.status}
                             </span>
                             <div className="absolute -top-5 -right-5">

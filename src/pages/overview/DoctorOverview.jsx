@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { UserInfo } from "../../components/Header";
@@ -17,8 +17,10 @@ import {
   setSelectedWeek,
 } from "../../redux/slices/doctorSlice";
 import Modal from "../../UI/Modal";
+import PatientSelector from "./_components/PatientSelector";
 
 import LoadingSpinner from "../../UI/LoadingSpinner";
+import SkeletonLoader from "../../UI/SkeletonLoader";
 
 export default function DoctorOverview() {
   const dispatch = useDispatch();
@@ -174,41 +176,39 @@ export default function DoctorOverview() {
 
         <div className="flex items-center justify-between gap-2 flex-shrink-0 my-4">
           <h2 className="text-xl font-bold">Today Schedule</h2>
-          <Button
-            varient="primary"
-            onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center justify-center gap-1"
-            disabled={isLoading}>
-            <svg width="20" height="20" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M8.19336 13H16.3867"
-                stroke="white"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M12.29 17.0967V8.90332"
-                stroke="white"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M9.21751 23.2416H15.3625C20.4833 23.2416 22.5317 21.1933 22.5317 16.0725V9.92747C22.5317 4.80663 20.4833 2.7583 15.3625 2.7583H9.21751C4.09667 2.7583 2.04834 4.80663 2.04834 9.92747V16.0725C2.04834 21.1933 4.09667 23.2416 9.21751 23.2416Z"
-                stroke="white"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+          <Button varient="primary" onClick={() => setShowAddModal(true)} disabled={isLoading}>
             {isLoading ? (
               <span className="flex items-center gap-2">
                 <LoadingSpinner variant="spinner" size="xs" color="white" />
                 Adding...
               </span>
             ) : (
-              "Add Appointment"
+              <div className="flex items-center gap-2">
+                <svg width="20" height="20" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M8.19336 13H16.3867"
+                    stroke="white"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M12.29 17.0967V8.90332"
+                    stroke="white"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M9.21751 23.2416H15.3625C20.4833 23.2416 22.5317 21.1933 22.5317 16.0725V9.92747C22.5317 4.80663 20.4833 2.7583 15.3625 2.7583H9.21751C4.09667 2.7583 2.04834 4.80663 2.04834 9.92747V16.0725C2.04834 21.1933 4.09667 23.2416 9.21751 23.2416Z"
+                    stroke="white"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                Add Appointment
+              </div>
             )}
           </Button>
         </div>
@@ -257,8 +257,14 @@ export default function DoctorOverview() {
 
         {/* Loading State */}
         {isLoading ? (
-          <div className="flex items-center justify-center py-8 flex-shrink-0">
-            <LoadingSpinner variant="dots" size="lg" color="primary" text="Loading appointments..." />
+          <div className="flex items-center justify-around py-8 flex-shrink-0">
+            <SkeletonLoader variant="card" count={1} />
+            <SkeletonLoader variant="card" count={1} />
+            <SkeletonLoader variant="card" count={1} />
+            <SkeletonLoader variant="card" count={1} />
+            <SkeletonLoader variant="card" count={1} />
+            <SkeletonLoader variant="card" count={1} />
+            <SkeletonLoader variant="card" count={1} />
           </div>
         ) : (
           <WeeklyAppointmentScheduler
@@ -299,19 +305,10 @@ export default function DoctorOverview() {
         <Modal open={showAddModal} onClose={() => setShowAddModal(false)} title="Add New Appointment" size="lg">
           <div className="p-6">
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Patient ID <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="number"
-                  value={addFormData.patient_id}
-                  onChange={(e) => handleAddFormChange("patient_id", e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Enter patient ID"
-                  required
-                />
-              </div>
+              <PatientSelector
+                value={addFormData.patient_id}
+                onChange={(patientId) => handleAddFormChange("patient_id", patientId)}
+              />
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
