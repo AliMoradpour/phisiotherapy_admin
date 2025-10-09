@@ -88,7 +88,6 @@ export default function AdminDevices() {
 
   // Handler for validation errors
   const onFormError = (errors) => {
-    // Show toast for each validation error
     Object.values(errors).forEach((error) => {
       if (error.message) {
         toast.error(error.message);
@@ -140,7 +139,6 @@ export default function AdminDevices() {
       };
 
       await dispatch(addDevice(payload)).unwrap();
-      toast.success(`Device "${data.name.trim()}" added successfully!`);
       reset();
       setSerialNumberPreview("");
       setAddDeviceModal(false);
