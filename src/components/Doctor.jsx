@@ -259,10 +259,8 @@ export default function Doctor({
 
       try {
         await dispatch(grantDevicePermission({ doctorId: id, deviceId })).unwrap();
-        toast.success(`Successfully granted access to ${deviceToGrant.name}`);
       } catch (error) {
         toast.error(`Failed to grant access to ${deviceToGrant.name}`);
-        console.error("Error granting device permission:", error);
       } finally {
         setProcessingDevices((prev) => {
           const newSet = new Set(prev);
@@ -283,10 +281,8 @@ export default function Doctor({
 
       try {
         await dispatch(revokeDevicePermission({ doctorId: id, deviceId })).unwrap();
-        toast.success(`Successfully revoked access to ${deviceToRevoke.name}`);
       } catch (error) {
         toast.error(`Failed to revoke access to ${deviceToRevoke.name}`);
-        console.error("Error revoking device permission:", error);
       } finally {
         setProcessingDevices((prev) => {
           const newSet = new Set(prev);

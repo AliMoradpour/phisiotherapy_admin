@@ -7,7 +7,7 @@ const Device = ({ id, name, isActive, status }) => {
   return (
     <div
       className={`flex items-center justify-between border border-dashed rounded-xl p-4 ${
-        status ? "border-green-500" : "border-red-500"
+        status ? "border-red-500 " : "border-green-500"
       }`}>
       {/* Device Icon and Name */}
       <div className="flex items-center gap-5">
@@ -41,8 +41,8 @@ const Device = ({ id, name, isActive, status }) => {
         </div>
       </div>
       {/* status */}
-      <div className={`px-2 py-1 rounded ${status ? "bg-green-100" : "bg-red-100"}`}>
-        <p className={`text-xs ${status ? "text-green-500" : "text-red-500"}`}>{status ? "Running" : "IDLE"}</p>
+      <div className={`px-2 py-1 rounded ${status ? "bg-red-100" : "bg-green-100"}`}>
+        <p className={`text-xs ${status ? "text-red-500" : " text-green-500"}`}>{status ? "Running" : "IDLE"}</p>
       </div>
     </div>
   );
