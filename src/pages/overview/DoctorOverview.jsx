@@ -18,6 +18,8 @@ import {
 } from "../../redux/slices/doctorSlice";
 import Modal from "../../UI/Modal";
 
+import LoadingSpinner from "../../UI/LoadingSpinner";
+
 export default function DoctorOverview() {
   const dispatch = useDispatch();
   const { appointments, isLoading, selectedWeek } = useSelector((state) => state.doctor);
@@ -200,7 +202,14 @@ export default function DoctorOverview() {
                 strokeLinejoin="round"
               />
             </svg>
-            {isLoading ? "Loading..." : "Add Appointment"}
+            {isLoading ? (
+              <span className="flex items-center gap-2">
+                <LoadingSpinner variant="spinner" size="xs" color="white" />
+                Adding...
+              </span>
+            ) : (
+              "Add Appointment"
+            )}
           </Button>
         </div>
 
@@ -224,7 +233,7 @@ export default function DoctorOverview() {
             </Button>
 
             <span className="text-sm font-medium text-gray-700">
-              Week of{" "}
+              Week of
               {new Date(selectedWeek).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
             </span>
 
@@ -249,8 +258,7 @@ export default function DoctorOverview() {
         {/* Loading State */}
         {isLoading ? (
           <div className="flex items-center justify-center py-8 flex-shrink-0">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            <span className="ml-2 text-gray-600">Loading appointments...</span>
+            <LoadingSpinner variant="dots" size="lg" color="primary" text="Loading appointments..." />
           </div>
         ) : (
           <WeeklyAppointmentScheduler
@@ -351,7 +359,14 @@ export default function DoctorOverview() {
                 Cancel
               </Button>
               <Button varient="primary" onClick={handleAddSubmit} disabled={isLoading}>
-                {isLoading ? "Creating..." : "Create Appointment"}
+                {isLoading ? (
+                  <span className="flex items-center gap-2">
+                    <LoadingSpinner variant="spinner" size="xs" color="white" />
+                    Creating...
+                  </span>
+                ) : (
+                  "Create Appointment"
+                )}
               </Button>
             </div>
           </div>
@@ -429,7 +444,14 @@ export default function DoctorOverview() {
                 Cancel
               </Button>
               <Button varient="primary" onClick={handleUpdateSubmit} disabled={isLoading}>
-                {isLoading ? "Updating..." : "Update Appointment"}
+                {isLoading ? (
+                  <span className="flex items-center gap-2">
+                    <LoadingSpinner variant="spinner" size="xs" color="white" />
+                    Updating...
+                  </span>
+                ) : (
+                  "Update Appointment"
+                )}
               </Button>
             </div>
           </div>
@@ -447,7 +469,14 @@ export default function DoctorOverview() {
             <div className="flex justify-center space-x-4">
               <Button onClick={() => setShowDeleteModal(false)}>Cancel</Button>
               <Button varient="primary" className="bg-red-500 text-white" onClick={confirmDelete} disabled={isLoading}>
-                {isLoading ? "Deleting..." : "Delete"}
+                {isLoading ? (
+                  <span className="flex items-center gap-2">
+                    <LoadingSpinner variant="spinner" size="xs" color="white" />
+                    Deleting...
+                  </span>
+                ) : (
+                  "Delete"
+                )}
               </Button>
             </div>
           </div>

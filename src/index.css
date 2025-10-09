@@ -105,6 +105,36 @@
       transform: translateY(0);
     }
   }
+  /* Loading Spinner Animations */
+  @keyframes bars {
+    0%,
+    100% {
+      transform: scaleY(0.5);
+      opacity: 0.5;
+    }
+    50% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  .animate-bars {
+    animation: bars 1s ease-in-out infinite;
+  }
+
+  /* Skeleton Loading Animation */
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .animate-shimmer {
+    animation: shimmer 2s ease-in-out infinite;
+  }
 
   .animate-slideDown {
     animation: slideDown 0.2s ease-out;

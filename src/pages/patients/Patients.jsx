@@ -14,6 +14,8 @@ import TextInput from "../../UI/TextInput";
 import TableTitle from "../../UI/TableTitle";
 import SelectInput from "../../UI/SelectInput";
 import ImageUpload from "../../components/ImageUpload";
+import LoadingSpinner from "../../UI/LoadingSpinner"
+import SkeletonLoader from "../../UI/SkeletonLoader"
 
 // Redux
 import { fetchAllPatients, addPatient, deletePatient } from "../../redux/slices/doctorSlice";
@@ -312,11 +314,8 @@ export default function Patients() {
 
   // ====================== RENDER HELPERS ======================
   const renderLoadingState = () => (
-    <div className="flex items-center justify-center h-32 text-gray-500">
-      <div className="flex items-center gap-2">
-        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-500" />
-        <p>Loading patients...</p>
-      </div>
+    <div className="py-8">
+      <SkeletonLoader variant="list" count={5} />
     </div>
   );
 
@@ -381,7 +380,7 @@ export default function Patients() {
           <Button varient="danger" onClick={handleDeleteConfirm} disabled={isDeletingPatients}>
             {isDeletingPatients ? (
               <span className="flex items-center gap-2">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                <LoadingSpinner variant="spinner" size="xs" color="white" />
                 Deleting...
               </span>
             ) : (
@@ -513,7 +512,7 @@ export default function Patients() {
           className="flex items-center gap-2">
           {isAddingPatient ? (
             <>
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+              <LoadingSpinner variant="spinner" size="xs" color="white" />
               <span>Adding...</span>
             </>
           ) : (

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import DashedHr from "../../../UI/DashedHr";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchDoctorAllDevices } from "../../../redux/slices/doctorSlice";
+import SkeletonLoader from "../../../UI/SkeletonLoader";
 
 const Device = ({ id, name, isActive, status }) => {
   return (
@@ -56,7 +57,16 @@ export default function DoctorDevices() {
     dispatch(fetchDoctorAllDevices());
   }, []);
 
-  if (isLoading) return <p className="animate-pulse">Loading Devices ...</p>;
+  if (isLoading) {
+  return (
+    <div className="w-full p-8 flex flex-col max-w-5xl mx-auto">
+      <div className="space-y-5">
+        <SkeletonLoader variant="text" count={1} className="w-48 h-8" />
+        <SkeletonLoader variant="list" count={3} />
+      </div>
+    </div>
+  );
+}
 
   return (
     <div className="w-full p-8 flex flex-col max-w-5xl mx-auto">

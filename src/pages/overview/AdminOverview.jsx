@@ -1,5 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+
+
 import { fetchAllDoctors, fetchSubscription } from "../../redux/slices/adminSlice";
 import { UserInfo } from "../../components/Header";
 import DashedHr from "../../UI/DashedHr";
@@ -7,7 +10,9 @@ import SubscriptionOverview from "./_components/SubscriptionOverview";
 import Statistics from "./_components/Statistics";
 import OverviewList from "./_components/OverviewList";
 import TableTitle from "../../UI/TableTitle";
-import { Link } from "react-router-dom";
+
+import LoadingSpinner from "../../UI/LoadingSpinner";
+import SkeletonLoader from "../../UI/SkeletonLoader";
 
 const MINUTES_PER_PATIENT = 30;
 
@@ -24,13 +29,39 @@ export default function AdminOverview() {
     }
   }, [dispatch, subscription, subscriptionLoading]);
 
-  if (subscriptionLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <p className="text-center text-gray-500">Loading...</p>
+if (subscriptionLoading) {
+  return (
+    <div className="grid grid-cols-12 h-screen overflow-hidden">
+      <div className="col-span-3 bg-[#EFEFEF] py-10 px-4">
+        <SkeletonLoader variant="card" count={3} />
       </div>
-    );
-  }
+
+      <div className="col-span-9 px-7 pt-8 flex flex-col h-full overflow-hidden">
+        <div className="w-full flex justify-end flex-shrink-0 mb-4">
+          <SkeletonLoader variant="circle" count={1} />
+        </div>
+
+        <div className="flex items-end gap-2 flex-shrink-0 mb-4">
+          <div className="w-48 h-8">
+            <SkeletonLoader variant="text" count={1} />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-around flex-shrink-0 mb-6">
+          <SkeletonLoader variant="circle" count={2} />
+        </div>
+
+        <div className="flex-shrink-0">
+          <DashedHr />
+        </div>
+
+        <section className="flex-1 flex flex-col overflow-hidden mt-4">
+          <SkeletonLoader variant="list" count={5} />
+        </section>
+      </div>
+    </div>
+  );
+}
 
   if (subscriptionError) {
     return (
@@ -40,13 +71,18 @@ export default function AdminOverview() {
     );
   }
 
-  if (!subscription || subscription.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <p className="text-center text-gray-500 animate-pulse">Loading Subscriptions</p>
-      </div>
-    );
-  }
+if (!subscription || subscription.length === 0) {
+  return (
+    <div className="flex flex-col items-center justify-center h-screen">
+      <LoadingSpinner 
+        variant="ring" 
+        size="xl" 
+        color="primary" 
+        text="Loading Subscriptions" 
+      />
+    </div>
+  );
+}
 
   // Handle both array and object subscription data
   const subscriptionData = Array.isArray(subscription) ? subscription[0] : subscription;

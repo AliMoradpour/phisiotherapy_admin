@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import SubscriptionCard from "./_components/SubscriptionCard";
@@ -15,7 +15,10 @@ import {
 } from "../../redux/slices/adminSlice";
 import { checkAuthStatus } from "../../redux/slices/authSlice";
 import { submitPaymentForm, validatePaymentParams, isSubscriptionConflictError } from "../../utils/paymentHelper";
-import { LoadingSpinner, ErrorAlert, WarningIcon, CheckIcon, EmptyState } from "./_components/SubscriptionIcons";
+import { ErrorAlert, WarningIcon, CheckIcon, EmptyState } from "./_components/SubscriptionIcons";
+
+import SkeletonLoader from "../../UI/SkeletonLoader";
+import LoadingSpinner from "../../UI/LoadingSpinner";
 
 // ====================== Constants ======================
 const PLAN_TABS = ["Suggestion", "Customize"];
@@ -350,8 +353,10 @@ export default function Subscription() {
       ) : (
         <div className="w-full max-w-7xl">
           {isLoading || currentSubscriptionLoading ? (
-            <div className="flex flex-col items-center justify-center py-16">
-              <LoadingSpinner text="Loading subscription plans..." />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <SkeletonLoader variant="card" count={1} />
+              <SkeletonLoader variant="card" count={1} />
+              <SkeletonLoader variant="card" count={1} />
             </div>
           ) : subscriptionOffers.length === 0 ? (
             <EmptyState title="No Plans Available" description="Subscription plans will be available soon." />
@@ -379,14 +384,7 @@ export default function Subscription() {
 
       {/* Payment Loading Overlay */}
       {paymentLoading && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-8 max-w-sm mx-4 text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Processing Payment</h3>
-            <p className="text-gray-600">Redirecting to payment gateway...</p>
-            <p className="text-xs text-gray-500 mt-2">Please do not close this window</p>
-          </div>
-        </div>
+        <LoadingSpinner variant="ring" size="xl" color="primary" fullScreen={true} text="Processing Payment" />
       )}
 
       {/* Terms & Conditions Modal */}
@@ -401,7 +399,14 @@ export default function Subscription() {
             onClick={handleAcceptTerms}
             disabled={paymentLoading || !clinicId || !selectedPlanId}
             className="px-4 py-2 min-w-[120px] text-sm">
-            {paymentLoading ? <LoadingSpinner size="sm" text="Processing..." /> : "Accept & Continue"}
+            {paymentLoading ? (
+              <span className="flex items-center gap-2">
+                <LoadingSpinner variant="spinner" size="xs" color="white" />
+                Processing...
+              </span>
+            ) : (
+              "Accept & Continue"
+            )}
           </Button>
         </div>
       </Modal>

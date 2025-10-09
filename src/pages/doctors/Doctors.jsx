@@ -15,6 +15,8 @@ import TextInput from "../../UI/TextInput";
 import TableTitle from "../../UI/TableTitle";
 import DoctorReassignmentModal from "../../components/DoctorReassignmentModal";
 import ImageUpload from "../../components/ImageUpload";
+import LoadingSpinner from "../../UI/LoadingSpinner";
+import SkeletonLoader from "../../UI/SkeletonLoader";
 
 // Redux
 import {
@@ -47,13 +49,12 @@ const DOCTOR_SCHEMA = yup.object({
 });
 
 const DEFAULT_LIMIT = 100;
-const MAX_DOCTORS_LIMIT = 2; // Maximum number of doctors allowed
+const MAX_DOCTORS_LIMIT = 7; // Maximum number of doctors allowed
 
 // ====================== SUB COMPONENTS ======================
 const LoadingState = () => (
-  <div className="flex items-center justify-center py-12">
-    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-    <span className="ml-3 text-gray-600">Loading doctors...</span>
+  <div className="py-8">
+    <SkeletonLoader variant="list" count={7} />
   </div>
 );
 
@@ -243,13 +244,13 @@ const AddDoctorForm = ({
       </Button>
       <Button type="submit" varient="primary" disabled={isLoading || isImageUploading}>
         {isLoading ? (
-          <div className="flex items-center">
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-            <span>Adding...</span>
-          </div>
-        ) : (
-          "Add Doctor"
-        )}
+  <div className="flex items-center gap-2">
+    <LoadingSpinner variant="spinner" size="xs" color="white" />
+    <span>Adding...</span>
+  </div>
+) : (
+  "Add Doctor"
+)}
       </Button>
     </div>
   </form>

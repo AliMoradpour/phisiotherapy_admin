@@ -2,9 +2,10 @@ import Doctor from "../../../components/Doctor";
 import Patient from "../../../components/Patient";
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { fetchAllDoctors } from "../../../redux/slices/adminSlice";
+import { fetchAllDevices, fetchAllDoctors } from "../../../redux/slices/adminSlice";
 import { fetchAllPatients } from "../../../redux/slices/doctorSlice";
 import fixProfilePhoto from "../../../utils/fixProfilePhoto";
+import SkeletonLoader from "../../../UI/SkeletonLoader";
 
 export default function OverviewList() {
   const dispatch = useDispatch();
@@ -63,7 +64,9 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
     <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
       <div className="space-y-2 p-4 pb-20">
         {loading ? (
-          <p className="text-center text-gray-500">Loading doctors...</p>
+          <div className="py-8">
+            <SkeletonLoader variant="list" count={doctors.length} />
+          </div>
         ) : error ? (
           <p className="text-center text-red-500">Error: {error.message || "An unknown error occurred"}</p>
         ) : doctors && doctors.length > 0 ? (
@@ -96,26 +99,28 @@ const DoctorList = ({ selectedIds, patients, loading, error, handleCheck }) => {
     <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
       <div className="space-y-2 p-4 pb-20">
         {loading ? (
-          <p className="text-center text-gray-500">Loading patients...</p>
+          <div>
+            <SkeletonLoader variant="list" count={patients.length} />
+          </div>
         ) : error ? (
           <p className="text-center text-red-500">Error: {error.message || "An unknown error occurred"}</p>
         ) : patients && patients.length > 0 ? (
           patients.map((pat) => {
             return (
               <Patient
-              key={pat.patient_id}
-              id={pat.patient_id}
-              name={pat.name + " " + pat.lastname}
-              imgSrc={fixProfilePhoto(pat.profile_image)}
-              isCanceled={pat.isCanceled}
-              lastApp={pat.lastAppoinment}
-              age={pat.age}
-              location={pat.location}
-              pain={pat.pain}
-              isChecked={selectedIds.includes(pat.patient_id)}
-              handleCheck={() => handleCheck(pat.patient_id)}
-              patUrl={`/patients/${pat.patient_id}`}
-            />
+                key={pat.patient_id}
+                id={pat.patient_id}
+                name={pat.name + " " + pat.lastname}
+                imgSrc={fixProfilePhoto(pat.profile_image)}
+                isCanceled={pat.isCanceled}
+                lastApp={pat.lastAppoinment}
+                age={pat.age}
+                location={pat.location}
+                pain={pat.pain}
+                isChecked={selectedIds.includes(pat.patient_id)}
+                handleCheck={() => handleCheck(pat.patient_id)}
+                patUrl={`/patients/${pat.patient_id}`}
+              />
             );
           })
         ) : (
