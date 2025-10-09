@@ -80,8 +80,6 @@ export const createReportApi = (caseId, data) => {
 
   if (isFormData) {
     // Debug: Log FormData contents
-    console.log("📤 Sending FormData to create report:");
-    console.log("  Case ID:", caseId);
     for (let [key, value] of data.entries()) {
       if (value instanceof File) {
         console.log(`  ${key}:`, value.name, `(${value.size} bytes, ${value.type})`);
@@ -96,7 +94,6 @@ export const createReportApi = (caseId, data) => {
       },
     });
   } else {
-    console.log("📤 Sending JSON to create report:", data);
     return http.post(`/doctor/cases/${caseId}/reports`, data, {
       headers: { "Content-Type": "application/json" },
     });

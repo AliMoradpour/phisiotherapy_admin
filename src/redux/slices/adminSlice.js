@@ -9,6 +9,11 @@ const initialState = {
   singleDoctor: null,
   subscription: null,
 
+  // Question states
+  questions: [],
+  questionsLoading: false,
+  questionsError: null,
+
   // Specific subscription loading states
   subscriptionLoading: false,
   subscriptionError: null,
@@ -121,6 +126,27 @@ export const revokeDevicePermission = createAsyncThunk(
   }
 );
 
+// ====================== Question Thunks ======================
+export const fetchQuestions = createAsyncThunk("admin/fetchQuestions", async (_, { rejectWithValue }) => {
+  try {
+    const response = await api.getQuestionsApi();
+    return response.data;
+  } catch (error) {
+    return rejectWithValue(error.response?.data?.message || "Failed to fetch questions");
+  }
+});
+
+export const updateQuestions = createAsyncThunk("admin/updateQuestions", async (questions, { rejectWithValue }) => {
+  try {
+    const response = await api.setQuestionsApi(questions);
+    toast.success("Questions updated successfully");
+    return response.data;
+  } catch (error) {
+    toast.error("Failed to update questions");
+    return rejectWithValue(error.response?.data?.message || "Failed to update questions");
+  }
+});
+
 // ====================== Device Thunks ======================
 
 export const fetchAllDevices = createAsyncThunk("admin/fetchAllDevices", async (_, { rejectWithValue }) => {
@@ -202,7 +228,6 @@ export const fetchSubscription = createAsyncThunk("admin/fetchSubscription", asy
     const response = await api.getSubscriptionsApi();
     return response.data;
   } catch (error) {
-    console.error("Fetch subscription error:", error);
     return rejectWithValue(error.response?.data?.message || "Failed to fetch subscription");
   }
 });
@@ -215,9 +240,8 @@ export const fetchSubscriptionOffers = createAsyncThunk(
       return response.data;
     } catch (error) {
       if (error.response?.status === 500) {
-        console.warn("Subscription offers endpoint is currently unavailable");
         toast.warn("Subscription offers are temporarily unavailable. Please try again later.");
-        return []; // Return empty array instead of rejecting
+        return [];
       }
       return rejectWithValue(error.response?.data?.message || "Failed to fetch subscription offers");
     }
@@ -226,14 +250,9 @@ export const fetchSubscriptionOffers = createAsyncThunk(
 
 // ====================== Payment Thunks ======================
 
-/**
- * Creates a payment request and receives redirect URL + params for Sizpay
- * @param {Object} paymentData - { plan_id: number, clinic_id: number }
- */
 export const createPayment = createAsyncThunk("admin/createPayment", async (paymentData, { rejectWithValue }) => {
   try {
     const { data } = await api.createPaymentApi(paymentData);
-    // Backend should return: { redirect_url: string, params: { MerchantID, TerminalID, Token, ... } }
     if (!data.redirect_url || !data.params) {
       throw new Error("Invalid payment response format from backend");
     }
@@ -266,9 +285,6 @@ export const createPayment = createAsyncThunk("admin/createPayment", async (paym
   }
 });
 
-/**
- * Check if clinic has an active subscription
- */
 export const checkCurrentSubscription = createAsyncThunk(
   "admin/checkCurrentSubscription",
   async (_, { getState, rejectWithValue }) => {
@@ -276,7 +292,6 @@ export const checkCurrentSubscription = createAsyncThunk(
     const clinicId = state.auth.clinicId;
 
     if (!clinicId) {
-      console.warn("Clinic ID not found when checking subscription");
       return rejectWithValue("Clinic ID not found");
     }
 
@@ -297,9 +312,6 @@ export const checkCurrentSubscription = createAsyncThunk(
   }
 );
 
-/**
- * Fetch detailed subscription status (used on payment result page)
- */
 export const fetchSubscriptionStatus = createAsyncThunk(
   "admin/fetchSubscriptionStatus",
   async (_, { getState, rejectWithValue }) => {
@@ -354,6 +366,9 @@ const adminSlice = createSlice({
     clearSubscriptionDetails: (state) => {
       state.subscriptionDetails = null;
     },
+    clearQuestionsError: (state) => {
+      state.questionsError = null;
+    },
   },
   extraReducers: (builder) => {
     // Helper for standard async handling
@@ -404,7 +419,7 @@ const adminSlice = createSlice({
         state.isReassigning = true;
         state.error = null;
       })
-            .addCase(reassignAndDeleteDoctors.fulfilled, (state, action) => {
+      .addCase(reassignAndDeleteDoctors.fulfilled, (state, action) => {
         state.isReassigning = false;
         if (action.meta.arg.doctor_ids) {
           state.doctors = state.doctors.filter((doctor) => !action.meta.arg.doctor_ids.includes(doctor.doctor_id));
@@ -444,6 +459,33 @@ const adminSlice = createSlice({
         }
       })
       .addCase(revokeDevicePermission.rejected, handleRejected)
+
+      // ====================== Question Cases ======================
+      .addCase(fetchQuestions.pending, (state) => {
+        state.questionsLoading = true;
+        state.questionsError = null;
+      })
+      .addCase(fetchQuestions.fulfilled, (state, action) => {
+        state.questionsLoading = false;
+        state.questions = action.payload;
+      })
+      .addCase(fetchQuestions.rejected, (state, action) => {
+        state.questionsLoading = false;
+        state.questionsError = action.payload;
+      })
+
+      .addCase(updateQuestions.pending, (state) => {
+        state.questionsLoading = true;
+        state.questionsError = null;
+      })
+      .addCase(updateQuestions.fulfilled, (state, action) => {
+        state.questionsLoading = false;
+        state.questions = action.payload;
+      })
+      .addCase(updateQuestions.rejected, (state, action) => {
+        state.questionsLoading = false;
+        state.questionsError = action.payload;
+      })
 
       // ====================== Device Cases ======================
       .addCase(fetchAllDevices.pending, handlePending)
@@ -513,12 +555,12 @@ const adminSlice = createSlice({
       })
 
       // ====================== Payment Cases - CRITICAL FOR SIZPAY INTEGRATION ======================
-      
+
       // Create Payment (POST /pay/create)
       .addCase(createPayment.pending, (state) => {
         state.paymentLoading = true;
         state.paymentError = null;
-                state.paymentRedirect = null;
+        state.paymentRedirect = null;
       })
       .addCase(createPayment.fulfilled, (state, action) => {
         state.paymentLoading = false;
@@ -572,6 +614,7 @@ export const {
   clearPaymentError,
   resetPaymentState,
   clearSubscriptionDetails,
+  clearQuestionsError,
 } = adminSlice.actions;
 
 export default adminSlice.reducer;

@@ -110,7 +110,6 @@ export const fetchTreatmentQuestions = createAsyncThunk(
       const { data } = await api.fetchTreatmentQuestionsApi();
       return data;
     } catch (error) {
-      console.error("Failed to fetch treatment questions:", error);
       return rejectWithValue(error.message);
     }
   }
@@ -124,20 +123,16 @@ export const checkExecutionStatus = createAsyncThunk(
       const { data } = await api.getCaseExecutionStatusApi(caseId);
       return data;
     } catch (error) {
-      console.error("Failed to check execution status:", error);
       return rejectWithValue(error.response?.data || error.message);
     }
   }
 );
 
 // Start treatment process
-// UPDATED: Start treatment process with device_id
 export const startTreatmentProcess = createAsyncThunk(
   "cases/startTreatmentProcess",
   async ({ deviceId, reportId }, { rejectWithValue }) => {
     try {
-      console.log("🚀 Starting process for report:", reportId, "with device:", deviceId);
-      
       // Start the report process with device_id
       await api.startProcessApi(reportId, deviceId);
       
@@ -149,8 +144,6 @@ export const startTreatmentProcess = createAsyncThunk(
         startTime: Date.now()
       };
     } catch (error) {
-      console.error("❌ Failed to start process:", error.response?.data);
-      
       // Extract error message from detail array if present
       let errorMessage = "Failed to start treatment process";
       
@@ -196,7 +189,6 @@ export const completeProcess = createAsyncThunk(
   "cases/completeProcess",
   async (reportId, { rejectWithValue }) => {
     try {
-      // This endpoint marks the report as done
       await api.startProcessApi(reportId);
       toast.success("Treatment completed successfully!");
       return reportId;
@@ -218,7 +210,7 @@ const casesSlice = createSlice({
     executionStatus: null,
     
     // UI State
-    status: "idle", // 'idle' | 'loading' | 'succeeded' | 'failed'
+    status: "idle",
     questionsStatus: "idle",
     error: null,
     
@@ -369,7 +361,6 @@ const casesSlice = createSlice({
       .addCase(createReport.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload?.message || "Failed to create report";
-        console.error("createReport rejected in slice:", action.payload);
       })
 
       // ==================== FETCH TREATMENT QUESTIONS ====================
@@ -383,7 +374,6 @@ const casesSlice = createSlice({
       .addCase(fetchTreatmentQuestions.rejected, (state, action) => {
         state.questionsStatus = "failed";
         state.treatmentQuestions = [];
-        console.error("Failed to fetch questions:", action.payload);
       })
 
       // ==================== CHECK EXECUTION STATUS ====================

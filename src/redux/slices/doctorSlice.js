@@ -9,6 +9,8 @@ const initialState = {
   appointmentStatusFilter: "all",
   selectedWeek: new Date().toISOString().split("T")[0],
   capacity: null,
+  questions: [],
+  questionsLoading: false,
   isLoading: false,
   error: null,
 };
@@ -127,6 +129,15 @@ export const fetchCapacity = createAsyncThunk("doctor/fetchCapacity", async (_, 
   }
 });
 
+export const fetchDoctorQuestions = createAsyncThunk("doctor/fetchDoctorQuestions", async (_, { rejectWithValue }) => {
+  try {
+    const { data } = await api.fetchTreatmentQuestionsApi();
+    return data;
+  } catch (error) {
+    return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to fetch questions.");
+  }
+});
+
 // --- Slice
 const doctorSlice = createSlice({
   name: "doctor",
@@ -213,7 +224,6 @@ const doctorSlice = createSlice({
 
       // updateAppointment
       .addCase(updateAppointment.pending, handlePending)
-      // updateAppointment.fulfilled
       .addCase(updateAppointment.fulfilled, (state, action) => {
         state.isLoading = false;
         const updatedDataFromApi = action.payload;
@@ -227,7 +237,6 @@ const doctorSlice = createSlice({
         }
         state.error = null;
       })
-
       .addCase(updateAppointment.rejected, handleRejected)
 
       // deleteAppointment
@@ -265,9 +274,24 @@ const doctorSlice = createSlice({
         state.capacity = action.payload ?? null;
         state.error = null;
       })
-      .addCase(fetchCapacity.rejected, handleRejected);
+      .addCase(fetchCapacity.rejected, handleRejected)
+
+      // fetchDoctorQuestions
+      .addCase(fetchDoctorQuestions.pending, (state) => {
+        state.questionsLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchDoctorQuestions.fulfilled, (state, action) => {
+        state.questionsLoading = false;
+        state.questions = action.payload;
+        state.error = null;
+      })
+      .addCase(fetchDoctorQuestions.rejected, (state, action) => {
+        state.questionsLoading = false;
+        state.error = action.payload;
+      });
   },
 });
 
-export const { setSelectedWeek } = doctorSlice.actions;
+export const { setSelectedWeek, clearError } = doctorSlice.actions;
 export default doctorSlice.reducer;

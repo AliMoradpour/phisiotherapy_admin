@@ -34,6 +34,15 @@ export const revokeDevicePermissionApi = (doctorId, deviceId) => {
   return http.delete(`/admin/doctors/${doctorId}/devices/${deviceId}/permission`);
 };
 
+// ==== Questions
+export const getQuestionsApi = () => {
+  return http.get("/admin/questions");
+};
+
+export const setQuestionsApi = (questions) => {
+  return http.put("/admin/questions", { questions });
+};
+
 // ==== Devices
 export const getAllDevicesApi = () => {
   return http.get("/admin/devices");
