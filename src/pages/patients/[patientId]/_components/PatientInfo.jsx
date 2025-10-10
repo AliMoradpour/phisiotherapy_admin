@@ -75,7 +75,6 @@ export default function PatientInfo() {
   // Redirect if patient not found
   useEffect(() => {
     if (!patient && !isLoading) {
-      toast.error("Patient not found");
       navigate("/patients", { replace: true });
     }
   }, [patient, isLoading, navigate]);

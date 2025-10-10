@@ -416,7 +416,6 @@ export default function Doctors() {
       setIsAddingDoctor(true);
       try {
         await dispatch(addDoctor({ ...data, profile_photo: profileImage })).unwrap();
-        toast.success("Doctor added successfully!");
         reset();
         setProfileImage("");
         setIsImageUploading(false);

@@ -10,13 +10,28 @@ import {
 } from "../../../../redux/slices/casesSlice";
 import Modal from "../../../../UI/Modal";
 import Button from "../../../../UI/Button";
+import LoadingSpinner from "../../../../UI/LoadingSpinner";
 
 export default function ProcessTimer() {
   const dispatch = useDispatch();
-  const { treatmentTimerEnd, activeReportId, currentCaseId } = useSelector((state) => state.cases);
+  const { treatmentTimerEnd, activeReportId, currentCaseId, executionStatus } = useSelector((state) => state.cases);
   const [remainingTime, setRemainingTime] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
-  const [showCancelModal, setShowCancelModal] = useState(false); // NEW: Modal state
+  const [showCancelModal, setShowCancelModal] = useState(false);
+
+  // Sync with backend remaining_seconds if available
+  useEffect(() => {
+    if (executionStatus?.execution?.remaining_seconds && activeReportId) {
+      const backendRemainingMs = executionStatus.execution.remaining_seconds * 1000;
+      const backendTimerEnd = Date.now() + backendRemainingMs;
+
+      // Only update if significantly different (more than 5 seconds difference)
+      if (treatmentTimerEnd && Math.abs(backendTimerEnd - treatmentTimerEnd) > 5000) {
+        console.log("Syncing timer with backend remaining time");
+        // You could dispatch an action to update the timer if needed
+      }
+    }
+  }, [executionStatus, activeReportId, treatmentTimerEnd]);
 
   useEffect(() => {
     if (!treatmentTimerEnd) {
@@ -67,7 +82,6 @@ export default function ProcessTimer() {
     return () => clearInterval(interval);
   }, [treatmentTimerEnd, activeReportId, currentCaseId, dispatch]);
 
-  // NEW: Open cancel confirmation modal
   const handleCancelClick = () => {
     if (!activeReportId) {
       toast.error("No active process to cancel.");
@@ -76,17 +90,16 @@ export default function ProcessTimer() {
     setShowCancelModal(true);
   };
 
-  // NEW: Confirm cancellation
   const handleConfirmCancel = async () => {
     setIsCancelling(true);
     try {
       await dispatch(cancelProcess(activeReportId)).unwrap();
-      
+
       // Refresh execution status after cancellation
       if (currentCaseId) {
         dispatch(checkExecutionStatus(currentCaseId));
       }
-      
+
       setShowCancelModal(false);
       toast.success("Treatment process cancelled successfully.");
     } catch (error) {
@@ -97,7 +110,6 @@ export default function ProcessTimer() {
     }
   };
 
-  // NEW: Close modal without cancelling
   const handleCloseCancelModal = () => {
     if (!isCancelling) {
       setShowCancelModal(false);
@@ -129,14 +141,13 @@ export default function ProcessTimer() {
   return (
     <>
       {/* Timer Widget */}
-      <div 
-        className={`fixed bottom-4 right-4 z-40 p-4 text-white rounded-xl shadow-2xl w-full max-w-xs transition-all duration-300 transform hover:scale-[1.02] ${getTimerColor()}`}
-      >
+      <div
+        className={`fixed bottom-4 right-4 z-40 p-4 text-white rounded-xl shadow-2xl w-full max-w-xs transition-all duration-300 transform hover:scale-[1.02] ${getTimerColor()}`}>
         {/* Header */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center space-x-2">
             <Clock className="w-5 h-5 animate-pulse" />
-            <p className="font-semibold text-lg">Active Treatment</p>
+            <p className="font-semibold text-lg">⏳ Active Treatment</p>
           </div>
           <button
             onClick={handleCancelClick}
@@ -150,7 +161,7 @@ export default function ProcessTimer() {
         {/* Time Display */}
         <div className="mt-2 text-center">
           <p className="text-4xl font-extrabold tabular-nums tracking-wider">{displayTime}</p>
-          <p className="text-sm mt-1 opacity-90">Time Remaining (30 min)</p>
+          <p className="text-sm mt-1 opacity-90">Time Remaining (30 min total)</p>
         </div>
 
         {/* Progress Bar */}
@@ -165,31 +176,22 @@ export default function ProcessTimer() {
         {activeReportId && (
           <div className="mt-3 pt-3 border-t border-white/30">
             <p className="text-xs text-white/80 text-center">
-              Report ID: <span className="font-semibold text-white">{activeReportId}</span>
+              Report ID: <span className="font-semibold text-white">#{activeReportId}</span>
             </p>
-            <p className="text-xs text-white/70 text-center mt-1">
-              {Math.round(progressPercentage)}% Complete
-            </p>
+            <p className="text-xs text-white/70 text-center mt-1">{Math.round(progressPercentage)}% Complete</p>
           </div>
         )}
 
         {/* Warning for low time */}
         {minutes < 5 && (
           <div className="mt-2 text-center">
-            <p className="text-xs text-white font-semibold animate-pulse">
-              ⚠️ Less than 5 minutes remaining
-            </p>
+            <p className="text-xs text-white font-semibold animate-pulse">⚠️ Less than 5 minutes remaining</p>
           </div>
         )}
       </div>
 
       {/* Cancel Confirmation Modal */}
-      <Modal 
-        open={showCancelModal} 
-        onClose={handleCloseCancelModal} 
-        title="Cancel Treatment Process" 
-        size="sm"
-      >
+      <Modal open={showCancelModal} onClose={handleCloseCancelModal} title="Cancel Treatment Process" size="lg">
         <div className="p-6">
           {/* Warning Section */}
           <div className="flex items-start space-x-3 p-4 bg-red-50 border border-red-200 rounded-lg mb-6">
@@ -212,9 +214,7 @@ export default function ProcessTimer() {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Time Elapsed:</span>
-                <span className="text-sm font-semibold text-gray-900">
-                  {Math.round(progressPercentage)}%
-                </span>
+                <span className="text-sm font-semibold text-gray-900">{Math.round(progressPercentage)}%</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Time Remaining:</span>
@@ -224,40 +224,36 @@ export default function ProcessTimer() {
           </div>
 
           {/* Confirmation Question */}
-          <p className="text-center text-gray-700 font-medium mb-6">
-            Are you sure you want to cancel this treatment?
-          </p>
+          <p className="text-center text-gray-700 font-medium mb-6">Are you sure you want to cancel this treatment?</p>
 
           {/* Action Buttons */}
           <div className="flex justify-end gap-3">
-            <Button 
-              type="button" 
-              varient="secondary" 
-              onClick={handleCloseCancelModal} 
+            <Button
+              type="button"
+              varient="secondary"
+              onClick={handleCloseCancelModal}
               disabled={isCancelling}
-              className="px-6"
-            >
+              className="px-6 flex items-center">
               <X className="w-4 h-4 mr-2" />
               No, Keep Running
             </Button>
 
-            <Button 
-              type="button" 
-              varient="primary" 
-              onClick={handleConfirmCancel} 
+            <Button
+              type="button"
+              varient="primary"
+              onClick={handleConfirmCancel}
               disabled={isCancelling}
-              className="px-6 bg-red-600 hover:bg-red-700"
-            >
+              className="px-6 bg-red-600 hover:bg-red-700">
               {isCancelling ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                <div className="flex items-center">
+                  <LoadingSpinner variant="spinner" size="xs" color="white" />
                   Cancelling...
-                </>
+                </div>
               ) : (
-                <>
+                <div className="flex items-center">
                   <AlertTriangle className="w-4 h-4 mr-2" />
                   Yes, Cancel Treatment
-                </>
+                </div>
               )}
             </Button>
           </div>

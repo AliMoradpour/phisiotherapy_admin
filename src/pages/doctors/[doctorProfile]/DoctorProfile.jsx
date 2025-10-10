@@ -132,7 +132,6 @@ export default function DoctorProfile() {
         payload.profile_photo = selectedFile;
       }
 
-      // The unwrap() method will throw an error if the thunk is rejected.
       await dispatch(updateDoctor({ doctorId, formData: payload })).unwrap();
       toast.success("Doctor updated successfully!");
       setIsEditing(false);

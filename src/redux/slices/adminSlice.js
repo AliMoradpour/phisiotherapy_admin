@@ -199,7 +199,6 @@ export const addDevice = createAsyncThunk("admin/addDevice", async (payload, { r
 export const deleteDevice = createAsyncThunk("admin/deleteDevice", async (serialNumber, { rejectWithValue }) => {
   try {
     const response = await api.deleteDeviceApi(serialNumber);
-    toast.success("Device deleted successfully");
     return { data: response.data, serialNumber };
   } catch (error) {
     toast.error("Failed to delete device");

@@ -37,7 +37,7 @@ const newCaseSchema = yup.object({
 // --- Delete Confirmation Modal Component ---
 function DeleteConfirmationModal({ isOpen, onClose, onConfirm, isDeleting, caseTitle }) {
   return (
-    <Modal open={isOpen} onClose={onClose} title="Confirm Deletion" size="sm">
+    <Modal open={isOpen} onClose={onClose} title="Confirm Deletion" size="lg">
       <div className="space-y-4">
         <div className="flex items-start space-x-3 p-4 bg-red-50 border border-red-200 rounded-lg">
           <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
@@ -68,15 +68,15 @@ function DeleteConfirmationModal({ isOpen, onClose, onConfirm, isDeleting, caseT
             disabled={isDeleting}
             className="px-6 bg-red-600 hover:bg-red-700">
             {isDeleting ? (
-              <>
+              <div className="flex items-center">
                 <Loader2 size={16} className="mr-2 animate-spin" />
                 Deleting...
-              </>
+              </div>
             ) : (
-              <>
+              <div className="flex items-center">
                 <Trash2 size={16} className="mr-2" />
                 Delete Case
-              </>
+              </div>
             )}
           </Button>
         </div>
@@ -138,12 +138,12 @@ function CasesList() {
       if (createCase.fulfilled.match(result)) {
         reset();
         setIsNewCaseModalOpen(false);
+        // Refresh the cases list to get complete data from backend
+        dispatch(fetchCases(Number(patientId)));
       } else {
-        console.error("Create case failed:", result.payload);
         toast.error(result.payload || "Failed to create case");
       }
     } catch (err) {
-      console.error("Unexpected error creating case:", err);
       toast.error("An unexpected error occurred");
     }
   };

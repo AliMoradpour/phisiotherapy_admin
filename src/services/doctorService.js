@@ -79,18 +79,9 @@ export const createReportApi = (caseId, data) => {
   const isFormData = data instanceof FormData;
 
   if (isFormData) {
-    // Debug: Log FormData contents
-    for (let [key, value] of data.entries()) {
-      if (value instanceof File) {
-        console.log(`  ${key}:`, value.name, `(${value.size} bytes, ${value.type})`);
-      } else {
-        console.log(`  ${key}:`, value);
-      }
-    }
-    
     return http.post(`/doctor/cases/${caseId}/reports`, data, {
-      headers: { 
-        'Content-Type': 'multipart/form-data'
+      headers: {
+        "Content-Type": "multipart/form-data",
       },
     });
   } else {
@@ -102,7 +93,7 @@ export const createReportApi = (caseId, data) => {
 
 export const getReportImageApi = (reportId) => {
   return http.get(`/doctor/reports/${reportId}/image`, {
-    responseType: 'arraybuffer',
+    responseType: "arraybuffer",
   });
 };
 
@@ -113,10 +104,10 @@ export const getCaseExecutionStatusApi = (caseId) => {
   return http.get(`/doctor/cases/${caseId}/execution`);
 };
 
-// Start process for a specific report 
+// Start process for a specific report
 export const startProcessApi = (reportId, deviceId) => {
   return http.post(`/doctor/reports/${reportId}/process`, {
-    device_id: deviceId
+    device_id: deviceId,
   });
 };
 

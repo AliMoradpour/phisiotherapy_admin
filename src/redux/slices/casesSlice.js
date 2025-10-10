@@ -5,48 +5,39 @@ import * as api from "../../services/doctorService";
 // ====================== ASYNC THUNKS ======================
 
 // Fetch all cases for a patient
-export const fetchCases = createAsyncThunk(
-  "cases/fetchCases", 
-  async (patientId, { rejectWithValue }) => {
-    try {
-      const { data } = await api.fetchCasesApi(patientId);
-      return data;
-    } catch (error) {
-      toast.error("Failed to fetch cases.");
-      return rejectWithValue(error.message);
-    }
+export const fetchCases = createAsyncThunk("cases/fetchCases", async (patientId, { rejectWithValue }) => {
+  try {
+    const { data } = await api.fetchCasesApi(patientId);
+    return data;
+  } catch (error) {
+    toast.error("Failed to fetch cases.");
+    return rejectWithValue(error.message);
   }
-);
+});
 
 // Create a new case
-export const createCase = createAsyncThunk(
-  "cases/createCase", 
-  async (caseData, { rejectWithValue }) => {
-    try {
-      const { data } = await api.createCaseApi(caseData);
-      toast.success("Case created successfully!");
-      return data;
-    } catch (error) {
-      toast.error("Failed to create case.");
-      return rejectWithValue(error.message);
-    }
+export const createCase = createAsyncThunk("cases/createCase", async (caseData, { rejectWithValue }) => {
+  try {
+    const { data } = await api.createCaseApi(caseData);
+    toast.success("Case created successfully!");
+    return data;
+  } catch (error) {
+    toast.error("Failed to create case.");
+    return rejectWithValue(error.message);
   }
-);
+});
 
 // Delete a case
-export const deleteCase = createAsyncThunk(
-  "cases/deleteCase", 
-  async (caseId, { rejectWithValue }) => {
-    try {
-      await api.deleteCaseApi(caseId);
-      toast.success("Case deleted successfully!");
-      return caseId;
-    } catch (error) {
-      toast.error("Failed to delete case.");
-      return rejectWithValue(error.message);
-    }
+export const deleteCase = createAsyncThunk("cases/deleteCase", async (caseId, { rejectWithValue }) => {
+  try {
+    await api.deleteCaseApi(caseId);
+    toast.success("Case deleted successfully!");
+    return caseId;
+  } catch (error) {
+    toast.error("Failed to delete case.");
+    return rejectWithValue(error.message);
   }
-);
+});
 
 // Update case status (active/closed)
 export const updateCaseStatus = createAsyncThunk(
@@ -73,7 +64,7 @@ export const createReport = createAsyncThunk(
       return { caseId, report: data };
     } catch (error) {
       let validationErrors = [];
-      
+
       if (error.response?.data?.detail && Array.isArray(error.response.data.detail)) {
         validationErrors = error.response.data.detail.map((err) => {
           if (typeof err === "string") {
@@ -94,9 +85,7 @@ export const createReport = createAsyncThunk(
         data: error.response?.data,
         validationErrors: validationErrors,
         message:
-          validationErrors.length > 0 
-            ? validationErrors.join(", ") 
-            : error.response?.data?.message || error.message,
+          validationErrors.length > 0 ? validationErrors.join(", ") : error.response?.data?.message || error.message,
       });
     }
   }
@@ -135,26 +124,28 @@ export const startTreatmentProcess = createAsyncThunk(
     try {
       // Start the report process with device_id
       await api.startProcessApi(reportId, deviceId);
-      
+
       toast.success("Treatment process started! Timer initiated.");
-      
+
       return {
         timerEnd: Date.now() + 30 * 60 * 1000, // 30 minutes from now
         reportId: reportId,
-        startTime: Date.now()
+        startTime: Date.now(),
       };
     } catch (error) {
       // Extract error message from detail array if present
       let errorMessage = "Failed to start treatment process";
-      
+
       if (error.response?.data?.detail) {
         if (Array.isArray(error.response.data.detail)) {
-          errorMessage = error.response.data.detail.map(err => {
-            if (typeof err === 'string') return err;
-            if (err.msg) return err.msg;
-            return JSON.stringify(err);
-          }).join(', ');
-        } else if (typeof error.response.data.detail === 'string') {
+          errorMessage = error.response.data.detail
+            .map((err) => {
+              if (typeof err === "string") return err;
+              if (err.msg) return err.msg;
+              return JSON.stringify(err);
+            })
+            .join(", ");
+        } else if (typeof error.response.data.detail === "string") {
           errorMessage = error.response.data.detail;
         }
       } else if (error.response?.data?.message) {
@@ -162,7 +153,7 @@ export const startTreatmentProcess = createAsyncThunk(
       } else if (error.message) {
         errorMessage = error.message;
       }
-      
+
       toast.error(errorMessage);
       return rejectWithValue(error.response?.data || error.message);
     }
@@ -170,34 +161,28 @@ export const startTreatmentProcess = createAsyncThunk(
 );
 
 // Cancel active process
-export const cancelProcess = createAsyncThunk(
-  "cases/cancelProcess",
-  async (reportId, { rejectWithValue }) => {
-    try {
-      await api.cancelProcessApi(reportId);
-      toast.success("Treatment process cancelled successfully.");
-      return reportId;
-    } catch (error) {
-      toast.error("Failed to cancel process.");
-      return rejectWithValue(error.response?.data || error.message);
-    }
+export const cancelProcess = createAsyncThunk("cases/cancelProcess", async (reportId, { rejectWithValue }) => {
+  try {
+    await api.cancelProcessApi(reportId);
+    toast.success("Treatment process cancelled successfully.");
+    return reportId;
+  } catch (error) {
+    toast.error("Failed to cancel process.");
+    return rejectWithValue(error.response?.data || error.message);
   }
-);
+});
 
 // Complete process (called after 30 minutes)
-export const completeProcess = createAsyncThunk(
-  "cases/completeProcess",
-  async (reportId, { rejectWithValue }) => {
-    try {
-      await api.startProcessApi(reportId);
-      toast.success("Treatment completed successfully!");
-      return reportId;
-    } catch (error) {
-      toast.error("Failed to complete process.");
-      return rejectWithValue(error.response?.data || error.message);
-    }
+export const completeProcess = createAsyncThunk("cases/completeProcess", async (reportId, { rejectWithValue }) => {
+  try {
+    await api.startProcessApi(reportId);
+    toast.success("Treatment completed successfully!");
+    return reportId;
+  } catch (error) {
+    toast.error("Failed to complete process.");
+    return rejectWithValue(error.response?.data || error.message);
   }
-);
+});
 
 // ====================== SLICE DEFINITION ======================
 
@@ -208,44 +193,44 @@ const casesSlice = createSlice({
     cases: [],
     treatmentQuestions: [],
     executionStatus: null,
-    
+
     // UI State
     status: "idle",
     questionsStatus: "idle",
     error: null,
-    
+
     // Treatment Timer
     treatmentTimerEnd: null,
     activeReportId: null,
-    
+
     // Current Selection
     currentCaseId: null,
     currentReport: null,
-    
+
     // Modal States
     isCaseModalOpen: false,
     isReportDetailsModalOpen: false,
     isNewReportModalOpen: false,
     isDeviceSelectModalOpen: false,
   },
-  
+
   reducers: {
     // Clear treatment timer
     clearTreatmentTimer: (state) => {
       state.treatmentTimerEnd = null;
       state.activeReportId = null;
     },
-    
+
     // Set current case ID
     setCurrentCaseId: (state, action) => {
       state.currentCaseId = action.payload;
     },
-    
+
     // Set current report
     setCurrentReport: (state, action) => {
       state.currentReport = action.payload;
     },
-    
+
     // Toggle case modal
     setCaseModalOpen: (state, action) => {
       state.isCaseModalOpen = action.payload;
@@ -253,7 +238,7 @@ const casesSlice = createSlice({
         state.currentCaseId = null;
       }
     },
-    
+
     // Toggle report details modal
     setReportDetailsModalOpen: (state, action) => {
       state.isReportDetailsModalOpen = action.payload;
@@ -261,18 +246,18 @@ const casesSlice = createSlice({
         state.currentReport = null;
       }
     },
-    
+
     // Toggle new report modal
     setNewReportModalOpen: (state, action) => {
       state.isNewReportModalOpen = action.payload;
     },
-    
+
     // Toggle device select modal
     setDeviceSelectModalOpen: (state, action) => {
       state.isDeviceSelectModalOpen = action.payload;
     },
   },
-  
+
   extraReducers: (builder) => {
     builder
       // ==================== FETCH CASES ====================
@@ -297,7 +282,16 @@ const casesSlice = createSlice({
       .addCase(createCase.fulfilled, (state, action) => {
         state.status = "succeeded";
         const newCase = action.payload;
-        state.cases.push(newCase);
+
+        // Ensure the case has the proper structure
+        const formattedCase = {
+          case_id: newCase.case_id || newCase.id,
+          case_title: newCase.case_title || newCase.title || "",
+          case_status: newCase.case_status || newCase.status || "active",
+          reports: newCase.reports || [],
+        };
+
+        state.cases.push(formattedCase);
       })
       .addCase(createCase.rejected, (state, action) => {
         state.status = "failed";
@@ -343,7 +337,7 @@ const casesSlice = createSlice({
       .addCase(createReport.fulfilled, (state, action) => {
         state.status = "idle";
         const { caseId, report } = action.payload;
-        
+
         // Add report to the case
         const caseIndex = state.cases.findIndex((c) => c.case_id === caseId);
         if (caseIndex !== -1) {
@@ -352,7 +346,7 @@ const casesSlice = createSlice({
           }
           state.cases[caseIndex].reports.push(report);
         }
-        
+
         // Update UI state
         state.isNewReportModalOpen = false;
         state.isDeviceSelectModalOpen = true;
@@ -427,12 +421,12 @@ const casesSlice = createSlice({
         state.treatmentTimerEnd = null;
         state.activeReportId = null;
         state.executionStatus = null;
-        
+
         // Update the report status in cases
         const reportId = action.payload;
         state.cases.forEach((caseItem) => {
           if (caseItem.reports) {
-            const report = caseItem.reports.find(r => r.report_id === reportId || r.id === reportId);
+            const report = caseItem.reports.find((r) => r.report_id === reportId || r.id === reportId);
             if (report) {
               report.is_done = true;
             }

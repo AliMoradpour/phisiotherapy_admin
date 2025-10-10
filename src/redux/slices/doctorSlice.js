@@ -120,21 +120,16 @@ export const fetchDoctorProfile = createAsyncThunk("doctor/fetchDoctorProfile", 
   }
 });
 
-// ADDED: Device Usage
-export const fetchDeviceUsage = createAsyncThunk(
-  "doctor/fetchDeviceUsage",
-  async (_, { rejectWithValue }) => {
-    try {
-      const { data } = await api.fetchDeviceUsageApi();
-      const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
-      return parsedData;
-    } catch (error) {
-      return rejectWithValue(
-        error?.response?.data?.detail || error.message || "Failed to fetch device usage."
-      );
-    }
+// Device Usage
+export const fetchDeviceUsage = createAsyncThunk("doctor/fetchDeviceUsage", async (_, { rejectWithValue }) => {
+  try {
+    const { data } = await api.fetchDeviceUsageApi();
+    const parsedData = typeof data === "string" ? JSON.parse(data) : data;
+    return parsedData;
+  } catch (error) {
+    return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to fetch device usage.");
   }
-);
+});
 
 export const fetchDoctorQuestions = createAsyncThunk("doctor/fetchDoctorQuestions", async (_, { rejectWithValue }) => {
   try {
@@ -276,7 +271,6 @@ const doctorSlice = createSlice({
 
       // fetchDeviceUsage
       .addCase(fetchDeviceUsage.pending, (state) => {
-        // Don't set isLoading here to avoid blocking the whole page
         state.error = null;
       })
       .addCase(fetchDeviceUsage.fulfilled, (state, action) => {
