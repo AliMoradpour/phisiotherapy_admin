@@ -14,8 +14,8 @@ import TextInput from "../../UI/TextInput";
 import TableTitle from "../../UI/TableTitle";
 import SelectInput from "../../UI/SelectInput";
 import ImageUpload from "../../components/ImageUpload";
-import LoadingSpinner from "../../UI/LoadingSpinner"
-import SkeletonLoader from "../../UI/SkeletonLoader"
+import LoadingSpinner from "../../UI/LoadingSpinner";
+import SkeletonLoader from "../../UI/SkeletonLoader";
 
 // Redux
 import { fetchAllPatients, addPatient, deletePatient } from "../../redux/slices/doctorSlice";
@@ -49,14 +49,14 @@ const PATIENT_SCHEMA = yup.object().shape({
     .test("is-valid-gender", "Please select a gender", (value) => {
       return value && value !== "" && (value === "male" || value === "female");
     }),
-  disease: yup.string().required("Disease is required").min(3, "Disease name must be at least 3 characters").trim(),
+  disease: yup.string().required("Case name is required").min(3, "Case name must be at least 3 characters").trim(),
   insurance: yup.string().required("Insurance is required").min(3, "Insurance must be at least 3 characters").trim(),
   policy_number: yup.string().required("Policy number is required").matches(/^\d+$/, "Policy number must be numeric"),
   problem: yup
     .string()
     .required("Please select a problem")
     .test("is-valid-problem", "Please select a problem", (value) => {
-      return value && value !== "" && value.startsWith("problem");
+      return value && value !== "";
     }),
   profile_image: yup.string().optional(),
 });
@@ -67,11 +67,15 @@ const GENDER_OPTIONS = [
 ];
 
 const PROBLEM_OPTIONS = [
-  { value: "problem1", label: "Problem 1" },
-  { value: "problem2", label: "Problem 2" },
-  { value: "problem3", label: "Problem 3" },
-  { value: "problem4", label: "Problem 4" },
-  { value: "problem5", label: "Problem 5" },
+  { value: "neck", label: "Neck" },
+  { value: "shoulder", label: "Shoulder" },
+  { value: "elbow", label: "Elbow" },
+  { value: "lower_back_spine", label: "Lower Back and Spine" },
+  { value: "knee", label: "Knee" },
+  { value: "wrist", label: "Wrist" },
+  { value: "ankle", label: "Ankle" },
+  { value: "rheumatoid_arthritis", label: "Rheumatoid Arthritis" },
+  { value: "muscular_dystrophy", label: "Muscular Dystrophy" },
 ];
 
 const DEFAULT_LIMIT = 50;
@@ -98,7 +102,7 @@ export default function Patients() {
   const [profileImage, setProfileImage] = useState("");
   const [isImageUploading, setIsImageUploading] = useState(false);
 
-  // Form handling - NO RESOLVER, manual validation
+  // Form handling
   const {
     register,
     handleSubmit,
@@ -195,7 +199,6 @@ export default function Patients() {
     setAddPatientModal(true);
   }, [reset, clearErrors]);
 
-  // Manual validation function
   const validateForm = async (data) => {
     try {
       await PATIENT_SCHEMA.validate(data, { abortEarly: false });
@@ -220,10 +223,8 @@ export default function Patients() {
         return;
       }
 
-      // Clear previous errors
       clearErrors();
 
-      // Validate manually
       const isValid = await validateForm(data);
       if (!isValid) {
         toast.error("Please fill in all required fields correctly");
@@ -233,7 +234,6 @@ export default function Patients() {
       setIsAddingPatient(true);
 
       try {
-        // Prepare patient data
         const patientData = {
           name: data.name.trim(),
           lastname: data.lastname.trim(),
@@ -247,28 +247,23 @@ export default function Patients() {
           problem: data.problem,
         };
 
-        // Add profile image if exists
         if (data.profile_image) {
           patientData.profile_image = data.profile_image.startsWith("data:")
             ? data.profile_image.split(",")[1]
             : data.profile_image;
         }
 
-        // Dispatch add patient action
         await dispatch(addPatient(patientData)).unwrap();
 
         toast.success("Patient added successfully!");
 
-        // Reset form and close modal
         reset();
         setProfileImage("");
         clearErrors();
         setAddPatientModal(false);
 
-        // Refresh patient list
         dispatch(fetchAllPatients());
       } catch (error) {
-        console.error("Add patient error:", error);
         toast.error(error || "Failed to add patient. Please try again.");
       } finally {
         setIsAddingPatient(false);
@@ -297,7 +292,6 @@ export default function Patients() {
       setDeletePatModal(false);
       dispatch(fetchAllPatients());
     } catch (error) {
-      console.error("Delete patients error:", error);
       toast.error(error || "Failed to delete patients");
     } finally {
       setIsDeletingPatients(false);
@@ -394,7 +388,6 @@ export default function Patients() {
 
   const renderAddPatientForm = () => (
     <form className="px-6 py-4 space-y-6" onSubmit={handleSubmit(onSubmit)} noValidate>
-      {/* Profile Section */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
         <ImageUpload
           onImageChange={handleImageChange}
@@ -445,30 +438,27 @@ export default function Patients() {
             placeholder="Enter address"
             disabled={isAddingPatient}
           />
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
-            <SelectInput
-              name="gender"
-              register={register}
-              error={errors.gender}
-              options={GENDER_OPTIONS}
-              disabled={isAddingPatient}
-            />
-          </div>
+          <SelectInput
+            name="gender"
+            label="Gender"
+            register={register}
+            error={errors.gender}
+            options={GENDER_OPTIONS}
+            disabled={isAddingPatient}
+          />
         </div>
       </div>
 
       <DashedHr />
 
-      {/* Medical Information */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <TextInput
-            label="Disease"
+            label="Case Name"
             name="disease"
             register={register}
             error={errors.disease}
-            placeholder="Enter disease"
+            placeholder="Enter case name"
             disabled={isAddingPatient}
           />
           <TextInput
@@ -489,9 +479,9 @@ export default function Patients() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Problem</label>
           <SelectInput
             name="problem"
+            label="Problem"
             register={register}
             error={errors.problem}
             options={PROBLEM_OPTIONS}
@@ -500,7 +490,6 @@ export default function Patients() {
         </div>
       </div>
 
-      {/* Actions */}
       <div className="flex justify-end gap-3 pt-4 border-t sticky bottom-0 bg-white">
         <Button type="button" varient="secondary" onClick={handleModalClose} disabled={isAddingPatient}>
           Cancel
@@ -537,7 +526,6 @@ export default function Patients() {
   // ====================== RENDER ======================
   return (
     <section className="px-8 h-full flex flex-col overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
-      {/* Header - Add Patient Button */}
       <div className="flex justify-end mb-2">
         <Button varient="primary" onClick={handleOpenAddModal} className="flex items-center gap-2">
           <svg width="16" height="16" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -568,15 +556,12 @@ export default function Patients() {
         </Button>
       </div>
 
-      {/* Add Patient Modal */}
       <Modal open={addPatientModal} onClose={handleModalClose} title="Add New Patient" size="lg">
         {renderAddPatientForm()}
       </Modal>
 
-      {/* Delete Confirmation Modal */}
       {renderDeleteModal()}
 
-      {/* Top Menu + Search */}
       <TopMenu
         selectedCount={selectedPatientIds.length}
         selectedItems={selectedPatientIds}
@@ -591,7 +576,6 @@ export default function Patients() {
       <DashedHr />
       <TableTitle />
 
-      {/* Patient List */}
       <div className="flex-1 overflow-y-auto">
         <div className="space-y-2 pb-20">
           {isLoading

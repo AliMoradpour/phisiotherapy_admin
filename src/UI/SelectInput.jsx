@@ -1,11 +1,11 @@
 export default function SelectInput({ label, name, options = [], register, error, ...rest }) {
   return (
     <>
-      <div className={`relative p-1.5 max-w-md rounded-lg ${error ? "border-red-500" : "border-black"}`}>
+      <div className={`relative p-1.5 max-w-md rounded-lg outline-none ${error ? "border-red-500" : "border-black"}`}>
         <select
           id={name}
           {...register(name)}
-          className="w-full h-full bg-transparent border-none outline-none text-sm pr-8"
+          className="w-full h-full bg-transparent border-none outline-none text-sm pr-8 cursor-pointer "
           {...rest}>
           <option value="">Select {label}</option>
           {options.map((opt, i) =>
