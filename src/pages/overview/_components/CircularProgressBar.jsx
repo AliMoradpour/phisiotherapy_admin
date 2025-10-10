@@ -24,7 +24,6 @@ const CircularProgressSplit = ({
   const dash2 = (safeValue2 / total) * circumference;
 
   useEffect(() => {
-    // Animate from 0
     setTimeout(() => {
       setAnimatedValue1(dash1);
       setAnimatedValue2(dash2);
@@ -43,10 +42,13 @@ const CircularProgressSplit = ({
   };
 
   const getArcPath = (startAngle, endAngle, color) => {
-    const start = polarToCartesian(center, center, radius, endAngle);
+    // Fix: If arc is 360 degrees (full circle), reduce to 359.99 to make SVG render it
+    const adjustedEndAngle = endAngle - startAngle >= 360 ? startAngle + 359.99 : endAngle;
+
+    const start = polarToCartesian(center, center, radius, adjustedEndAngle);
     const end = polarToCartesian(center, center, radius, startAngle);
 
-    const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+    const largeArcFlag = adjustedEndAngle - startAngle <= 180 ? "0" : "1";
 
     return `M ${start.x} ${start.y}
             A ${radius} ${radius} 0 ${largeArcFlag} 0 ${end.x} ${end.y}`;
@@ -71,22 +73,24 @@ const CircularProgressSplit = ({
         {/* Background ring */}
         <circle cx={center} cy={center} r={radius} fill="transparent" stroke={bgColor} strokeWidth={strokeWidth} />
 
-        {/* Arc 1 */}
-        <path
-          d={getArcPath(arc1Start, arc1End, color1)}
-          fill="none"
-          stroke={color1}
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          style={{
-            strokeDasharray: circumference,
-            strokeDashoffset: circumference - animatedValue1,
-            transition: "stroke-dashoffset 1s ease-out",
-          }}
-        />
+        {/* Arc 1 - Only render if value > 0 */}
+        {safeValue1 > 0 && (
+          <path
+            d={getArcPath(arc1Start, arc1End, color1)}
+            fill="none"
+            stroke={color1}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            style={{
+              strokeDasharray: circumference,
+              strokeDashoffset: circumference - animatedValue1,
+              transition: "stroke-dashoffset 1s ease-out",
+            }}
+          />
+        )}
 
-        {/* Arc 2 */}
-        {value2 !== null && (
+        {/* Arc 2 - Only render if value > 0 */}
+        {value2 !== null && safeValue2 > 0 && (
           <path
             d={getArcPath(arc2Start, arc2End, color2)}
             fill="none"
@@ -101,24 +105,28 @@ const CircularProgressSplit = ({
           />
         )}
 
-        {/* Label 1 */}
-        <text
-          x={labelPos1.x + 9}
-          y={labelPos1.y}
-          fill="#fff"
-          fontSize="8"
-          dominantBaseline="middle"
-          textAnchor="middle">
-          {safeValue1}%
-        </text>
+        {/* Label 1 - Only show if value > 0 */}
+        {safeValue1 > 0 && (
+          <text
+            x={labelPos1.x + 9}
+            y={labelPos1.y + 4}
+            fill="#fff"
+            fontSize="8"
+            fontWeight="bold"
+            dominantBaseline="middle"
+            textAnchor="middle">
+            {safeValue1}%
+          </text>
+        )}
 
-        {/* Label 2 */}
-        {value2 !== null && (
+        {/* Label 2 - Only show if value > 0 */}
+        {value2 !== null && safeValue2 > 0 && (
           <text
             x={labelPos2.x - 9}
             y={labelPos2.y}
             fill="#fff"
             fontSize="8"
+            fontWeight="bold"
             dominantBaseline="middle"
             textAnchor="middle">
             {safeValue2}%
