@@ -76,7 +76,7 @@ export default function DoctorDevices() {
 
         {/* Device */}
         {devices.map((dev) => (
-          <Device id={dev.device_id} name={dev.device_name} isActive={dev.is_active} status={dev.is_online} />
+          <Device id={dev.device_id} name={dev.device_name} isActive={dev.is_active} status={dev.is_running} />
         ))}
       </div>
 
