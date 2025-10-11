@@ -16,6 +16,8 @@ import {
   X,
   Zap,
   FileText,
+  Image,
+  XCircle,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import { fetchDoctorAllDevices } from "../../../../redux/slices/doctorSlice";
@@ -39,11 +41,9 @@ import Button from "../../../../UI/Button";
 import ReportDetailsUI from "./ReportDetailsUI";
 import TextInput from "../../../../UI/TextInput";
 
-// ====================== CONSTANTS ======================
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_FILE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/gif"];
 
-// ====================== HELPER FUNCTIONS ======================
 const formatFileSize = (bytes) => {
   return (bytes / 1024 / 1024).toFixed(2);
 };
@@ -62,9 +62,6 @@ const validateFile = (file) => {
   return { valid: true };
 };
 
-// ====================== SUB COMPONENTS ======================
-
-// --- 1. Report Details Modal Container ---
 function ReportDetailsModal() {
   const dispatch = useDispatch();
   const { isReportDetailsModalOpen, currentReport } = useSelector((state) => state.cases);
@@ -85,11 +82,11 @@ function ReportDetailsModal() {
   );
 }
 
-// --- 2. Select Device Modal ---
 function SelectDeviceModal() {
   const dispatch = useDispatch();
   const { isDeviceSelectModalOpen, status, currentReport } = useSelector((state) => state.cases);
-  const { devices, isLoading: devicesLoading } = useSelector((state) => state.doctor);
+  const { devices, isLoading: devicesLoading, patients } = useSelector((state) => state.doctor);
+  const { cases, currentCaseId } = useSelector((state) => state.cases);
   const [selectedDeviceId, setSelectedDeviceId] = useState(null);
 
   useEffect(() => {
@@ -109,10 +106,25 @@ function SelectDeviceModal() {
       return;
     }
 
+    const selectedDevice = devices.find(d => (d.device_id || d.id) === selectedDeviceId);
+    if (selectedDevice?.is_running) {
+      toast.error("This device is currently in use. Please select another device.");
+      return;
+    }
+
+    const currentCase = cases.find(c => c.case_id === currentCaseId);
+    const patientId = currentCase?.patient_id;
+    const patient = patients.find(p => (p.patient_id || p.id) === patientId);
+    
+    const patientName = patient ? `${patient.name} ${patient.lastname}` : "Unknown Patient";
+    const caseTitle = currentCase?.case_title || "Unknown Case";
+
     dispatch(
       startTreatmentProcess({
         deviceId: selectedDeviceId,
         reportId: currentReport.report_id,
+        patientName: patientName,
+        caseTitle: caseTitle
       })
     );
   };
@@ -122,12 +134,15 @@ function SelectDeviceModal() {
     setSelectedDeviceId(null);
   };
 
+  const availableDevices = devices.filter(device => !device.is_running);
+  const busyDevices = devices.filter(device => device.is_running);
+
   return (
     <Modal open={isDeviceSelectModalOpen} onClose={handleClose} title="Select Device for Treatment" size="md">
       <div className="space-y-6 p-4">
         <div className="flex items-start p-3 bg-blue-50 border border-blue-200 rounded-lg">
           <Zap className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5 mr-3" />
-          <p className="text-sm text-blue-800">Please select the device to start the 30-minute treatment process.</p>
+          <p className="text-sm text-blue-800">Please select an available device to start the 30-minute treatment process.</p>
         </div>
 
         {devicesLoading && (
@@ -145,36 +160,80 @@ function SelectDeviceModal() {
           </div>
         )}
 
-        {!devicesLoading && devices.length > 0 && (
-          <div className="grid grid-cols-2 gap-4 max-h-80 overflow-y-auto p-1">
-            {devices.map((device) => {
-              const deviceId = device.device_id || device.id;
-              const isSelected = selectedDeviceId === deviceId;
-
-              return (
-                <div
-                  key={deviceId}
-                  className={`p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 hover:shadow-md ${
-                    isSelected
-                      ? "border-teal-500 bg-teal-50 shadow-md"
-                      : "border-gray-300 hover:border-teal-400 bg-white"
-                  }`}
-                  onClick={() => setSelectedDeviceId(deviceId)}>
-                  <Zap size={20} className={`mb-2 ${isSelected ? "text-teal-600" : "text-gray-500"}`} />
-                  <p className="font-semibold text-gray-800 truncate">
-                    {device.device_name || device.name || `Device #${deviceId}`}
-                  </p>
-                  <p className="text-xs text-gray-500 truncate">ID: {deviceId}</p>
-                  {isSelected && (
-                    <div className="mt-2 flex items-center text-xs text-teal-600 font-medium">
-                      <CheckSquare className="w-3 h-3 mr-1" />
-                      Selected
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+        {!devicesLoading && availableDevices.length === 0 && devices.length > 0 && (
+          <div className="text-center py-8 text-orange-500">
+            <Clock className="w-10 h-10 mx-auto mb-3" />
+            <p className="font-medium">All devices are currently in use</p>
+            <p className="text-sm mt-1">Please wait for a device to become available.</p>
           </div>
+        )}
+
+        {!devicesLoading && availableDevices.length > 0 && (
+          <>
+            <div>
+              <h3 className="text-sm font-semibold text-gray-700 mb-2">Available Devices ({availableDevices.length})</h3>
+              <div className="grid grid-cols-2 gap-4 max-h-80 overflow-y-auto p-1">
+                {availableDevices.map((device) => {
+                  const deviceId = device.device_id || device.id;
+                  const isSelected = selectedDeviceId === deviceId;
+
+                  return (
+                    <div
+                      key={deviceId}
+                      className={`p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 hover:shadow-md ${
+                        isSelected
+                          ? "border-teal-500 bg-teal-50 shadow-md"
+                          : "border-gray-300 hover:border-teal-400 bg-white"
+                      }`}
+                      onClick={() => setSelectedDeviceId(deviceId)}>
+                      <Zap size={20} className={`mb-2 ${isSelected ? "text-teal-600" : "text-gray-500"}`} />
+                      <p className="font-semibold text-gray-800 truncate">
+                        {device.device_name || device.name || `Device #${deviceId}`}
+                      </p>
+                      <p className="text-xs text-gray-500 truncate">ID: {deviceId}</p>
+                      <div className="mt-2 flex items-center text-xs text-green-600">
+                        <div className="w-2 h-2 bg-green-500 rounded-full mr-1 animate-pulse"></div>
+                        Available
+                      </div>
+                      {isSelected && (
+                        <div className="mt-2 flex items-center text-xs text-teal-600 font-medium">
+                          <CheckSquare className="w-3 h-3 mr-1" />
+                          Selected
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {busyDevices.length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-gray-700 mb-2">Devices In Use ({busyDevices.length})</h3>
+                <div className="grid grid-cols-2 gap-4 max-h-60 overflow-y-auto p-1">
+                  {busyDevices.map((device) => {
+                    const deviceId = device.device_id || device.id;
+
+                    return (
+                      <div
+                        key={deviceId}
+                        className="p-4 rounded-lg border-2 border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed">
+                        <Zap size={20} className="mb-2 text-gray-400" />
+                        <p className="font-semibold text-gray-600 truncate">
+                          {device.device_name || device.name || `Device #${deviceId}`}
+                        </p>
+                        <p className="text-xs text-gray-500 truncate">ID: {deviceId}</p>
+                        <div className="mt-2 flex items-center text-xs text-red-600">
+                          <div className="w-2 h-2 bg-red-500 rounded-full mr-1 animate-pulse"></div>
+                          In Use
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </>
         )}
 
         <div className="flex justify-end gap-3 pt-4 border-t">
@@ -184,7 +243,7 @@ function SelectDeviceModal() {
           <Button
             varient="primary"
             onClick={handleStartProcess}
-            disabled={!selectedDeviceId || status === "loading" || devicesLoading}
+            disabled={!selectedDeviceId || status === "loading" || devicesLoading || availableDevices.length === 0}
             className="px-6 flex items-center">
             {status === "loading" ? (
               <>
@@ -204,7 +263,6 @@ function SelectDeviceModal() {
   );
 }
 
-// --- 3. No Device Access Modal ---
 function NoDeviceAccessModal({ isOpen, onClose }) {
   return (
     <Modal open={isOpen} onClose={onClose} title="No Device Access" size="md">
@@ -236,7 +294,6 @@ function NoDeviceAccessModal({ isOpen, onClose }) {
   );
 }
 
-// --- 4. New Report Modal ---
 const newReportSchema = yup.object({
   description: yup
     .string()
@@ -325,8 +382,6 @@ function NewReportModal() {
   };
 
   const handleApiError = (errorData) => {
-    console.error("API Error:", errorData);
-
     let errorMessage = "Failed to create report. ";
 
     if (!errorData) {
@@ -339,8 +394,8 @@ function NewReportModal() {
       Array.isArray(errorData.validationErrors) &&
       errorData.validationErrors.length > 0
     ) {
-      const errors = errorData.validationErrors.join("\n• ");
-      toast.error(`Validation errors:\n• ${errors}`, { autoClose: 6000 });
+      const errors = errorData.validationErrors.join("\n");
+      toast.error(`Validation errors:\n${errors}`, { autoClose: 6000 });
       return;
     }
 
@@ -489,7 +544,6 @@ function NewReportModal() {
   return (
     <Modal open={isNewReportModalOpen} onClose={handleClose} title="Create New Treatment Report" size="full">
       <form key={formKey} onSubmit={handleSubmit(onSubmit)} className="space-y-6 p-4">
-        {/* General Information Section */}
         <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
           <h4 className="font-semibold text-blue-800 mb-4 flex items-center">
             <FileText className="w-5 h-5 mr-2" />
@@ -498,7 +552,6 @@ function NewReportModal() {
           <TextInput label={"Report Description"} name={"description"} register={register} error={errors.description} />
         </div>
 
-        {/* Treatment Assessment Questions Section */}
         {questionsStatus === "failed" ? (
           <div className="bg-red-50 p-4 rounded-lg border border-red-200">
             <div className="flex items-start">
@@ -544,7 +597,6 @@ function NewReportModal() {
           </div>
         ) : null}
 
-        {/* Treatment Documentation - Image Upload Section */}
         <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
           <label className="font-semibold text-yellow-800 mb-4 flex items-center">
             <Zap className="w-5 h-5 mr-2" />
@@ -591,7 +643,6 @@ function NewReportModal() {
           </div>
         </div>
 
-        {/* Sticky Footer with Action Buttons */}
         <div className="sticky bottom-0 bg-white border-t pt-4 flex justify-end gap-3 -mx-4 px-4">
           <Button type="button" varient="secondary" onClick={handleClose} className="px-6" disabled={isSubmitting}>
             Cancel
@@ -615,7 +666,6 @@ function NewReportModal() {
   );
 }
 
-// --- 5. Case Modal (Reports List) ---
 function CaseModal() {
   const dispatch = useDispatch();
   const { cases, currentCaseId, executionStatus, activeReportId } = useSelector((state) => state.cases);
@@ -623,12 +673,15 @@ function CaseModal() {
   const [noDeviceModalOpen, setNoDeviceModalOpen] = useState(false);
   const [executionWarningOpen, setExecutionWarningOpen] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
+  const [showCancelProcessModal, setShowCancelProcessModal] = useState(false);
+  const [isCancellingProcess, setIsCancellingProcess] = useState(false);
+  
+  const [localRemainingSeconds, setLocalRemainingSeconds] = useState(null);
 
   const selectedCase = cases.find((c) => c.case_id === currentCaseId);
   const hasDeviceAccess = devices && devices.length > 0;
   const reports = selectedCase?.reports || [];
 
-  // More defensive checking for active execution
   const hasActiveExecution = !!(
     executionStatus?.execution &&
     executionStatus.execution.report_id &&
@@ -637,19 +690,43 @@ function CaseModal() {
     executionStatus.execution.started_at !== undefined
   );
 
-  const activeExecutionReportId = hasActiveExecution ? executionStatus.execution.report_id : null;
+  const activeExecutionReportId = hasActiveExecution 
+    ? executionStatus.execution.report_id 
+    : null;
 
-  // Only block if backend explicitly says false
   const canAddReport = !executionStatus || executionStatus.can_add_report !== false;
 
-  // Check execution status when modal opens or when activeReportId changes
+  useEffect(() => {
+    if (executionStatus?.execution?.remaining_seconds) {
+      setLocalRemainingSeconds(executionStatus.execution.remaining_seconds);
+    } else {
+      setLocalRemainingSeconds(null);
+    }
+  }, [executionStatus?.execution?.remaining_seconds]);
+
+  useEffect(() => {
+    if (localRemainingSeconds === null || localRemainingSeconds <= 0) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setLocalRemainingSeconds((prev) => {
+        if (prev === null || prev <= 1) {
+          return null;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [localRemainingSeconds]);
+
   useEffect(() => {
     if (currentCaseId) {
       dispatch(checkExecutionStatus(currentCaseId));
     }
   }, [currentCaseId, activeReportId, dispatch]);
 
-  // Auto-refresh execution status every 10 seconds when restricted
   useEffect(() => {
     if (!currentCaseId) return;
 
@@ -658,7 +735,7 @@ function CaseModal() {
     if (hasActiveExecution || !canAddReport) {
       intervalId = setInterval(() => {
         dispatch(checkExecutionStatus(currentCaseId));
-      }, 10000);
+      }, 30000);
     }
 
     return () => {
@@ -708,19 +785,46 @@ function CaseModal() {
       }
 
       dispatch(setNewReportModalOpen(true));
+      
     } catch (error) {
       toast.error("Failed to check execution status. Please try again.");
-      console.error("❌ Execution status check failed:", error);
     } finally {
       setCheckingStatus(false);
     }
   };
 
+  const handleCancelProcess = () => {
+    setShowCancelProcessModal(true);
+  };
+
+  const handleConfirmCancelProcess = async () => {
+    if (!activeExecutionReportId) {
+      toast.error("No active process to cancel.");
+      return;
+    }
+
+    setIsCancellingProcess(true);
+    try {
+      await dispatch(cancelProcess(activeExecutionReportId)).unwrap();
+      
+      if (currentCaseId) {
+        dispatch(checkExecutionStatus(currentCaseId));
+      }
+      
+      setShowCancelProcessModal(false);
+      toast.success("Treatment process cancelled successfully.");
+    } catch (error) {
+      toast.error("Failed to cancel the treatment process. Please try again.");
+    } finally {
+      setIsCancellingProcess(false);
+    }
+  };
+
   const getRemainingTimeDisplay = () => {
-    if (!executionStatus?.execution?.remaining_seconds) return null;
-    const totalSeconds = executionStatus.execution.remaining_seconds;
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
+    if (!localRemainingSeconds) return null;
+    
+    const minutes = Math.floor(localRemainingSeconds / 60);
+    const seconds = localRemainingSeconds % 60;
     return `${minutes}m ${seconds}s`;
   };
 
@@ -728,21 +832,19 @@ function CaseModal() {
     if (hasActiveExecution) {
       return {
         title: "Active Treatment in Progress",
-        description: `A treatment is currently running. Please wait ${
-          getRemainingTimeDisplay() || "for it to complete"
-        } before starting a new treatment.`,
-        severity: "warning",
+        description: `A treatment is currently running. Please wait ${getRemainingTimeDisplay() || 'for it to complete'} before starting a new treatment.`,
+        severity: "warning"
       };
     }
-
+    
     if (!canAddReport && executionStatus) {
       const remainingTime = getRemainingTimeDisplay();
       return {
         title: "Cannot Create Report",
-        description: remainingTime
+        description: remainingTime 
           ? `Please wait ${remainingTime} before creating a new report.`
           : "You have an unfinished report. Please complete it before creating a new one.",
-        severity: "info",
+        severity: "info"
       };
     }
 
@@ -784,66 +886,75 @@ function CaseModal() {
         </div>
       </div>
 
-      {/* Active Execution Warning Banner */}
       {hasActiveExecution && activeExecutionReportId && (
         <div className="mb-4 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-lg">
-          <div className="flex items-start">
-            <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5 mr-3 animate-pulse" />
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-yellow-800">⏳ Active Treatment in Progress</p>
-              <p className="text-sm text-yellow-700 mt-1">
-                Treatment is currently running for <strong>Report #{activeExecutionReportId}</strong>. New reports
-                cannot be created until this treatment completes.
-              </p>
-              <div className="mt-3 p-3 bg-white rounded border border-yellow-200">
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <span className="text-yellow-600 font-semibold">Report ID:</span>
-                    <span className="ml-1 text-yellow-800">#{activeExecutionReportId}</span>
+          <div className="flex items-start justify-between">
+            <div className="flex items-start flex-1">
+              <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5 mr-3 animate-pulse" />
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-yellow-800">Active Treatment in Progress</p>
+                <p className="text-sm text-yellow-700 mt-1">
+                  Treatment is currently running for <strong>Report #{activeExecutionReportId}</strong>. 
+                  New reports cannot be created until this treatment completes.
+                </p>
+                <div className="mt-3 p-3 bg-white rounded border border-yellow-200">
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <span className="text-yellow-600 font-semibold">Report ID:</span>
+                      <span className="ml-1 text-yellow-800">#{activeExecutionReportId}</span>
+                    </div>
+                    {executionStatus.execution.device_name && (
+                      <div>
+                        <span className="text-yellow-600 font-semibold">Device:</span>
+                        <span className="ml-1 text-yellow-800">{executionStatus.execution.device_name}</span>
+                      </div>
+                    )}
+                    {executionStatus.execution.started_at && (
+                      <div>
+                        <span className="text-yellow-600 font-semibold">Started:</span>
+                        <span className="ml-1 text-yellow-800">
+                          {new Date(executionStatus.execution.started_at).toLocaleTimeString()}
+                        </span>
+                      </div>
+                    )}
+                    {getRemainingTimeDisplay() && (
+                      <div>
+                        <span className="text-yellow-600 font-semibold">Time Remaining:</span>
+                        <span className="ml-1 text-yellow-800 font-bold">{getRemainingTimeDisplay()}</span>
+                      </div>
+                    )}
                   </div>
-                  {executionStatus.execution.device_name && (
-                    <div>
-                      <span className="text-yellow-600 font-semibold">Device:</span>
-                      <span className="ml-1 text-yellow-800">{executionStatus.execution.device_name}</span>
-                    </div>
-                  )}
-                  {executionStatus.execution.started_at && (
-                    <div>
-                      <span className="text-yellow-600 font-semibold">Started:</span>
-                      <span className="ml-1 text-yellow-800">
-                        {new Date(executionStatus.execution.started_at).toLocaleTimeString()}
-                      </span>
-                    </div>
-                  )}
-                  {getRemainingTimeDisplay() && (
-                    <div>
-                      <span className="text-yellow-600 font-semibold">Time Remaining:</span>
-                      <span className="ml-1 text-yellow-800 font-bold">{getRemainingTimeDisplay()}</span>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
+            
+            <Button
+              varient="primary"
+              className="flex items-center ml-3 bg-red-500 hover:bg-red-600 text-xs px-3 py-1.5 flex-shrink-0"
+              onClick={handleCancelProcess}
+              disabled={isCancellingProcess}>
+              <XCircle size={14} className="mr-1" />
+              Cancel Process
+            </Button>
           </div>
         </div>
       )}
 
-      {/* Cannot Add Report Warning - Only show if executionStatus exists and explicitly blocks */}
       {!canAddReport && executionStatus && !hasActiveExecution && executionStatus.execution && (
         <div className="mb-4 p-4 bg-orange-50 border-l-4 border-orange-400 rounded-lg">
           <div className="flex items-start">
             <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5 mr-3" />
             <div className="flex-1">
-              <p className="text-sm font-semibold text-orange-800">🚫 Report Creation Temporarily Blocked</p>
+              <p className="text-sm font-semibold text-orange-800">Report Creation Temporarily Blocked</p>
               <p className="text-sm text-orange-700 mt-1">
-                {getRemainingTimeDisplay()
+                {getRemainingTimeDisplay() 
                   ? `Please wait ${getRemainingTimeDisplay()} before creating a new report for this patient.`
-                  : `You have an incomplete report (Report #${executionStatus.execution.report_id}). Complete the treatment process before creating a new report.`}
+                  : `You have an incomplete report (Report #${executionStatus.execution.report_id}). Complete the treatment process before creating a new report.`
+                }
               </p>
               {executionStatus.execution.is_executed === false && (
                 <p className="text-xs text-orange-600 mt-2 bg-orange-100 p-2 rounded">
-                  💡 <strong>Tip:</strong> Start the treatment process for Report #{executionStatus.execution.report_id}
-                  or wait for the restriction to expire.
+                  <strong>Tip:</strong> Start the treatment process for Report #{executionStatus.execution.report_id} or wait for the restriction to expire.
                 </p>
               )}
             </div>
@@ -851,13 +962,12 @@ function CaseModal() {
         </div>
       )}
 
-      {/* Device Access Warning Banner */}
       {!hasDeviceAccess && (
         <div className="mb-4 p-4 bg-amber-50 border-l-4 border-amber-400 rounded-lg">
           <div className="flex items-start">
             <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5 mr-3" />
             <div>
-              <p className="text-sm font-semibold text-amber-800">⚠️ No Device Access</p>
+              <p className="text-sm font-semibold text-amber-800">No Device Access</p>
               <p className="text-sm text-amber-700 mt-1">
                 You don't have access to any devices. Contact your administrator to create reports.
               </p>
@@ -866,7 +976,6 @@ function CaseModal() {
         </div>
       )}
 
-      {/* Reports Display */}
       {reports.length === 0 ? (
         <div className="text-center py-10 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg flex-1 flex items-center justify-center">
           <div>
@@ -874,7 +983,7 @@ function CaseModal() {
             <p className="text-lg font-medium mb-2">No reports yet</p>
             <p className="text-sm">
               {hasDeviceAccess
-                ? canAddReport
+                ? canAddReport 
                   ? "Start by creating your first treatment report for this case."
                   : "Report creation is temporarily restricted. Check the warning above."
                 : "You need device access to create reports. Contact your administrator."}
@@ -935,10 +1044,86 @@ function CaseModal() {
         </div>
       )}
 
-      {/* Modals */}
       <NoDeviceAccessModal isOpen={noDeviceModalOpen} onClose={() => setNoDeviceModalOpen(false)} />
 
-      {/* Execution Warning Modal */}
+      <Modal
+        open={showCancelProcessModal}
+        onClose={() => !isCancellingProcess && setShowCancelProcessModal(false)}
+        title="Cancel Active Treatment"
+        size="lg">
+        <div className="p-6">
+          <div className="flex items-start space-x-3 p-4 bg-red-50 border border-red-200 rounded-lg mb-6">
+            <AlertTriangle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-red-800">Warning: This action cannot be undone</p>
+              <p className="text-sm text-red-700 mt-1">
+                Cancelling this treatment will stop the active process immediately. All progress will be lost.
+              </p>
+            </div>
+          </div>
+
+          {executionStatus?.execution && (
+            <div className="bg-gray-50 rounded-lg border border-gray-200 p-4 mb-6">
+              <h4 className="text-sm font-semibold text-gray-800 mb-3">Treatment Details:</h4>
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Report ID:</span>
+                  <span className="text-sm font-semibold text-gray-900">#{activeExecutionReportId}</span>
+                </div>
+                {executionStatus.execution.device_name && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600">Device:</span>
+                    <span className="text-sm font-semibold text-gray-900">{executionStatus.execution.device_name}</span>
+                  </div>
+                )}
+                {getRemainingTimeDisplay() && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600">Time Remaining:</span>
+                    <span className="text-sm font-semibold text-gray-900">{getRemainingTimeDisplay()}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          <p className="text-center text-gray-700 font-medium mb-6">
+            Are you sure you want to cancel this active treatment?
+          </p>
+
+          <div className="flex justify-end gap-3">
+            <Button 
+              type="button" 
+              varient="secondary" 
+              onClick={() => setShowCancelProcessModal(false)} 
+              disabled={isCancellingProcess}
+              className="px-6"
+            >
+              No, Keep Running
+            </Button>
+
+            <Button 
+              type="button" 
+              varient="primary" 
+              onClick={handleConfirmCancelProcess} 
+              disabled={isCancellingProcess}
+              className="px-6 bg-red-600 hover:bg-red-700"
+            >
+              {isCancellingProcess ? (
+                <div className="flex items-center">
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  Cancelling...
+                </div>
+              ) : (
+                <div className="flex items-center">
+                  <XCircle className="w-4 h-4 mr-2" />
+                  Yes, Cancel Treatment
+                </div>
+              )}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
       <Modal
         open={executionWarningOpen}
         onClose={() => setExecutionWarningOpen(false)}
@@ -958,10 +1143,10 @@ function CaseModal() {
               <p className={`text-sm font-semibold mb-2 ${hasActiveExecution ? "text-yellow-800" : "text-orange-800"}`}>
                 {blockedReason?.description || "Report creation is currently blocked for this patient."}
               </p>
-
+              
               {executionStatus?.execution && (
                 <div className="mt-3 p-3 bg-white rounded border border-gray-200">
-                  <p className="text-xs text-gray-600 font-semibold mb-2">📋 Execution Details:</p>
+                  <p className="text-xs text-gray-600 font-semibold mb-2">Execution Details:</p>
                   <div className="space-y-1">
                     {executionStatus.execution.report_id && (
                       <div className="flex justify-between text-sm">
@@ -999,19 +1184,13 @@ function CaseModal() {
                     )}
                     <div className="flex justify-between text-sm pt-2 border-t">
                       <span className="text-gray-600">Executed:</span>
-                      <span
-                        className={`font-semibold ${
-                          executionStatus.execution.is_executed ? "text-green-600" : "text-orange-600"
-                        }`}>
+                      <span className={`font-semibold ${executionStatus.execution.is_executed ? "text-green-600" : "text-orange-600"}`}>
                         {executionStatus.execution.is_executed ? "Yes" : "No"}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Can Add Report:</span>
-                      <span
-                        className={`font-semibold ${
-                          executionStatus.can_add_report ? "text-green-600" : "text-red-600"
-                        }`}>
+                      <span className={`font-semibold ${executionStatus.can_add_report ? "text-green-600" : "text-red-600"}`}>
                         {executionStatus.can_add_report ? "Yes" : "No"}
                       </span>
                     </div>
@@ -1021,7 +1200,7 @@ function CaseModal() {
 
               <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded">
                 <p className="text-xs text-blue-800">
-                  💡 <strong>What can I do?</strong>
+                  <strong>What can I do?</strong>
                 </p>
                 <ul className="text-xs text-blue-700 mt-1 ml-4 list-disc space-y-1">
                   {hasActiveExecution ? (
@@ -1033,7 +1212,7 @@ function CaseModal() {
                   ) : (
                     <>
                       <li>Wait for the backend restriction to expire</li>
-                      <li>The page will auto-refresh the status every 10 seconds</li>
+                      <li>The page will auto-refresh the status every 30 seconds</li>
                       <li>You can still view existing reports</li>
                     </>
                   )}
@@ -1056,7 +1235,7 @@ function CaseModal() {
     </div>
   );
 }
-// ====================== MAIN EXPORT ======================
+
 export default function CaseModalsContainer() {
   const dispatch = useDispatch();
   const { isCaseModalOpen } = useSelector((state) => state.cases);

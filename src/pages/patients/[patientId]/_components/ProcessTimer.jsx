@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Clock, AlertTriangle, X } from "lucide-react";
 import { toast } from "react-toastify";
+import { Clock, AlertTriangle, X, User, FileText } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
 import {
   clearTreatmentTimer,
   cancelProcess,
@@ -10,28 +10,16 @@ import {
 } from "../../../../redux/slices/casesSlice";
 import Modal from "../../../../UI/Modal";
 import Button from "../../../../UI/Button";
-import LoadingSpinner from "../../../../UI/LoadingSpinner";
 
 export default function ProcessTimer() {
   const dispatch = useDispatch();
-  const { treatmentTimerEnd, activeReportId, currentCaseId, executionStatus } = useSelector((state) => state.cases);
+  const { treatmentTimerEnd, activeReportId, currentCaseId, activePatientName, activeCaseTitle } = useSelector(
+    (state) => state.cases
+  );
+
   const [remainingTime, setRemainingTime] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
-
-  // Sync with backend remaining_seconds if available
-  useEffect(() => {
-    if (executionStatus?.execution?.remaining_seconds && activeReportId) {
-      const backendRemainingMs = executionStatus.execution.remaining_seconds * 1000;
-      const backendTimerEnd = Date.now() + backendRemainingMs;
-
-      // Only update if significantly different (more than 5 seconds difference)
-      if (treatmentTimerEnd && Math.abs(backendTimerEnd - treatmentTimerEnd) > 5000) {
-        console.log("Syncing timer with backend remaining time");
-        // You could dispatch an action to update the timer if needed
-      }
-    }
-  }, [executionStatus, activeReportId, treatmentTimerEnd]);
 
   useEffect(() => {
     if (!treatmentTimerEnd) {
@@ -44,18 +32,15 @@ export default function ProcessTimer() {
       const difference = treatmentTimerEnd - now;
 
       if (difference <= 0) {
-        // Auto-complete the process after 30 minutes
         if (activeReportId) {
           dispatch(completeProcess(activeReportId))
             .then(() => {
-              // Refresh execution status after completion
               if (currentCaseId) {
                 dispatch(checkExecutionStatus(currentCaseId));
               }
               toast.success("Treatment completed successfully!");
             })
             .catch((error) => {
-              console.error("Failed to complete process:", error);
               toast.error("Failed to complete treatment. Please check the report status.");
             });
         } else {
@@ -67,10 +52,13 @@ export default function ProcessTimer() {
       return difference;
     };
 
-    // Initial calculation
-    setRemainingTime(calculateRemainingTime());
+    const initialRemaining = calculateRemainingTime();
+    setRemainingTime(initialRemaining);
 
-    // Update every second
+    if (initialRemaining === 0) {
+      return;
+    }
+
     const interval = setInterval(() => {
       const newRemainingTime = calculateRemainingTime();
       setRemainingTime(newRemainingTime);
@@ -95,7 +83,6 @@ export default function ProcessTimer() {
     try {
       await dispatch(cancelProcess(activeReportId)).unwrap();
 
-      // Refresh execution status after cancellation
       if (currentCaseId) {
         dispatch(checkExecutionStatus(currentCaseId));
       }
@@ -103,7 +90,6 @@ export default function ProcessTimer() {
       setShowCancelModal(false);
       toast.success("Treatment process cancelled successfully.");
     } catch (error) {
-      console.error("Failed to cancel process:", error);
       toast.error("Failed to cancel the treatment process. Please try again.");
     } finally {
       setIsCancelling(false);
@@ -116,38 +102,32 @@ export default function ProcessTimer() {
     }
   };
 
-  // Don't render if no timer
   if (remainingTime === null || remainingTime <= 0) {
     return null;
   }
 
-  // Calculate progress
-  const totalDuration = 30 * 60 * 1000; // 30 minutes in milliseconds
+  const totalDuration = 30 * 60 * 1000;
   const elapsed = totalDuration - remainingTime;
   const progressPercentage = Math.min((elapsed / totalDuration) * 100, 100);
 
-  // Format time display
   const minutes = Math.floor(remainingTime / (60 * 1000));
   const seconds = Math.floor((remainingTime % (60 * 1000)) / 1000);
   const displayTime = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
-  // Determine color based on remaining time
   const getTimerColor = () => {
-    if (minutes < 5) return "bg-red-600"; // Less than 5 minutes
-    if (minutes < 10) return "bg-orange-600"; // Less than 10 minutes
-    return "bg-teal-600"; // Default
+    if (minutes < 5) return "bg-red-600";
+    if (minutes < 10) return "bg-orange-600";
+    return "bg-teal-600";
   };
 
   return (
     <>
-      {/* Timer Widget */}
       <div
-        className={`fixed bottom-4 right-4 z-40 p-4 text-white rounded-xl shadow-2xl w-full max-w-xs transition-all duration-300 transform hover:scale-[1.02] ${getTimerColor()}`}>
-        {/* Header */}
-        <div className="flex items-center justify-between mb-3">
+        className={`fixed bottom-4 right-4 z-50 p-4 text-white rounded-xl shadow-2xl w-full max-w-sm transition-all duration-300 transform hover:scale-[1.02] ${getTimerColor()}`}>
+        <div className="flex items-center justify-between mb-3 pb-3 border-b border-white/20">
           <div className="flex items-center space-x-2">
             <Clock className="w-5 h-5 animate-pulse" />
-            <p className="font-semibold text-lg">⏳ Active Treatment</p>
+            <p className="font-semibold text-lg">Active Treatment</p>
           </div>
           <button
             onClick={handleCancelClick}
@@ -158,13 +138,32 @@ export default function ProcessTimer() {
           </button>
         </div>
 
-        {/* Time Display */}
-        <div className="mt-2 text-center">
-          <p className="text-4xl font-extrabold tabular-nums tracking-wider">{displayTime}</p>
-          <p className="text-sm mt-1 opacity-90">Time Remaining (30 min total)</p>
+        <div className="mb-3 space-y-2">
+          {activePatientName && (
+            <div className="flex items-center text-sm bg-white/10 rounded px-3 py-2">
+              <User className="w-4 h-4 mr-2 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-white/70">Patient</p>
+                <p className="font-semibold truncate">{activePatientName}</p>
+              </div>
+            </div>
+          )}
+          {activeCaseTitle && (
+            <div className="flex items-center text-sm bg-white/10 rounded px-3 py-2">
+              <FileText className="w-4 h-4 mr-2 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-white/70">Case</p>
+                <p className="font-semibold truncate">{activeCaseTitle}</p>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Progress Bar */}
+        <div className="mt-2 text-center bg-white/10 rounded-lg p-3">
+          <p className="text-4xl font-extrabold tabular-nums tracking-wider">{displayTime}</p>
+          <p className="text-sm mt-1 opacity-90">Time Remaining</p>
+        </div>
+
         <div className="mt-3 w-full bg-white/30 rounded-full h-2 overflow-hidden">
           <div
             className="bg-white h-2 rounded-full transition-all duration-1000 ease-linear"
@@ -172,7 +171,6 @@ export default function ProcessTimer() {
           />
         </div>
 
-        {/* Report Info */}
         {activeReportId && (
           <div className="mt-3 pt-3 border-t border-white/30">
             <p className="text-xs text-white/80 text-center">
@@ -182,18 +180,15 @@ export default function ProcessTimer() {
           </div>
         )}
 
-        {/* Warning for low time */}
         {minutes < 5 && (
           <div className="mt-2 text-center">
-            <p className="text-xs text-white font-semibold animate-pulse">⚠️ Less than 5 minutes remaining</p>
+            <p className="text-xs text-white font-semibold animate-pulse">Less than 5 minutes remaining</p>
           </div>
         )}
       </div>
 
-      {/* Cancel Confirmation Modal */}
-      <Modal open={showCancelModal} onClose={handleCloseCancelModal} title="Cancel Treatment Process" size="lg">
+      <Modal open={showCancelModal} onClose={handleCloseCancelModal} title="Cancel Treatment Process" size="sm">
         <div className="p-6">
-          {/* Warning Section */}
           <div className="flex items-start space-x-3 p-4 bg-red-50 border border-red-200 rounded-lg mb-6">
             <AlertTriangle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
             <div>
@@ -204,10 +199,21 @@ export default function ProcessTimer() {
             </div>
           </div>
 
-          {/* Treatment Info */}
           <div className="bg-gray-50 rounded-lg border border-gray-200 p-4 mb-6">
             <h4 className="text-sm font-semibold text-gray-800 mb-3">Treatment Details:</h4>
             <div className="space-y-2">
+              {activePatientName && (
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Patient:</span>
+                  <span className="text-sm font-semibold text-gray-900">{activePatientName}</span>
+                </div>
+              )}
+              {activeCaseTitle && (
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Case:</span>
+                  <span className="text-sm font-semibold text-gray-900">{activeCaseTitle}</span>
+                </div>
+              )}
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Report ID:</span>
                 <span className="text-sm font-semibold text-gray-900">#{activeReportId}</span>
@@ -223,10 +229,8 @@ export default function ProcessTimer() {
             </div>
           </div>
 
-          {/* Confirmation Question */}
           <p className="text-center text-gray-700 font-medium mb-6">Are you sure you want to cancel this treatment?</p>
 
-          {/* Action Buttons */}
           <div className="flex justify-end gap-3">
             <Button
               type="button"
@@ -246,7 +250,7 @@ export default function ProcessTimer() {
               className="px-6 bg-red-600 hover:bg-red-700">
               {isCancelling ? (
                 <div className="flex items-center">
-                  <LoadingSpinner variant="spinner" size="xs" color="white" />
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
                   Cancelling...
                 </div>
               ) : (
