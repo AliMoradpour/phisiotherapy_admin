@@ -30,7 +30,37 @@ export const addPatient = createAsyncThunk("doctor/addPatient", async (payload, 
     const { data } = await api.addPatientApi(payload);
     return data;
   } catch (error) {
-    return rejectWithValue(error?.response?.data?.detail || error.message || "Failed to add patient.");
+    console.error("Add patient API error:", error.response?.data); // 🔥 DEBUG
+    
+    const errorData = error?.response?.data;
+    
+    // Handle FastAPI validation errors (array format)
+    if (errorData?.detail && Array.isArray(errorData.detail)) {
+      const errorMessages = errorData.detail.map(err => {
+        if (typeof err === 'string') return err;
+        if (err.msg && err.loc) {
+          // Format: "field_name: error message"
+          const field = err.loc[err.loc.length - 1]; // Get last element (field name)
+          return `${field}: ${err.msg}`;
+        }
+        if (err.msg) return err.msg;
+        return 'Validation error';
+      });
+      return rejectWithValue(errorMessages.join(' | ')); // ✅ Return STRING
+    }
+    
+    // Handle single error message
+    if (errorData?.detail && typeof errorData.detail === 'string') {
+      return rejectWithValue(errorData.detail);
+    }
+    
+    // Handle error message
+    if (errorData?.message) {
+      return rejectWithValue(errorData.message);
+    }
+    
+    // Fallback
+    return rejectWithValue(error.message || "Failed to add patient.");
   }
 });
 

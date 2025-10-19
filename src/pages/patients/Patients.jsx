@@ -49,7 +49,6 @@ const PATIENT_SCHEMA = yup.object().shape({
     .test("is-valid-gender", "Please select a gender", (value) => {
       return value && value !== "" && (value === "male" || value === "female");
     }),
-  disease: yup.string().required("Case name is required").min(3, "Case name must be at least 3 characters").trim(),
   insurance: yup.string().required("Insurance is required").min(3, "Insurance must be at least 3 characters").trim(),
   policy_number: yup.string().required("Policy number is required").matches(/^\d+$/, "Policy number must be numeric"),
   problem: yup
@@ -119,7 +118,6 @@ export default function Patients() {
       age: "",
       address: "",
       gender: "",
-      disease: "",
       insurance: "",
       policy_number: "",
       problem: "",
@@ -141,7 +139,6 @@ export default function Patients() {
     const filtered = searchLower
       ? patients.filter((patient) => {
           const fullName = `${patient.name || ""} ${patient.lastname || ""}`.toLowerCase();
-          const disease = (patient.disease || "").toLowerCase();
           const insurance = (patient.insurance || "").toLowerCase();
           const address = (patient.address || "").toLowerCase();
           const ssn = patient.social_security_number || "";
@@ -149,7 +146,6 @@ export default function Patients() {
 
           return (
             fullName.includes(searchLower) ||
-            disease.includes(searchLower) ||
             insurance.includes(searchLower) ||
             address.includes(searchLower) ||
             ssn.includes(searchTerm) ||
@@ -234,6 +230,7 @@ export default function Patients() {
       setIsAddingPatient(true);
 
       try {
+        // Build patient data object
         const patientData = {
           name: data.name.trim(),
           lastname: data.lastname.trim(),
@@ -241,13 +238,14 @@ export default function Patients() {
           age: Number(data.age),
           address: data.address.trim(),
           gender: data.gender,
-          disease: data.disease.trim(),
           insurance: data.insurance.trim(),
           policy_number: data.policy_number.trim(),
           problem: data.problem,
+          profile_image: "",
         };
 
-        if (data.profile_image) {
+        // Override with actual image if provided
+        if (data.profile_image && data.profile_image.trim() !== "") {
           patientData.profile_image = data.profile_image.startsWith("data:")
             ? data.profile_image.split(",")[1]
             : data.profile_image;
@@ -262,9 +260,27 @@ export default function Patients() {
         clearErrors();
         setAddPatientModal(false);
 
+        // Refresh patient list
         dispatch(fetchAllPatients());
       } catch (error) {
-        toast.error(error || "Failed to add patient. Please try again.");
+        console.error("Add patient error:", error);
+
+        let errorMessage = "Failed to add patient. Please try again.";
+
+        // Error is already a formatted string from thunk
+        if (typeof error === "string") {
+          errorMessage = error;
+        }
+        // Error is an object with message
+        else if (error && typeof error === "object") {
+          if (error.message) {
+            errorMessage = error.message;
+          } else {
+            errorMessage = "Failed to add patient. Please check all fields.";
+          }
+        }
+
+        toast.error(errorMessage);
       } finally {
         setIsAddingPatient(false);
       }
@@ -292,7 +308,17 @@ export default function Patients() {
       setDeletePatModal(false);
       dispatch(fetchAllPatients());
     } catch (error) {
-      toast.error(error || "Failed to delete patients");
+      console.error("Delete patient error:", error);
+
+      let errorMessage = "Failed to delete patients";
+
+      if (typeof error === "string") {
+        errorMessage = error;
+      } else if (error && typeof error === "object" && error.message) {
+        errorMessage = error.message;
+      }
+
+      toast.error(errorMessage);
     } finally {
       setIsDeletingPatients(false);
     }
@@ -313,11 +339,17 @@ export default function Patients() {
     </div>
   );
 
-  const renderErrorState = () => (
-    <div className="flex items-center justify-center h-32 text-red-500">
-      <p>Error loading patients: {error}</p>
-    </div>
-  );
+  const renderErrorState = () => {
+    // Safely convert error to string
+    const errorMessage =
+      typeof error === "string" ? error : error?.message || "An error occurred while loading patients";
+
+    return (
+      <div className="flex items-center justify-center h-32 text-red-500">
+        <p>Error loading patients: {errorMessage}</p>
+      </div>
+    );
+  };
 
   const renderEmptyState = () => (
     <div className="flex flex-col items-center justify-center h-32 text-gray-500">
@@ -453,14 +485,6 @@ export default function Patients() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
-          <TextInput
-            label="Case Name"
-            name="disease"
-            register={register}
-            error={errors.disease}
-            placeholder="Enter case name"
-            disabled={isAddingPatient}
-          />
           <TextInput
             label="Insurance"
             name="insurance"
