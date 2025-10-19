@@ -812,7 +812,6 @@ function CaseModal() {
       }
       
       setShowCancelProcessModal(false);
-      toast.success("Treatment process cancelled successfully.");
     } catch (error) {
       toast.error("Failed to cancel the treatment process. Please try again.");
     } finally {
@@ -1128,7 +1127,7 @@ function CaseModal() {
         open={executionWarningOpen}
         onClose={() => setExecutionWarningOpen(false)}
         title={blockedReason?.title || "Cannot Create New Report"}
-        size="sm">
+        size="lg">
         <div className="p-6">
           <div
             className={`flex items-start space-x-3 p-4 rounded-lg mb-4 ${

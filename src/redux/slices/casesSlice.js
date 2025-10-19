@@ -36,7 +36,7 @@ export const deleteCase = createAsyncThunk(
   async (caseId, { rejectWithValue }) => {
     try {
       await api.deleteCaseApi(caseId);
-      toast.success("Case deleted successfully!");
+      toast.success(`Case ID ${caseId} deleted!`);
       return caseId;
     } catch (error) {
       toast.error("Failed to delete case.");
@@ -50,7 +50,7 @@ export const updateCaseStatus = createAsyncThunk(
   async ({ caseId, status }, { rejectWithValue }) => {
     try {
       const { data } = await api.updateCaseStatusApi({ case_id: caseId, status });
-      toast.success("Case status updated!");
+      toast.info("Case status updated!");
       return { caseId, status, data };
     } catch (error) {
       toast.error("Failed to update case status.");

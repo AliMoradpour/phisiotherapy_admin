@@ -23,7 +23,7 @@ import Modal from "../../../../UI/Modal";
 import Button from "../../../../UI/Button";
 import TextInput from "../../../../UI/TextInput";
 import CaseModalsContainer from "./CaseModals";
-import ProcessTimer from "./ProcessTimer"; // Import the separate ProcessTimer component
+import ProcessTimer from "./ProcessTimer";
 
 // --- Validation Schema ---
 const newCaseSchema = yup.object({

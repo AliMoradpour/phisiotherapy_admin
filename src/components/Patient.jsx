@@ -61,7 +61,6 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
   const handleDeleteClick = useCallback(async () => {
     try {
       await dispatch(deletePatient(id)).unwrap();
-      toast.success("Patient deleted successfully");
       setDeletePatientModal(false);
       setShowDropdown(false);
     } catch (err) {

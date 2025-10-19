@@ -88,7 +88,6 @@ export default function ProcessTimer() {
       }
 
       setShowCancelModal(false);
-      toast.success("Treatment process cancelled successfully.");
     } catch (error) {
       toast.error("Failed to cancel the treatment process. Please try again.");
     } finally {
@@ -187,7 +186,7 @@ export default function ProcessTimer() {
         )}
       </div>
 
-      <Modal open={showCancelModal} onClose={handleCloseCancelModal} title="Cancel Treatment Process" size="sm">
+      <Modal open={showCancelModal} onClose={handleCloseCancelModal} title="Cancel Treatment Process" size="lg">
         <div className="p-6">
           <div className="flex items-start space-x-3 p-4 bg-red-50 border border-red-200 rounded-lg mb-6">
             <AlertTriangle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
