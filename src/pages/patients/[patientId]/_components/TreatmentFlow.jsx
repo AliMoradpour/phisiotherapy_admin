@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
-import { Loader2, Plus, Trash2, CheckSquare, FolderOpen, Clock, AlertTriangle, AlertCircle } from "lucide-react";
+import { Loader2, Plus, Trash2, CheckSquare, FolderOpen, AlertTriangle, AlertCircle } from "lucide-react";
 import { toast } from "react-toastify";
 import {
   clearTreatmentTimer,

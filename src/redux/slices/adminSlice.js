@@ -39,34 +39,49 @@ const initialState = {
 
 // ====================== Doctor Thunks ======================
 
-export const fetchAllDoctors = createAsyncThunk("admin/fetchAllDoctors", async (_, { rejectWithValue }) => {
-  try {
-    const response = await api.getAllDoctorsApi();
-    return response.data;
-  } catch (error) {
-    return rejectWithValue(error.response?.data?.message || "Failed to fetch doctors");
+export const fetchAllDoctors = createAsyncThunk(
+  "admin/fetchAllDoctors",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.getAllDoctorsApi();
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch doctors"
+      );
+    }
   }
-});
+);
 
-export const fetchDoctor = createAsyncThunk("admin/fetchDoctor", async (doctorId, { rejectWithValue }) => {
-  try {
-    const response = await api.getDoctorAPI(doctorId);
-    return response.data;
-  } catch (error) {
-    return rejectWithValue(error.response?.data?.message || "Failed to fetch doctor");
+export const fetchDoctor = createAsyncThunk(
+  "admin/fetchDoctor",
+  async (doctorId, { rejectWithValue }) => {
+    try {
+      const response = await api.getDoctorAPI(doctorId);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch doctor"
+      );
+    }
   }
-});
+);
 
-export const addDoctor = createAsyncThunk("admin/addDoctor", async (data, { rejectWithValue }) => {
-  try {
-    const response = await api.addDoctorApi(data);
-    toast.success("Doctor added successfully");
-    return response.data;
-  } catch (error) {
-    toast.error("Failed to add doctor");
-    return rejectWithValue(error.response?.data?.message || "Failed to add doctor");
+export const addDoctor = createAsyncThunk(
+  "admin/addDoctor",
+  async (data, { rejectWithValue }) => {
+    try {
+      const response = await api.addDoctorApi(data);
+      toast.success("Doctor added successfully");
+      return response.data;
+    } catch (error) {
+      toast.error("Failed to add doctor");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to add doctor"
+      );
+    }
   }
-});
+);
 
 export const updateDoctor = createAsyncThunk(
   "admin/updateDoctor",
@@ -77,7 +92,9 @@ export const updateDoctor = createAsyncThunk(
       return response.data;
     } catch (error) {
       toast.error("Failed to update doctor");
-      return rejectWithValue(error.response?.data?.message || "Failed to update doctor");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to update doctor"
+      );
     }
   }
 );
@@ -86,12 +103,17 @@ export const reassignAndDeleteDoctors = createAsyncThunk(
   "admin/reassignAndDeleteDoctors",
   async ({ doctor_ids, reassign_to_id }, { rejectWithValue }) => {
     try {
-      const response = await api.reassignAndDeleteDoctorsApi({ doctor_ids, reassign_to_id });
+      const response = await api.reassignAndDeleteDoctorsApi({
+        doctor_ids,
+        reassign_to_id,
+      });
       toast.success("Doctors reassigned and deleted successfully");
       return response.data;
     } catch (error) {
       toast.error("Failed to reassign and delete doctors");
-      return rejectWithValue(error.response?.data?.message || "Failed to reassign and delete doctors");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to reassign and delete doctors"
+      );
     }
   }
 );
@@ -107,7 +129,9 @@ export const grantDevicePermission = createAsyncThunk(
       return response.data;
     } catch (error) {
       toast.error("Failed to grant device permission");
-      return rejectWithValue(error.response?.data?.message || "Failed to grant permission");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to grant permission"
+      );
     }
   }
 );
@@ -121,115 +145,167 @@ export const revokeDevicePermission = createAsyncThunk(
       return response.data;
     } catch (error) {
       toast.error("Failed to revoke device permission");
-      return rejectWithValue(error.response?.data?.message || "Failed to revoke permission");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to revoke permission"
+      );
     }
   }
 );
 
 // ====================== Question Thunks ======================
-export const fetchQuestions = createAsyncThunk("admin/fetchQuestions", async (_, { rejectWithValue }) => {
-  try {
-    const response = await api.getQuestionsApi();
-    return response.data;
-  } catch (error) {
-    return rejectWithValue(error.response?.data?.message || "Failed to fetch questions");
+export const fetchQuestions = createAsyncThunk(
+  "admin/fetchQuestions",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.getQuestionsApi();
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch questions"
+      );
+    }
   }
-});
+);
 
-export const updateQuestions = createAsyncThunk("admin/updateQuestions", async (questions, { rejectWithValue }) => {
-  try {
-    const response = await api.setQuestionsApi(questions);
-    toast.success("Questions updated successfully");
-    return response.data;
-  } catch (error) {
-    toast.error("Failed to update questions");
-    return rejectWithValue(error.response?.data?.message || "Failed to update questions");
+export const updateQuestions = createAsyncThunk(
+  "admin/updateQuestions",
+  async (questions, { rejectWithValue }) => {
+    try {
+      const response = await api.setQuestionsApi(questions);
+      toast.success("Questions updated successfully");
+      return response.data;
+    } catch (error) {
+      toast.error("Failed to update questions");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to update questions"
+      );
+    }
   }
-});
+);
 
 // ====================== Device Thunks ======================
 
-export const fetchAllDevices = createAsyncThunk("admin/fetchAllDevices", async (_, { rejectWithValue }) => {
-  try {
-    const response = await api.getAllDevicesApi();
-    return response.data;
-  } catch (error) {
-    return rejectWithValue(error.response?.data?.message || "Failed to fetch devices");
-  }
-});
-
-export const addDevice = createAsyncThunk("admin/addDevice", async (payload, { rejectWithValue }) => {
-  try {
-    const response = await api.addDeviceApi(payload);
-    toast.success("Device added successfully");
-    return response.data;
-  } catch (error) {
-    const errorData = error.response?.data;
-
-    // Handle validation errors (array format)
-    if (Array.isArray(errorData)) {
-      toast.error("Validation error occurred");
-      return rejectWithValue(errorData);
+export const fetchAllDevices = createAsyncThunk(
+  "admin/fetchAllDevices",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.getAllDevicesApi();
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch devices"
+      );
     }
+  }
+);
 
-    const errorMessage =
-      errorData?.message || errorData?.detail || errorData?.error || error.message || "Failed to add device";
+export const addDevice = createAsyncThunk(
+  "admin/addDevice",
+  async (payload, { rejectWithValue }) => {
+    try {
+      const response = await api.addDeviceApi(payload);
+      toast.success("Device added successfully");
+      return response.data;
+    } catch (error) {
+      const errorData = error.response?.data;
 
-    // Check for duplicate errors
-    if (error.response?.status === 409 || error.response?.status === 400 || error.response?.status === 422) {
-      if (typeof errorMessage === "string") {
-        if (errorMessage.toLowerCase().includes("name")) {
-          toast.error("A device with this name already exists");
-          return rejectWithValue("A device with this name already exists");
-        } else if (errorMessage.toLowerCase().includes("serial") || errorMessage.toLowerCase().includes("sn")) {
-          toast.error("A device with this serial number already exists");
-          return rejectWithValue("A device with this serial number already exists");
-        } else if (errorMessage.toLowerCase().includes("duplicate")) {
-          toast.error("This device already exists");
-          return rejectWithValue("This device already exists");
+      // Handle validation errors (array format)
+      if (Array.isArray(errorData)) {
+        toast.error("Validation error occurred");
+        return rejectWithValue(errorData);
+      }
+
+      const errorMessage =
+        errorData?.message ||
+        errorData?.detail ||
+        errorData?.error ||
+        error.message ||
+        "Failed to add device";
+
+      // Check for duplicate errors
+      if (
+        error.response?.status === 409 ||
+        error.response?.status === 400 ||
+        error.response?.status === 422
+      ) {
+        if (typeof errorMessage === "string") {
+          if (errorMessage.toLowerCase().includes("name")) {
+            toast.error("A device with this name already exists");
+            return rejectWithValue("A device with this name already exists");
+          } else if (
+            errorMessage.toLowerCase().includes("serial") ||
+            errorMessage.toLowerCase().includes("sn")
+          ) {
+            toast.error("A device with this serial number already exists");
+            return rejectWithValue(
+              "A device with this serial number already exists"
+            );
+          } else if (errorMessage.toLowerCase().includes("duplicate")) {
+            toast.error("This device already exists");
+            return rejectWithValue("This device already exists");
+          }
         }
       }
+
+      toast.error(errorMessage);
+      return rejectWithValue(errorMessage);
     }
-
-    toast.error(errorMessage);
-    return rejectWithValue(errorMessage);
   }
-});
+);
 
-export const deleteDevice = createAsyncThunk("admin/deleteDevice", async (serialNumber, { rejectWithValue }) => {
-  try {
-    const response = await api.deleteDeviceApi(serialNumber);
-    return { data: response.data, serialNumber };
-  } catch (error) {
-    toast.error("Failed to delete device");
-    return rejectWithValue(error.response?.data?.message || "Failed to delete device");
+export const deleteDevice = createAsyncThunk(
+  "admin/deleteDevice",
+  async (serialNumber, { rejectWithValue }) => {
+    try {
+      const response = await api.deleteDeviceApi(serialNumber);
+      toast.warning("Device Deleted!");
+      return { data: response.data, serialNumber };
+    } catch (error) {
+      toast.error("Failed to delete device");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to delete device"
+      );
+    }
   }
-});
+);
 
 export const activeDevice = createAsyncThunk(
   "admin/activeDevice",
   async ({ deviceId, isActive }, { rejectWithValue }) => {
     try {
-      const response = await api.activeDeviceApi(deviceId, { is_active: isActive });
-      toast.success(`Device ${isActive ? "activated" : "deactivated"} successfully`);
+      const response = await api.activeDeviceApi(deviceId, {
+        is_active: isActive,
+      });
+      toast.info(
+        `Device ${
+          isActive ? "Activated" : "Deactivated"
+        } successfully`
+      );
       return { ...response.data, deviceId, isActive };
     } catch (error) {
       toast.error(`Failed to ${isActive ? "activate" : "deactivate"} device`);
-      return rejectWithValue(error.response?.data?.message || "Failed to update device status");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to update device status"
+      );
     }
   }
 );
 
 // ====================== Subscription Thunks ======================
 
-export const fetchSubscription = createAsyncThunk("admin/fetchSubscription", async (_, { rejectWithValue }) => {
-  try {
-    const response = await api.getSubscriptionsApi();
-    return response.data;
-  } catch (error) {
-    return rejectWithValue(error.response?.data?.message || "Failed to fetch subscription");
+export const fetchSubscription = createAsyncThunk(
+  "admin/fetchSubscription",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.getSubscriptionsApi();
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch subscription"
+      );
+    }
   }
-});
+);
 
 export const fetchSubscriptionOffers = createAsyncThunk(
   "admin/fetchSubscriptionOffers",
@@ -239,50 +315,57 @@ export const fetchSubscriptionOffers = createAsyncThunk(
       return response.data;
     } catch (error) {
       if (error.response?.status === 500) {
-        toast.warn("Subscription offers are temporarily unavailable. Please try again later.");
+        toast.warn(
+          "Subscription offers are temporarily unavailable. Please try again later."
+        );
         return [];
       }
-      return rejectWithValue(error.response?.data?.message || "Failed to fetch subscription offers");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch subscription offers"
+      );
     }
   }
 );
 
 // ====================== Payment Thunks ======================
 
-export const createPayment = createAsyncThunk("admin/createPayment", async (paymentData, { rejectWithValue }) => {
-  try {
-    const { data } = await api.createPaymentApi(paymentData);
-    if (!data.redirect_url || !data.params) {
-      throw new Error("Invalid payment response format from backend");
+export const createPayment = createAsyncThunk(
+  "admin/createPayment",
+  async (paymentData, { rejectWithValue }) => {
+    try {
+      const { data } = await api.createPaymentApi(paymentData);
+      if (!data.redirect_url || !data.params) {
+        throw new Error("Invalid payment response format from backend");
+      }
+
+      return data;
+    } catch (error) {
+      const errorResponse = {
+        status: error.response?.status,
+        message:
+          error.response?.status === 409
+            ? "You already have an active subscription. Please wait for it to expire before purchasing a new one."
+            : error.response?.data?.message ||
+              error.response?.data?.detail ||
+              error.message ||
+              "Payment creation failed. Please try again.",
+        detail: error.response?.data?.detail,
+        data: error.response?.data,
+      };
+
+      console.error("Payment creation error:", errorResponse);
+
+      // Show user-friendly error message
+      if (errorResponse.status === 409) {
+        toast.error(errorResponse.message, { autoClose: 5000 });
+      } else {
+        toast.error("Failed to initiate payment. Please try again.");
+      }
+
+      return rejectWithValue(errorResponse);
     }
-
-    return data;
-  } catch (error) {
-    const errorResponse = {
-      status: error.response?.status,
-      message:
-        error.response?.status === 409
-          ? "You already have an active subscription. Please wait for it to expire before purchasing a new one."
-          : error.response?.data?.message ||
-            error.response?.data?.detail ||
-            error.message ||
-            "Payment creation failed. Please try again.",
-      detail: error.response?.data?.detail,
-      data: error.response?.data,
-    };
-
-    console.error("Payment creation error:", errorResponse);
-
-    // Show user-friendly error message
-    if (errorResponse.status === 409) {
-      toast.error(errorResponse.message, { autoClose: 5000 });
-    } else {
-      toast.error("Failed to initiate payment. Please try again.");
-    }
-
-    return rejectWithValue(errorResponse);
   }
-});
+);
 
 export const checkCurrentSubscription = createAsyncThunk(
   "admin/checkCurrentSubscription",
@@ -306,7 +389,9 @@ export const checkCurrentSubscription = createAsyncThunk(
         return null;
       }
       console.error("Error checking subscription:", error);
-      return rejectWithValue(error.response?.data?.message || "Failed to check subscription");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to check subscription"
+      );
     }
   }
 );
@@ -327,7 +412,8 @@ export const fetchSubscriptionStatus = createAsyncThunk(
       const { data } = await api.getSubscriptionStatusApi(clinicId);
       return data;
     } catch (error) {
-      const errorMessage = error.response?.data?.message || "Failed to fetch subscription status";
+      const errorMessage =
+        error.response?.data?.message || "Failed to fetch subscription status";
       console.error("Subscription status fetch error:", error);
       toast.error(errorMessage);
       return rejectWithValue(errorMessage);
@@ -406,7 +492,9 @@ const adminSlice = createSlice({
       .addCase(updateDoctor.pending, handlePending)
       .addCase(updateDoctor.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.doctors.findIndex((doc) => doc.id === action.payload.id);
+        const index = state.doctors.findIndex(
+          (doc) => doc.id === action.payload.id
+        );
         if (index !== -1) {
           state.doctors[index] = action.payload;
         }
@@ -421,7 +509,9 @@ const adminSlice = createSlice({
       .addCase(reassignAndDeleteDoctors.fulfilled, (state, action) => {
         state.isReassigning = false;
         if (action.meta.arg.doctor_ids) {
-          state.doctors = state.doctors.filter((doctor) => !action.meta.arg.doctor_ids.includes(doctor.doctor_id));
+          state.doctors = state.doctors.filter(
+            (doctor) => !action.meta.arg.doctor_ids.includes(doctor.doctor_id)
+          );
         }
       })
       .addCase(reassignAndDeleteDoctors.rejected, (state, action) => {
@@ -434,7 +524,9 @@ const adminSlice = createSlice({
       .addCase(grantDevicePermission.fulfilled, (state, action) => {
         state.isLoading = false;
         const { doctorId, deviceId } = action.meta.arg;
-        const doctorIndex = state.doctors.findIndex((d) => d.doctor_id === doctorId);
+        const doctorIndex = state.doctors.findIndex(
+          (d) => d.doctor_id === doctorId
+        );
 
         if (doctorIndex !== -1) {
           if (!state.doctors[doctorIndex].device_ids) {
@@ -451,10 +543,14 @@ const adminSlice = createSlice({
       .addCase(revokeDevicePermission.fulfilled, (state, action) => {
         state.isLoading = false;
         const { doctorId, deviceId } = action.meta.arg;
-        const doctorIndex = state.doctors.findIndex((d) => d.doctor_id === doctorId);
+        const doctorIndex = state.doctors.findIndex(
+          (d) => d.doctor_id === doctorId
+        );
 
         if (doctorIndex !== -1 && state.doctors[doctorIndex].device_ids) {
-          state.doctors[doctorIndex].device_ids = state.doctors[doctorIndex].device_ids.filter((id) => id !== deviceId);
+          state.doctors[doctorIndex].device_ids = state.doctors[
+            doctorIndex
+          ].device_ids.filter((id) => id !== deviceId);
         }
       })
       .addCase(revokeDevicePermission.rejected, handleRejected)
@@ -507,7 +603,9 @@ const adminSlice = createSlice({
       })
       .addCase(deleteDevice.fulfilled, (state, action) => {
         state.isDeleting = false;
-        state.devices = state.devices.filter((device) => device.serial_number !== action.payload.serialNumber);
+        state.devices = state.devices.filter(
+          (device) => device.serial_number !== action.payload.serialNumber
+        );
       })
       .addCase(deleteDevice.rejected, (state, action) => {
         state.isDeleting = false;
@@ -518,7 +616,9 @@ const adminSlice = createSlice({
       .addCase(activeDevice.fulfilled, (state, action) => {
         state.isLoading = false;
         const { deviceId, isActive } = action.payload;
-        const index = state.devices.findIndex((device) => device.id === deviceId);
+        const index = state.devices.findIndex(
+          (device) => device.id === deviceId
+        );
         if (index !== -1) {
           state.devices[index] = {
             ...state.devices[index],

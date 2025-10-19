@@ -1,12 +1,25 @@
 import { useState, useMemo } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
+import DeviceStatusBadge from "./DeviceStatusBadge";
 import { useDoctorPage } from "../hooks/useLocationPage";
-import { useDispatch, useSelector } from "react-redux";
-import { deleteDevice, activeDevice, fetchAllDevices } from "../redux/slices/adminSlice";
+import { deleteDevice, activeDevice } from "../redux/slices/adminSlice";
 import { toast } from "react-toastify";
 
-export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, deviceId, doctorIds }) {
+export default function Device({
+  isToggled,
+  name,
+  doctorUsing,
+  deviceSN,
+  usage,
+  deviceId,
+  doctorIds,
+  isOnline = false,
+  isRunning = false,
+  busyReportId = null,
+  remainingSeconds = null,
+}) {
   const dispatch = useDispatch();
   const isDoctorPage = useDoctorPage();
   const { doctors } = useSelector((state) => state.admin);
@@ -26,7 +39,6 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
     try {
       await dispatch(deleteDevice(deviceSN)).unwrap();
       setDeleteDeviceModal(false);
-      toast.success(`${name} deleted successfully!`);
     } catch (err) {
       toast.error(`Failed to delete ${name}`);
     }
@@ -41,10 +53,10 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
           isActive: !isToggled,
         })
       ).unwrap();
-
-      toast.success(`${name} ${!isToggled ? "activated" : "deactivated"} successfully!`);
     } catch (err) {
-      toast.error(`Failed to ${!isToggled ? "activate" : "deactivate"} ${name}`);
+      toast.error(
+        `Failed to ${!isToggled ? "activate" : "deactivate"} ${name}`
+      );
     } finally {
       setIsTogglingDevice(false);
     }
@@ -52,14 +64,26 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
 
   return (
     <div
-      className={`grid grid-cols-12 gap-4 items-center rounded-lg p-4 my-2 ${
+      className={`grid grid-cols-12 gap-4 items-center rounded-lg p-4 my-2 transition-all ${
         isDoctorPage ? "bg-gray-100" : "bg-white"
-      }`}>
+      } ${isRunning ? "ring-2 ring-blue-400 bg-blue-50" : ""} ${
+        !isOnline && isToggled ? "opacity-70" : ""
+      }`}
+    >
       {/* Delete Device Modal */}
-      <Modal open={deleteDeviceModal} onClose={() => setDeleteDeviceModal(false)}>
+      <Modal
+        open={deleteDeviceModal}
+        onClose={() => setDeleteDeviceModal(false)}
+      >
         <div className="w-full flex flex-col gap-6 items-center">
           <div className="border-3 p-4 rounded-full">
-            <svg width="84" height="84" viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg
+              width="84"
+              height="84"
+              viewBox="0 0 84 84"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
               <path
                 d="M73.7451 18.305C68.1101 17.745 62.4751 17.325 56.8051 17.01V16.975L56.0351 12.425C55.5101 9.205 54.7401 4.375 46.5501 4.375H37.3801C29.2251 4.375 28.4551 8.995 27.8951 12.39L27.1601 16.87C23.9051 17.08 20.6501 17.29 17.3951 17.605L10.2551 18.305C8.78506 18.445 7.73506 19.74 7.87506 21.175C8.01506 22.61 9.27506 23.66 10.7451 23.52L17.8851 22.82C36.2251 21 54.7051 21.7 73.2551 23.555C73.3601 23.555 73.4301 23.555 73.5351 23.555C74.8651 23.555 76.0201 22.54 76.1601 21.175C76.2651 19.74 75.2151 18.445 73.7451 18.305Z"
                 fill="#121212"
@@ -84,14 +108,24 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
             </svg>
           </div>
           <div>
-            <h5 className="font-semibold text-lg">You Want To Delete "{name}"</h5>
+            <h5 className="font-semibold text-lg">
+              You Want To Delete "{name}"
+            </h5>
             <p className="font-light text-sm">Are you sure?</p>
           </div>
           <div className="flex gap-4">
-            <Button varient="outline" onClick={() => setDeleteDeviceModal(false)} className="!px-2 !py-1.5">
+            <Button
+              varient="outline"
+              onClick={() => setDeleteDeviceModal(false)}
+              className="!px-2 !py-1.5"
+            >
               Cancel
             </Button>
-            <Button varient="primary" className="bg-red-500 text-white" onClick={handleDeviceDelete}>
+            <Button
+              varient="primary"
+              className="bg-red-500 text-white"
+              onClick={handleDeviceDelete}
+            >
               Delete
             </Button>
           </div>
@@ -99,16 +133,27 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
       </Modal>
 
       {/* Device Doctor Usage Modal */}
-      <Modal open={doctorDeviceUsage} onClose={() => setDoctorDeviceUsage(false)} title={"Doctors Using This Device"}>
+      <Modal
+        open={doctorDeviceUsage}
+        onClose={() => setDoctorDeviceUsage(false)}
+        title={"Doctors Using This Device"}
+      >
         <div className="space-y-3">
           {doctorUsingDevice.length > 0 ? (
             doctorUsingDevice.map((doc) => (
               <div
                 key={doc.doctor_id}
-                className="flex items-center justify-between py-3 px-4 w-full bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                className="flex items-center justify-between py-3 px-4 w-full bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              >
                 <div className="flex items-center gap-3 flex-1">
                   <div className="flex-shrink-0">
-                    <svg width="24" height="24" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 30 31"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
                       <path
                         opacity="0.4"
                         d="M15 2.5625C11.4875 2.5625 8.625 5.425 8.625 8.9375C8.625 12.3875 11.3125 15.1875 14.8375 15.2625C14.9375 15.25 15.0375 15.25 15.1125 15.2625C15.1375 15.2625 15.15 15.2625 15.175 15.2625C15.1875 15.2625 15.1875 15.2625 15.2 15.2625C18.6625 15.1875 21.35 12.3875 21.375 8.9375C21.375 5.425 18.5125 2.5625 15 2.5625Z"
@@ -121,21 +166,34 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
                     </svg>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800 truncate">{doc.name}</p>
-                    {doc.email && <p className="text-xs text-gray-500 truncate">{doc.email}</p>}
+                    <p className="text-sm font-medium text-gray-800 truncate">
+                      {doc.name}
+                    </p>
+                    {doc.email && (
+                      <p className="text-xs text-gray-500 truncate">
+                        {doc.email}
+                      </p>
+                    )}
                   </div>
                 </div>
 
                 {/* Usage indicator - only show if usage data exists */}
                 {doc.usage !== undefined && doc.usage !== null && (
                   <div className="flex flex-col items-end ml-4">
-                    <span className="text-sm font-medium text-gray-700">{doc.usage}%</span>
+                    <span className="text-sm font-medium text-gray-700">
+                      {doc.usage}%
+                    </span>
                     <div className="w-16 h-2 bg-gray-300 rounded-full mt-1">
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${
-                          doc.usage > 80 ? "bg-red-500" : doc.usage > 60 ? "bg-yellow-500" : "bg-green-500"
+                          doc.usage > 80
+                            ? "bg-red-500"
+                            : doc.usage > 60
+                            ? "bg-yellow-500"
+                            : "bg-green-500"
                         }`}
-                        style={{ width: `${Math.min(doc.usage, 100)}%` }}></div>
+                        style={{ width: `${Math.min(doc.usage, 100)}%` }}
+                      ></div>
                     </div>
                   </div>
                 )}
@@ -149,7 +207,8 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
                 viewBox="0 0 30 31"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="mb-3 opacity-50">
+                className="mb-3 opacity-50"
+              >
                 <path
                   opacity="0.4"
                   d="M15 2.5625C11.4875 2.5625 8.625 5.425 8.625 8.9375C8.625 12.3875 11.3125 15.1875 14.8375 15.2625C14.9375 15.25 15.0375 15.25 15.1125 15.2625C15.1375 15.2625 15.15 15.2625 15.175 15.2625C15.1875 15.2625 15.1875 15.2625 15.2 15.2625C18.6625 15.1875 21.35 12.3875 21.375 8.9375C21.375 5.425 18.5125 2.5625 15 2.5625Z"
@@ -170,7 +229,13 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
       {!isDoctorPage && (
         <div className="col-span-1 flex justify-center">
           <Button className="p-1" onClick={() => setDeleteDeviceModal(true)}>
-            <svg width="24" height="24" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 30 31"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
               <path
                 d="M26.3376 7.0375C24.3251 6.8375 22.3126 6.6875 20.2876 6.575V6.5625L20.0126 4.9375C19.8251 3.7875 19.5501 2.0625 16.6251 2.0625H13.3501C10.4376 2.0625 10.1626 3.7125 9.96257 4.925L9.70008 6.525C8.53757 6.6 7.37507 6.675 6.21257 6.7875L3.66257 7.0375C3.13757 7.0875 2.76257 7.55 2.81257 8.0625C2.86257 8.575 3.31257 8.95 3.83757 8.9L6.38758 8.65C12.9376 8 19.5376 8.25 26.1626 8.9125C26.2001 8.9125 26.2251 8.9125 26.2626 8.9125C26.7376 8.9125 27.1501 8.55 27.2001 8.0625C27.2376 7.55 26.8626 7.0875 26.3376 7.0375Z"
                 fill="#121212"
@@ -197,10 +262,16 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
         </div>
       )}
 
-      {/* Device Icon and Name */}
-      <div className="col-span-4 flex items-center gap-3">
+      {/* Device Icon, Name, and Serial Number - 3 columns */}
+      <div className="col-span-3 md:col-span-2 flex items-center gap-3">
         <div className="flex-shrink-0">
-          <svg width="32" height="32" viewBox="0 0 45 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 45 45"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
             <path
               opacity="0.4"
               d="M31.5 3.75H11.6438C7.2938 3.75 3.7688 7.275 3.7688 11.6063V23.1938V23.55C3.7688 27.9 7.2938 31.4063 11.625 31.4063H18.375C19.4063 31.4063 20.25 32.25 20.25 33.2813V34.8188C20.25 35.85 19.4063 36.6938 18.375 36.6938H14.1563C13.425 36.6938 12.825 37.2938 12.825 38.025C12.825 38.7563 13.425 39.3563 14.1563 39.3563H29.025C29.7563 39.3563 30.3563 38.7563 30.3563 38.025C30.3563 37.2938 29.7563 36.6938 29.025 36.6938H24.8063C23.775 36.6938 22.9313 35.85 22.9313 34.8188V33.2813C22.9313 32.25 23.775 31.4063 24.8063 31.4063H31.5C35.85 31.4063 39.3563 27.8813 39.3563 23.55V23.1938V11.6063C39.3563 7.275 35.8313 3.75 31.5 3.75Z"
@@ -217,18 +288,39 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
             />
           </svg>
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h3 className="text-sm font-medium text-gray-800 truncate">{name}</h3>
+          <p className="text-xs text-gray-500 font-mono truncate mt-0.5">
+            {deviceSN}
+          </p>
         </div>
       </div>
 
-      {/* Doctor Using - (conditional) */}
+      {/* Status Badges - 3 columns */}
+      <div className="col-span-3 md:col-span-2 flex justify-center">
+        <DeviceStatusBadge
+          isOnline={isOnline}
+          isRunning={isRunning}
+          isActive={isToggled}
+          remainingSeconds={remainingSeconds}
+          compact={false}
+        />
+      </div>
+
+      {/* Doctor Using - 2 columns */}
       {!isDoctorPage ? (
         <div className="col-span-2 flex justify-center">
           <button
             className="flex items-center gap-2 bg-gray-200 rounded-md px-3 py-1.5 cursor-pointer hover:bg-gray-300 transition-colors"
-            onClick={() => setDoctorDeviceUsage(true)}>
-            <svg width="18" height="18" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            onClick={() => setDoctorDeviceUsage(true)}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 25 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
               <path
                 opacity="0.4"
                 d="M12.25 2C9.63 2 7.5 4.13 7.5 6.75C7.5 9.32 9.51 11.4 12.13 11.49C12.21 11.48 12.29 11.48 12.35 11.49C12.37 11.49 12.38 11.49 12.4 11.49C12.41 11.49 12.41 11.49 12.42 11.49C14.98 11.4 16.99 9.32 17 6.75C17 4.13 14.87 2 12.25 2Z"
@@ -239,35 +331,52 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
                 fill="#171717"
               />
             </svg>
-            <span className="text-sm font-medium text-gray-700">{doctorUsingDevice.length}</span>
+            <span className="text-sm font-medium text-gray-700">
+              {doctorUsingDevice.length}
+            </span>
           </button>
         </div>
       ) : (
         <div className="col-span-2"></div>
       )}
 
-      {/* Device ID */}
-      <div className="col-span-2 text-center">
-        <p className="text-xs font-mono text-gray-600 px-2 py-1 rounded truncate">{deviceSN}</p>
-      </div>
+      {/* Busy Report ID - 2 columns */}
+      {!isDoctorPage && (
+        <div className="col-span-2 flex justify-center">
+          {busyReportId ? (
+            <div className="bg-blue-50 border border-blue-300 rounded px-2 py-1">
+              <p className="text-xs text-blue-700 font-medium">
+                Report #{busyReportId}
+              </p>
+            </div>
+          ) : (
+            <span className="text-xs text-gray-400">—</span>
+          )}
+        </div>
+      )}
 
-      {/* Device Usage - (conditional) */}
+      {/* Device Usage - 2 columns */}
       {!isDoctorPage ? (
         <div className="col-span-2 flex flex-col items-center">
           <span className="text-sm font-medium text-gray-700">{usage}%</span>
           <div className="w-12 h-1 bg-gray-400 rounded-full mt-1">
             <div
               className={`h-full rounded-full transition-all duration-300 ${
-                usage > 80 ? "bg-red-500" : usage > 60 ? "bg-yellow-500" : "bg-green-500"
+                usage > 80
+                  ? "bg-red-500"
+                  : usage > 60
+                  ? "bg-yellow-500"
+                  : "bg-green-500"
               }`}
-              style={{ width: `${usage}%` }}></div>
+              style={{ width: `${usage}%` }}
+            ></div>
           </div>
         </div>
       ) : (
         <div className="col-span-2"></div>
       )}
 
-      {/* Toggle Button */}
+      {/* Toggle Button - 1 column */}
       <div className="col-span-1 flex justify-center">
         <button
           onClick={handleToggleDevice}
@@ -276,10 +385,19 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
             isToggled ? "text-gray-800" : "text-gray-400"
           } ${isTogglingDevice ? "opacity-50 cursor-not-allowed" : ""}`}
           aria-label={`Toggle device ${isToggled ? "off" : "on"}`}
-          title={`Turn device ${isToggled ? "off" : "on"}`}>
+          title={`Turn device ${isToggled ? "off" : "on"}`}
+        >
           {isTogglingDevice ? (
             <svg className="animate-spin h-7 w-7" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+              <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="4"
+                fill="none"
+              />
               <path
                 className="opacity-75"
                 fill="currentColor"
@@ -293,7 +411,8 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
               viewBox="0 0 30 31"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="transition-colors duration-300">
+              className="transition-colors duration-300"
+            >
               <path
                 d="M17.325 5.3252H12.675C7.0625 5.3252 2.5 9.8877 2.5 15.5002C2.5 21.1127 7.0625 25.6752 12.675 25.6752H17.325C22.9375 25.6752 27.5 21.1127 27.5 15.5002C27.5 9.8877 22.9375 5.3252 17.325 5.3252ZM17.325 21.0252C14.275 21.0252 11.8 18.5502 11.8 15.5002C11.8 12.4502 14.275 9.9752 17.325 9.9752C20.375 9.9752 22.85 12.4502 22.85 15.5002C22.85 18.5502 20.375 21.0252 17.325 21.0252Z"
                 fill="currentColor"
@@ -306,7 +425,8 @@ export default function Device({ isToggled, name, doctorUsing, deviceSN, usage, 
               viewBox="0 0 30 31"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="transition-colors duration-300">
+              className="transition-colors duration-300"
+            >
               <path
                 d="M12.5 5.5H17.5C23.025 5.5 27.5 9.975 27.5 15.5C27.5 21.025 23.025 25.5 17.5 25.5H12.5C6.975 25.5 2.5 21.025 2.5 15.5C2.5 9.975 6.975 5.5 12.5 5.5Z"
                 stroke="currentColor"

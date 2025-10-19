@@ -7,7 +7,6 @@ export default function DeviceTitle() {
     <div className="w-full grid grid-cols-12 items-center gap-4 my-2 opacity-60 px-4 rounded-lg text-black text-xs font-medium uppercase tracking-wide">
       {/* Delete Action space - 1 column */}
       <div className="col-span-1 text-center">
-        <p>Action</p>
       </div>
 
       {/* Device Name & Icon - 4 columns */}
@@ -22,18 +21,19 @@ export default function DeviceTitle() {
           <p>Doctors Using</p>
         </div>
       ) : (
-        <div className="col-span-2"></div>
+        <div className="col-span-2">
+        </div>
       )}
 
       {/* Serial Number - 2 columns */}
       <div className="col-span-2 text-center">
-        <p>Serial Number</p>
+        <p>Reports</p>
       </div>
 
       {/* Usage - 2 columns (conditional) */}
       {!isDoctorPage ? (
         <div className="col-span-2 flex justify-center">
-          <p>Usage %</p>
+          <p>Usage</p>
         </div>
       ) : (
         <div className="col-span-2"></div>

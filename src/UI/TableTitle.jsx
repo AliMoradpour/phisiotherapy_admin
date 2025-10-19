@@ -36,7 +36,11 @@ export default function TableTitle() {
           )}
 
           {/* Usage - 2 columns (4 when not on doctors page) */}
-          <div className={`${isDoctorPage ? "col-span-2" : "col-span-4"} flex justify-center`}>
+          <div
+            className={`${
+              isDoctorPage ? "col-span-2" : "col-span-4"
+            } flex justify-center`}
+          >
             <p>Usage %</p>
           </div>
         </>

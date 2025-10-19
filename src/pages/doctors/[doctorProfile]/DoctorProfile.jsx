@@ -9,6 +9,7 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { toast } from "react-toastify";
 import fixProfilePhoto from "../../../utils/fixProfilePhoto";
+import SkeletonLoader from "../../../UI/SkeletonLoader";
 
 
 // --- Validation schema ---
@@ -64,7 +65,7 @@ export default function DoctorProfile() {
 
       setPreviewUrl(fixedProfilePhoto);
       setSelectedFile(null);
-      setErrorMessage(""); // Clear any previous API errors on successful data load
+      setErrorMessage("");
     }
   }, [singleDoctor, reset]);
 
@@ -153,7 +154,7 @@ export default function DoctorProfile() {
     }
   };
 
-  if (isLoading) return <p>Loading doctor...</p>;
+  if (isLoading) return <SkeletonLoader variant="profile" className="mx-8" count={1}/>;
 
   // Use the local errorMessage state, or the error from the Redux state
   const displayError = errorMessage || (error ? error : null);
