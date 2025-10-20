@@ -155,34 +155,34 @@ export default function PatientInfo() {
     return (
       <section className="mx-4 sm:mx-6 lg:mx-8">
         {/* Edit Button Skeleton */}
-        <div className="flex justify-end mb-8 sm:mb-12 lg:mb-16">
-          <div className="animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%] h-10 w-32 rounded-lg" />
+        <div className="flex justify-end mb-4">
+          <div className="animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%] h-8 w-24 rounded-lg" />
         </div>
 
         {/* Profile Skeleton */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
             {/* Avatar Skeleton */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 xl:w-40 xl:h-40 rounded-full flex-shrink-0 mx-auto sm:mx-0 animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
+            <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-full flex-shrink-0 mx-auto sm:mx-0 animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
 
             {/* Details Skeleton */}
-            <div className="space-y-3 w-full sm:w-auto text-center sm:text-left">
+            <div className="space-y-2 w-full sm:w-auto text-center sm:text-left">
               {/* Name Skeleton */}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 justify-center sm:justify-start">
-                <div className="w-5 h-5 rounded-full mx-auto sm:mx-0 animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
-                <div className="h-8 w-64 rounded animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
+              <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 justify-center sm:justify-start">
+                <div className="w-4 h-4 rounded-full mx-auto sm:mx-0 animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
+                <div className="h-6 w-48 rounded animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
               </div>
 
               {/* Birth Date Skeleton */}
-              <div className="flex items-center gap-2 justify-center sm:justify-start">
-                <div className="w-7 h-7 rounded-full animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
-                <div className="h-4 w-32 rounded animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
+              <div className="flex items-center gap-1.5 justify-center sm:justify-start">
+                <div className="w-5 h-5 rounded-full animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
+                <div className="h-3.5 w-24 rounded animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
               </div>
 
               {/* Doctor Name Skeleton */}
-              <div className="flex items-center gap-2 justify-center sm:justify-start">
-                <div className="w-7 h-7 rounded-full animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
-                <div className="h-4 w-40 rounded animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
+              <div className="flex items-center gap-1.5 justify-center sm:justify-start">
+                <div className="w-5 h-5 rounded-full animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
+                <div className="h-3.5 w-32 rounded animate-pulse bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 bg-[length:200%_100%]" />
               </div>
             </div>
           </div>
@@ -200,13 +200,13 @@ export default function PatientInfo() {
   return (
     <section className="mx-4 sm:mx-6 lg:mx-8">
       {/* Edit Patient Button */}
-      <div className="flex justify-end mb-8 sm:mb-12 lg:mb-16">
+      <div className="flex justify-end mb-4">
         <Button
           varient="primary"
-          className="inline-flex items-center justify-center gap-2 text-sm sm:text-base"
+          className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm px-3 py-1.5"
           onClick={openEditModal}
           disabled={isLoading}>
-          <Edit className="w-4 h-4 sm:w-5 sm:h-5" />
+          <Edit className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           <span className="hidden sm:inline">Edit Patient</span>
           <span className="sm:hidden">Edit</span>
         </Button>
@@ -214,10 +214,10 @@ export default function PatientInfo() {
 
       {/* Edit Modal */}
       <Modal open={isEditing} onClose={handleCancel} title="Edit Patient" size="lg">
-        <form onSubmit={handleSubmit(onSubmit)} className="p-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="p-4">
           {/* Profile Image Section */}
-          <div className="flex justify-center mb-6">
-            <div className="relative w-32 h-32 rounded-full border-2 border-gray-300 overflow-hidden group">
+          <div className="flex justify-center mb-4">
+            <div className="relative w-24 h-24 rounded-full border-2 border-gray-300 overflow-hidden group">
               <img
                 src={imagePreview || DEFAULT_AVATAR}
                 alt="Patient preview"
@@ -231,13 +231,13 @@ export default function PatientInfo() {
                   className="absolute inset-0 opacity-0 cursor-pointer"
                   disabled={isSubmitting}
                 />
-                <Camera className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                <Camera className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
               </div>
             </div>
           </div>
 
           {/* Form Fields */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
             <TextInput
               label="First Name"
               name="name"
@@ -315,20 +315,20 @@ export default function PatientInfo() {
           </div>
 
           {/* Modal Footer */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
+          <div className="flex justify-end gap-2 pt-3 border-t">
             <Button
               type="button"
               varient="secondary"
               onClick={handleCancel}
               disabled={isSubmitting}
-              className="px-6">
+              className="px-4 text-sm">
               Cancel
             </Button>
             <Button
               type="submit"
               varient="primary"
               disabled={isSubmitting}
-              className="px-6 inline-flex items-center gap-2 min-w-[120px] justify-center">
+              className="px-4 text-sm inline-flex items-center gap-1.5 min-w-[100px] justify-center">
               {isSubmitting ? (
                 <>
                   <LoadingSpinner variant="spinner" size="xs" color="white" />
@@ -336,7 +336,7 @@ export default function PatientInfo() {
                 </>
               ) : (
                 <>
-                  <Check className="w-4 h-4" />
+                  <Check className="w-3.5 h-3.5" />
                   <span>Save Changes</span>
                 </>
               )}
@@ -346,11 +346,11 @@ export default function PatientInfo() {
       </Modal>
 
       {/* Main Content - View Mode */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-8">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         {/* Patient Info Section */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
           {/* Profile Image */}
-          <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 xl:w-40 xl:h-40 rounded-full border-2 border-gray-300 overflow-hidden flex-shrink-0 mx-auto sm:mx-0 shadow-md">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-full border-2 border-gray-300 overflow-hidden flex-shrink-0 mx-auto sm:mx-0 shadow-md">
             <img
               src={getImageUrl(patient.profile_image)}
               alt={`${patient.name} ${patient.lastname}`}
@@ -359,36 +359,36 @@ export default function PatientInfo() {
           </div>
 
           {/* Patient Details */}
-          <div className="space-y-2 sm:space-y-3 text-center sm:text-left w-full sm:w-auto">
+          <div className="space-y-1.5 text-center sm:text-left w-full sm:w-auto">
             {/* Name and Gender */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 justify-center sm:justify-start">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 justify-center sm:justify-start">
               <span
-                className={`block rounded-full w-4 h-4 sm:w-5 sm:h-5 mx-auto sm:mx-0 flex-shrink-0 ${
+                className={`block rounded-full w-3.5 h-3.5 sm:w-4 sm:h-4 mx-auto sm:mx-0 flex-shrink-0 ${
                   patient.gender.toLowerCase() === "male" ? "bg-blue-400" : "bg-pink-400"
                 }`}
                 aria-label={patient.gender}
               />
-              <h2 className="font-bold text-xl sm:text-2xl lg:text-3xl break-words">
+              <h2 className="font-bold text-lg sm:text-xl lg:text-2xl break-words">
                 {patient.name} {patient.lastname}
               </h2>
             </div>
 
             {/* Birth Date */}
-            <div className="flex items-center gap-2 justify-center sm:justify-start">
-              <div className="bg-black inline-flex p-1.5 rounded-full flex-shrink-0">
-                <Cake className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+            <div className="flex items-center gap-1.5 justify-center sm:justify-start">
+              <div className="bg-black inline-flex p-1 rounded-full flex-shrink-0">
+                <Cake className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
               </div>
-              <p className="text-sm sm:text-base text-gray-700" title="Date of Birth">
+              <p className="text-xs sm:text-sm text-gray-700" title="Date of Birth">
                 {patient.date_of_birth}
               </p>
             </div>
 
             {/* Doctor Name */}
-            <div className="flex items-center gap-2 justify-center sm:justify-start">
-              <div className="bg-black inline-flex p-1.5 rounded-full flex-shrink-0">
-                <Stethoscope className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+            <div className="flex items-center gap-1.5 justify-center sm:justify-start">
+              <div className="bg-black inline-flex p-1 rounded-full flex-shrink-0">
+                <Stethoscope className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
               </div>
-              <p className="text-sm sm:text-base text-gray-700 break-words" title="Assigned Doctor">
+              <p className="text-xs sm:text-sm text-gray-700 break-words" title="Assigned Doctor">
                 Dr. {patient.doctor_name}
               </p>
             </div>

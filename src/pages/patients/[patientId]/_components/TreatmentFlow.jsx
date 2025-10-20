@@ -38,26 +38,26 @@ const newCaseSchema = yup.object({
 function DeleteConfirmationModal({ isOpen, onClose, onConfirm, isDeleting, caseTitle }) {
   return (
     <Modal open={isOpen} onClose={onClose} title="Confirm Deletion" size="lg">
-      <div className="space-y-4">
-        <div className="flex items-start space-x-3 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+      <div className="space-y-3">
+        <div className="flex items-start space-x-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-semibold text-red-800">Warning: This action cannot be undone</p>
-            <p className="text-sm text-red-700 mt-1">
+            <p className="text-xs font-semibold text-red-800">Warning: This action cannot be undone</p>
+            <p className="text-xs text-red-700 mt-0.5">
               Deleting this case will permanently remove all associated reports and data.
             </p>
           </div>
         </div>
 
         {caseTitle && (
-          <div className="p-3 bg-gray-50 rounded border border-gray-200">
-            <p className="text-sm text-gray-600">You are about to delete:</p>
-            <p className="text-sm font-semibold text-gray-900 mt-1">{caseTitle}</p>
+          <div className="p-2 bg-gray-50 rounded border border-gray-200">
+            <p className="text-xs text-gray-600">You are about to delete:</p>
+            <p className="text-xs font-semibold text-gray-900 mt-0.5">{caseTitle}</p>
           </div>
         )}
 
-        <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" varient="secondary" onClick={onClose} disabled={isDeleting} className="px-6">
+        <div className="flex justify-end gap-2 pt-2">
+          <Button type="button" varient="secondary" onClick={onClose} disabled={isDeleting} className="px-4 text-sm">
             Cancel
           </Button>
 
@@ -66,15 +66,15 @@ function DeleteConfirmationModal({ isOpen, onClose, onConfirm, isDeleting, caseT
             varient="primary"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="px-6 bg-red-600 hover:bg-red-700">
+            className="px-4 text-sm bg-red-600 hover:bg-red-700">
             {isDeleting ? (
               <div className="flex items-center">
-                <Loader2 size={16} className="mr-2 animate-spin" />
+                <Loader2 size={14} className="mr-1.5 animate-spin" />
                 Deleting...
               </div>
             ) : (
               <div className="flex items-center">
-                <Trash2 size={16} className="mr-2" />
+                <Trash2 size={14} className="mr-1.5" />
                 Delete Case
               </div>
             )}
@@ -138,7 +138,6 @@ function CasesList() {
       if (createCase.fulfilled.match(result)) {
         reset();
         setIsNewCaseModalOpen(false);
-        // Refresh the cases list to get complete data from backend
         dispatch(fetchCases(Number(patientId)));
       } else {
         toast.error(result.payload || "Failed to create case");
@@ -225,37 +224,37 @@ function CasesList() {
   const hasCases = cases && cases.length > 0;
 
   return (
-    <div className="bg-white p-4 sm:p-6 rounded-lg mt-8">
-      <div className="flex justify-between items-center mb-6 border-b pb-4">
-        <h2 className="text-2xl font-bold text-gray-800">Patient Cases</h2>
+    <div className="bg-white p-3 sm:p-4 rounded-lg mt-6">
+      <div className="flex justify-between items-center mb-4 border-b pb-3">
+        <h2 className="text-lg sm:text-xl font-bold text-gray-800">Patient Cases</h2>
         <Button
           varient="primary"
-          className="flex items-center text-sm"
+          className="flex items-center text-xs px-3 py-1.5"
           onClick={() => {
             reset();
             setIsNewCaseModalOpen(true);
           }}
           disabled={isLoading}>
-          <Plus size={16} className="mr-1" /> Create New Case
+          <Plus size={14} className="mr-1" /> Create New Case
         </Button>
       </div>
       {/* Loading State */}
       {isLoading && (
-        <div className="flex justify-center items-center py-10">
-          <Loader2 className="w-8 h-8 animate-spin text-teal-500" />
-          <p className="ml-2 text-gray-600">Loading cases...</p>
+        <div className="flex justify-center items-center py-6">
+          <Loader2 className="w-6 h-6 animate-spin text-teal-500" />
+          <p className="ml-2 text-sm text-gray-600">Loading cases...</p>
         </div>
       )}
 
       {!isLoading && status === "failed" && error && (
-        <div className="flex items-start justify-center p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
-          <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-1 mr-2" />
+        <div className="flex items-start justify-center p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg">
+          <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5 mr-2" />
           <div>
-            <p className="text-sm font-medium">Error loading cases. Please check your connection and try again.</p>
-            <p className="text-xs font-mono bg-red-100 p-2 rounded mt-2 break-words">
+            <p className="text-xs font-medium">Error loading cases. Please check your connection and try again.</p>
+            <p className="text-xs font-mono bg-red-100 p-1.5 rounded mt-1.5 break-words">
               {typeof error === "object" ? JSON.stringify(error) : error}
             </p>
-            <Button varient="primary" className="mt-3 text-xs" onClick={() => dispatch(fetchCases(Number(patientId)))}>
+            <Button varient="primary" className="mt-2 text-xs px-3 py-1" onClick={() => dispatch(fetchCases(Number(patientId)))}>
               Retry
             </Button>
           </div>
@@ -264,61 +263,61 @@ function CasesList() {
 
       {/* No Data State */}
       {!isLoading && status === "succeeded" && !hasCases && (
-        <div className="text-center py-10 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
-          <FolderOpen className="w-10 h-10 mx-auto mb-3" />
+        <div className="text-center py-6 text-sm text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
+          <FolderOpen className="w-8 h-8 mx-auto mb-2" />
           <p>This patient has no cases. Create a new case to start the treatment process.</p>
         </div>
       )}
       {/* List Cases */}
       {!isLoading && status === "succeeded" && hasCases && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {cases.map((caseItem) => (
             <div
               key={caseItem.case_id}
-              className="bg-gray-50 p-4 rounded-xl border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center">
-              <div className="flex-1 min-w-0 mb-3 md:mb-0">
+              className="bg-gray-50 p-3 rounded-lg border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center">
+              <div className="flex-1 min-w-0 mb-2 md:mb-0">
                 <p
-                  className="font-semibold text-lg text-black truncate cursor-pointer"
+                  className="font-semibold text-base text-black truncate cursor-pointer"
                   onClick={() => handleOpenCaseModal(caseItem.case_id)}>
                   {caseItem.case_title}
                 </p>
 
                 <span
-                  className={`text-xs font-medium px-2 py-1 rounded-full border mt-1 inline-block ${getStatusClasses(
+                  className={`text-xs font-medium px-1.5 py-0.5 rounded-full border mt-1 inline-block ${getStatusClasses(
                     caseItem.case_status
                   )}`}>
                   Status: {getStatusDisplay(caseItem.case_status)}
                 </span>
-                <p className="text-sm text-gray-500 mt-1">Reports: {caseItem.reports?.length || 0}</p>
+                <p className="text-xs text-gray-500 mt-0.5">Reports: {caseItem.reports?.length || 0}</p>
               </div>
 
-              <div className="flex flex-wrap gap-2 md:ml-4">
+              <div className="flex flex-wrap gap-1.5 md:ml-3">
                 <Button
                   varient="outline"
-                  className="flex items-center justify-center text-xs px-3 py-1.5"
+                  className="flex items-center justify-center text-xs px-2.5 py-1"
                   onClick={() => handleOpenCaseModal(caseItem.case_id)}>
-                  <FolderOpen size={14} className="mr-1" /> View Reports
+                  <FolderOpen size={12} className="mr-1" /> View Reports
                 </Button>
 
                 <Button
                   varient="primary"
-                  className="flex items-center justify-center text-xs px-3 py-1.5 bg-yellow-500 hover:bg-yellow-600"
+                  className="flex items-center justify-center text-xs px-2.5 py-1 bg-yellow-500 hover:bg-yellow-600"
                   onClick={() => handleUpdateStatus(caseItem)}
                   disabled={isUpdatingStatus === caseItem.case_id}>
                   {isUpdatingStatus === caseItem.case_id ? (
-                    <Loader2 size={14} className="mr-1 animate-spin" />
+                    <Loader2 size={12} className="mr-1 animate-spin" />
                   ) : (
-                    <CheckSquare size={14} className="mr-1" />
+                    <CheckSquare size={12} className="mr-1" />
                   )}
-                  {caseItem.case_status?.toLowerCase() === "active" ? "Close Case" : "Reopen Case"}
+                  {caseItem.case_status?.toLowerCase() === "active" ? "Close" : "Reopen"}
                 </Button>
 
                 <Button
                   varient="primary"
-                  className="flex items-center justify-center text-xs px-3 py-1.5 bg-red-500 hover:bg-red-600"
+                  className="flex items-center justify-center text-xs px-2.5 py-1 bg-red-500 hover:bg-red-600"
                   disabled={isDeleting}
                   onClick={() => handleOpenDeleteModal(caseItem.case_id, caseItem.case_title)}>
-                  <Trash2 size={14} className="mr-1" />
+                  <Trash2 size={12} className="mr-1" />
                   Delete
                 </Button>
               </div>
@@ -328,15 +327,15 @@ function CasesList() {
       )}
       {/* Modal for creating a new case */}
       <Modal open={isNewCaseModalOpen} onClose={() => setIsNewCaseModalOpen(false)} title="Create New Case" size="sm">
-        <form onSubmit={handleSubmit(handleCreateCase)} className="space-y-4">
+        <form onSubmit={handleSubmit(handleCreateCase)} className="space-y-3">
           <TextInput label="Case Title" name="title" register={register} error={errors.title} />
 
-          <div className="flex justify-end gap-3 pt-4">
-            <Button type="button" varient="secondary" onClick={() => setIsNewCaseModalOpen(false)} className="px-6">
+          <div className="flex justify-end gap-2 pt-3">
+            <Button type="button" varient="secondary" onClick={() => setIsNewCaseModalOpen(false)} className="px-4 text-sm">
               Cancel
             </Button>
 
-            <Button type="submit" varient="primary" disabled={isLoading} className="px-6">
+            <Button type="submit" varient="primary" disabled={isLoading} className="px-4 text-sm">
               Create
             </Button>
           </div>
