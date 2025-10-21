@@ -9,6 +9,13 @@ const initialState = {
   singleDoctor: null,
   subscription: null,
 
+  clinicPatients: [],
+  doctorDeviceUsage: null,
+  clinicPatientsLoading: false,
+  clinicPatientsError: null,
+  deviceUsageLoading: false,
+  deviceUsageError: null,
+
   // Question states
   questions: [],
   questionsLoading: false,
@@ -36,6 +43,37 @@ const initialState = {
   deleteError: null,
   isActiveDevice: null,
 };
+
+// ====================== Patient Thunks ======================
+export const fetchClinicPatients = createAsyncThunk(
+  "admin/fetchClinicPatients",
+  async (doctorName = null, { rejectWithValue }) => {
+    try {
+      const response = await api.getAllClinicPatientsApi(doctorName);
+      return response.data;
+    } catch (error) {
+      console.error("Thunk error:", error);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch clinic patients"
+      );
+    }
+  }
+);
+
+// ====================== Doctor Device Usage Thunk ======================
+export const fetchDoctorDeviceUsage = createAsyncThunk(
+  "admin/fetchDoctorDeviceUsage",
+  async (doctorId, { rejectWithValue }) => {
+    try {
+      const response = await api.getDoctorDeviceUsageApi(doctorId);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch device usage"
+      );
+    }
+  }
+);
 
 // ====================== Doctor Thunks ======================
 
@@ -277,9 +315,7 @@ export const activeDevice = createAsyncThunk(
         is_active: isActive,
       });
       toast.info(
-        `Device ${
-          isActive ? "Activated" : "Deactivated"
-        } successfully`
+        `Device ${isActive ? "Activated" : "Deactivated"} successfully`
       );
       return { ...response.data, deviceId, isActive };
     } catch (error) {
@@ -427,6 +463,12 @@ const adminSlice = createSlice({
   name: "admin",
   initialState,
   reducers: {
+    clearClinicPatientsError: (state) => {
+      state.clinicPatientsError = null;
+    },
+    clearDeviceUsageError: (state) => {
+      state.deviceUsageError = null;
+    },
     clearError: (state) => {
       state.error = null;
       state.deleteError = null;
@@ -467,6 +509,35 @@ const adminSlice = createSlice({
     };
 
     builder
+      .addCase(fetchClinicPatients.pending, (state) => {
+        state.clinicPatientsLoading = true;
+        state.clinicPatientsError = null;
+      })
+      .addCase(fetchClinicPatients.fulfilled, (state, action) => {
+        state.clinicPatientsLoading = false;
+        state.clinicPatients = action.payload;
+      })
+      .addCase(fetchClinicPatients.rejected, (state, action) => {
+        state.clinicPatientsLoading = false;
+        state.clinicPatientsError = action.payload;
+      })
+
+      // ====================== Doctor Device Usage Cases ======================
+      .addCase(fetchDoctorDeviceUsage.pending, (state) => {
+        state.deviceUsageLoading = true;
+        state.deviceUsageError = null;
+      })
+      .addCase(fetchDoctorDeviceUsage.fulfilled, (state, action) => {
+        state.deviceUsageLoading = false;
+        state.doctorDeviceUsage =
+          typeof action.payload === "string"
+            ? JSON.parse(action.payload)
+            : action.payload;
+      })
+      .addCase(fetchDoctorDeviceUsage.rejected, (state, action) => {
+        state.deviceUsageLoading = false;
+        state.deviceUsageError = action.payload;
+      })
       // ====================== Doctor Cases ======================
       .addCase(fetchAllDoctors.pending, handlePending)
       .addCase(fetchAllDoctors.fulfilled, (state, action) => {
@@ -714,6 +785,8 @@ export const {
   resetPaymentState,
   clearSubscriptionDetails,
   clearQuestionsError,
+  clearClinicPatientsError,
+  clearDeviceUsageError,
 } = adminSlice.actions;
 
 export default adminSlice.reducer;

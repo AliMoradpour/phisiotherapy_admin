@@ -5,6 +5,7 @@ export const pageTitle = {
   "/subscription": "Subscription",
   "/about-us": "About Us",
   "/setting": "Setting",
+  "/clinic/patients": "Clinic Patients",
 };
 
 export const sidebarTabs = [
@@ -14,7 +15,13 @@ export const sidebarTabs = [
       name: "Overview",
       roles: ["admin", "doctor"],
       icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <path
             d="M5.33984 2.5H7.24023C8.2462 2.50004 8.93203 2.76425 9.36719 3.2002C9.80216 3.63614 10.0642 4.32242 10.0596 5.32812V7.23047C10.0595 8.23635 9.79593 8.92282 9.35938 9.35938C8.92282 9.79593 8.23635 10.0595 7.23047 10.0596H5.33008C4.32415 10.0596 3.63781 9.79584 3.20117 9.35938C2.76461 8.92282 2.50008 8.23635 2.5 7.23047V5.33008C2.5 4.32395 2.76465 3.63769 3.20215 3.20117C3.63982 2.76464 4.32841 2.50003 5.33984 2.5Z"
             fill="currentColor"
@@ -45,10 +52,15 @@ export const sidebarTabs = [
       name: "Patients",
       roles: ["doctor"],
       icon: (
-        <svg width="24" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          width="24"
+          viewBox="0 0 28 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <path
             d="M10.6256 10.87C10.5096 10.86 10.3704 10.86 10.2428 10.87C7.48201 10.79 5.28961 8.84 5.28961 6.44C5.28961 3.99 7.58641 2 10.44 2C13.282 2 15.5904 3.99 15.5904 6.44C15.5788 8.84 13.3864 10.79 10.6256 10.87Z"
-            stroke="white"
+            stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -56,14 +68,14 @@ export const sidebarTabs = [
           <path
             opacity="0.4"
             d="M19.0356 4C21.286 4 23.0956 5.57 23.0956 7.5C23.0956 9.39 21.3556 10.93 19.1864 11C19.0936 10.99 18.9892 10.99 18.8848 11"
-            stroke="white"
+            stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
             d="M4.82562 14.56C2.01841 16.18 2.01841 18.82 4.82562 20.43C8.01562 22.27 13.2472 22.27 16.4372 20.43C19.2444 18.81 19.2444 16.17 16.4372 14.56C13.2588 12.73 8.02722 12.73 4.82562 14.56Z"
-            stroke="white"
+            stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -71,7 +83,7 @@ export const sidebarTabs = [
           <path
             opacity="0.4"
             d="M21.2744 20C22.1096 19.85 22.8984 19.56 23.548 19.13C25.3576 17.96 25.3576 16.03 23.548 14.86C22.91 14.44 22.1328 14.16 21.3092 14"
-            stroke="#121212"
+            stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -82,10 +94,38 @@ export const sidebarTabs = [
     },
     {
       id: 3,
+      name: "Clinic Patients",
+      roles: ["admin"],
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth={1.5}
+          stroke="currentColor"
+          className="size-6"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z"
+          />
+        </svg>
+      ),
+      url: "/clinic/patients",
+    },
+    {
+      id: 4,
       name: "Doctors",
       roles: ["admin"],
       icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <path
             d="M9.16 10.87C9.06 10.86 8.94 10.86 8.83 10.87C6.45 10.79 4.56 8.84 4.56 6.44C4.56 3.99 6.54 2 9 2C11.45 2 13.44 3.99 13.44 6.44C13.43 8.84 11.54 10.79 9.16 10.87Z"
             stroke="currentColor"
@@ -121,11 +161,17 @@ export const sidebarTabs = [
       url: "/doctors",
     },
     {
-      id: 4,
+      id: 5,
       name: "Devices",
       roles: ["admin", "doctor"],
       icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <path
             d="M8.25 3V4.5M4.5 8.25H3M21 8.25H19.5M4.5 12H3M21 12H19.5M4.5 15.75H3M21 15.75H19.5M8.25 19.5V21M12 3V4.5M12 19.5V21M15.75 3V4.5M15.75 19.5V21M6.75 19.5H17.25C17.8467 19.5 18.419 19.2629 18.841 18.841C19.2629 18.419 19.5 17.8467 19.5 17.25V6.75C19.5 6.15326 19.2629 5.58097 18.841 5.15901C18.419 4.73705 17.8467 4.5 17.25 4.5H6.75C6.15326 4.5 5.58097 4.73705 5.15901 5.15901C4.73705 5.58097 4.5 6.15326 4.5 6.75V17.25C4.5 17.8467 4.73705 18.419 5.15901 18.841C5.58097 19.2629 6.15326 19.5 6.75 19.5ZM7.5 7.5H16.5V16.5H7.5V7.5Z"
             stroke="currentColor"
@@ -138,23 +184,29 @@ export const sidebarTabs = [
       url: "/devices",
     },
     {
-      id: 5,
+      id: 6,
       name: "Subscription",
       roles: ["admin"],
       icon: (
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 28 28"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <path
             opacity="0.4"
             d="M24.0375 9.8069V17.6065C24.0375 18.8836 23.3533 20.0696 22.2472 20.7196L15.4738 24.6308C14.3677 25.2693 12.9994 25.2693 11.8819 24.6308L5.10853 20.7196C4.00245 20.081 3.31827 18.895 3.31827 17.6065V9.8069C3.31827 8.52977 4.00245 7.34382 5.10853 6.69385L11.8819 2.78264C12.988 2.14407 14.3563 2.14407 15.4738 2.78264L22.2472 6.69385C23.3533 7.34382 24.0375 8.51837 24.0375 9.8069Z"
-            fill="white"
+            fill="currentColor"
           />
           <path
             d="M13.6836 13.7073C15.1509 13.7073 16.3405 12.5178 16.3405 11.0504C16.3405 9.58304 15.1509 8.39355 13.6836 8.39355C12.2162 8.39355 11.0267 9.58304 11.0267 11.0504C11.0267 12.5178 12.2162 13.7073 13.6836 13.7073Z"
-            fill="white"
+            fill="currentColor"
           />
           <path
             d="M16.7396 19.021C17.6632 19.021 18.1991 17.9948 17.686 17.2308C16.9106 16.0791 15.4054 15.3037 13.6836 15.3037C11.9617 15.3037 10.4565 16.0791 9.68112 17.2308C9.16799 17.9948 9.70393 19.021 10.6276 19.021H16.7396Z"
-            fill="white"
+            fill="currentColor"
           />
         </svg>
       ),
@@ -164,11 +216,17 @@ export const sidebarTabs = [
   // Group 2: About Us
   [
     {
-      id: 6,
+      id: 7,
       name: "About us",
       roles: ["admin", "doctor"],
       icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <path
             fillRule="evenodd"
             clipRule="evenodd"
@@ -180,15 +238,21 @@ export const sidebarTabs = [
       url: "/about-us",
     },
     {
-      id: 7,
+      id: 8,
       name: "Setting",
       roles: ["doctor"],
       icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <path
             opacity="0.34"
             d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z"
-            stroke="white"
+            stroke="currentColor"
             strokeWidth="1.5"
             strokeMiterlimit="10"
             strokeLinecap="round"
@@ -196,7 +260,7 @@ export const sidebarTabs = [
           />
           <path
             d="M2 12.8801V11.1201C2 10.0801 2.85 9.22006 3.9 9.22006C5.71 9.22006 6.45 7.94006 5.54 6.37006C5.02 5.47006 5.33 4.30006 6.24 3.78006L7.97 2.79006C8.76 2.32006 9.78 2.60006 10.25 3.39006L10.36 3.58006C11.26 5.15006 12.74 5.15006 13.65 3.58006L13.76 3.39006C14.23 2.60006 15.25 2.32006 16.04 2.79006L17.77 3.78006C18.68 4.30006 18.99 5.47006 18.47 6.37006C17.56 7.94006 18.3 9.22006 20.11 9.22006C21.15 9.22006 22.01 10.0701 22.01 11.1201V12.8801C22.01 13.9201 21.16 14.7801 20.11 14.7801C18.3 14.7801 17.56 16.0601 18.47 17.6301C18.99 18.5401 18.68 19.7001 17.77 20.2201L16.04 21.2101C15.25 21.6801 14.23 21.4001 13.76 20.6101L13.65 20.4201C12.75 18.8501 11.27 18.8501 10.36 20.4201L10.25 20.6101C9.78 21.4001 8.76 21.6801 7.97 21.2101L6.24 20.2201C5.33 19.7001 5.02 18.5301 5.54 17.6301C6.45 16.0601 5.71 14.7801 3.9 14.7801C2.85 14.7801 2 13.9201 2 12.8801Z"
-            stroke="white"
+            stroke="currentColor"
             strokeWidth="1.5"
             strokeMiterlimit="10"
             strokeLinecap="round"
@@ -210,11 +274,17 @@ export const sidebarTabs = [
   // Group 3: Logout
   [
     {
-      id: 8,
+      id: 9,
       name: "logout",
       roles: ["admin", "doctor"],
       icon: (
-        <svg width="29" height="24" viewBox="0 0 29 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          width="29"
+          height="24"
+          viewBox="0 0 29 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <path
             fillRule="evenodd"
             clipRule="evenodd"
@@ -238,7 +308,13 @@ export const specialtyOptions = [
   "Psychiatry",
   "Radiology",
 ];
-export const experienceOptions = ["0-2 years", "3-5 years", "6-10 years", "11-15 years", "16+ years"];
+export const experienceOptions = [
+  "0-2 years",
+  "3-5 years",
+  "6-10 years",
+  "11-15 years",
+  "16+ years",
+];
 export const availabilityOptions = [
   "Available now",
   "Available today",

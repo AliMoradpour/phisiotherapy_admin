@@ -7,7 +7,7 @@ import Layout from "./Layout.jsx";
 import Overview from "./pages/overview/Overview.jsx";
 import Doctors from "./pages/doctors/Doctors.jsx";
 import DoctorProfile from "./pages/doctors/[doctorProfile]/DoctorProfile";
-import Devices from "./pages/Devices/Devices.jsx";
+import Devices from "./pages/devices/Devices.jsx";
 import Subscription from "./pages/subscription/Subscription.jsx";
 import AboutUs from "./pages/aboutus/AboutUs.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
@@ -21,6 +21,7 @@ import Setting from "./pages/setting/Setting.jsx";
 import PaymentResult from "./pages/subscription/_components/PaymentResult.jsx";
 import Register from "./pages/auth/Register.jsx";
 import Recovery from "./pages/auth/Recovery.jsx";
+import AdminPatients from "./components/ClinicPatients.jsx";
 
 const router = createBrowserRouter([
   {
@@ -41,6 +42,10 @@ const router = createBrowserRouter([
       { path: "/payment/result", element: <PaymentResult /> },
       { path: "about-us", element: <AboutUs /> },
       { path: "setting", element: <Setting /> },
+      {
+        path: "/clinic/patients",
+        element: <AdminPatients />,
+      },
     ],
   },
   { path: "/auth", element: <Auth /> },

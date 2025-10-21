@@ -10,6 +10,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { toast } from "react-toastify";
 import fixProfilePhoto from "../../../utils/fixProfilePhoto";
 import SkeletonLoader from "../../../UI/SkeletonLoader";
+import DeviceUsageStats from "./DeviceUsageStats";
 
 
 // --- Validation schema ---
@@ -288,6 +289,7 @@ export default function DoctorProfile() {
           )}
         </div>
       </div>
+      <DeviceUsageStats doctorId={doctorId} />
     </section>
   );
 }

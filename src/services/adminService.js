@@ -1,5 +1,26 @@
 import http from "./httpService";
 
+// ==== Patients
+export const getAllClinicPatientsApi = (doctorName = null) => {
+  const params = doctorName ? { doctor_name: doctorName } : {};
+  return http.get("/admin/patients/reports", { params }).then((response) => {
+    return response;
+  });
+};
+
+// ==== Doctor Device Usage
+export const getDoctorDeviceUsageApi = (doctorId) => {
+  return http
+    .get(`/admin/doctors/${doctorId}/device-usage`)
+    .then((response) => {
+      const data =
+        typeof response.data === "string"
+          ? JSON.parse(response.data)
+          : response.data;
+      return { ...response, data };
+    });
+};
+
 // ==== Doctors
 export const getAllDoctorsApi = () => {
   return http.get("/admin/doctors").then((data) => data);
@@ -31,7 +52,9 @@ export const grantDevicePermissionApi = (doctorId, deviceId) => {
 };
 
 export const revokeDevicePermissionApi = (doctorId, deviceId) => {
-  return http.delete(`/admin/doctors/${doctorId}/devices/${deviceId}/permission`);
+  return http.delete(
+    `/admin/doctors/${doctorId}/devices/${deviceId}/permission`
+  );
 };
 
 // ==== Questions
