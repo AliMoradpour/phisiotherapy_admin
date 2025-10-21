@@ -36,7 +36,7 @@ export const deleteCase = createAsyncThunk(
   async (caseId, { rejectWithValue }) => {
     try {
       await api.deleteCaseApi(caseId);
-      toast.success(`Case ID ${caseId} deleted!`);
+      toast.success(`Case deleted successfully!`);
       return caseId;
     } catch (error) {
       toast.error("Failed to delete case.");
@@ -50,7 +50,7 @@ export const updateCaseStatus = createAsyncThunk(
   async ({ caseId, status }, { rejectWithValue }) => {
     try {
       const { data } = await api.updateCaseStatusApi({ case_id: caseId, status });
-      toast.info("Case status updated!");
+      toast.success(`Case ${status === 'active' ? 'reopened' : 'closed'} successfully!`);
       return { caseId, status, data };
     } catch (error) {
       toast.error("Failed to update case status.");
@@ -64,7 +64,7 @@ export const createReport = createAsyncThunk(
   async ({ caseId, reportData }, { rejectWithValue }) => {
     try {
       const { data } = await api.createReportApi(caseId, reportData);
-      toast.success("Report submitted successfully. Starting device selection...");
+      toast.success("Report created successfully!");
       return { caseId, report: data };
     } catch (error) {
       let validationErrors = [];
@@ -197,9 +197,17 @@ const casesSlice = createSlice({
     cases: [],
     treatmentQuestions: [],
     executionStatus: null,
+    pendingReportData: null,
     
+    // GRANULAR LOADING STATES
     status: "idle",
     questionsStatus: "idle",
+    executionStatusLoading: false,
+    
+    // Operation-specific loading states
+    loadingCaseIds: {}, // { caseId: 'deleting' | 'updating' }
+    loadingReportIds: {}, // { reportId: 'starting' | 'cancelling' | 'completing' }
+    
     error: null,
     
     treatmentTimerEnd: null,
@@ -226,6 +234,14 @@ const casesSlice = createSlice({
       state.activeDeviceId = null;
     },
     
+    setPendingReportData: (state, action) => {
+      state.pendingReportData = action.payload;
+    },
+    
+    clearPendingReportData: (state) => {
+      state.pendingReportData = null;
+    },
+    
     setCurrentCaseId: (state, action) => {
       state.currentCaseId = action.payload;
     },
@@ -250,15 +266,22 @@ const casesSlice = createSlice({
     
     setNewReportModalOpen: (state, action) => {
       state.isNewReportModalOpen = action.payload;
+      if (!action.payload) {
+        state.pendingReportData = null;
+      }
     },
     
     setDeviceSelectModalOpen: (state, action) => {
       state.isDeviceSelectModalOpen = action.payload;
+      if (!action.payload) {
+        state.pendingReportData = null;
+      }
     },
   },
   
   extraReducers: (builder) => {
     builder
+      // ===== FETCH CASES =====
       .addCase(fetchCases.pending, (state) => {
         state.status = "loading";
         state.error = null;
@@ -273,6 +296,7 @@ const casesSlice = createSlice({
         state.error = action.payload || action.error.message;
       })
 
+      // ===== CREATE CASE =====
       .addCase(createCase.pending, (state) => {
         state.status = "loading";
       })
@@ -294,35 +318,43 @@ const casesSlice = createSlice({
         state.error = action.payload || action.error.message;
       })
 
-      .addCase(deleteCase.pending, (state) => {
-        state.status = "loading";
+      // ===== DELETE CASE =====
+      .addCase(deleteCase.pending, (state, action) => {
+        const caseId = action.meta.arg;
+        state.loadingCaseIds[caseId] = 'deleting';
       })
       .addCase(deleteCase.fulfilled, (state, action) => {
-        state.status = "succeeded";
         const deletedCaseId = action.payload;
+        delete state.loadingCaseIds[deletedCaseId];
         state.cases = state.cases.filter((c) => c.case_id !== deletedCaseId);
       })
       .addCase(deleteCase.rejected, (state, action) => {
-        state.status = "failed";
+        const caseId = action.meta.arg;
+        delete state.loadingCaseIds[caseId];
         state.error = action.payload || action.error.message;
       })
 
-      .addCase(updateCaseStatus.pending, (state) => {
-        state.status = "loading";
+      // ===== UPDATE CASE STATUS =====
+      .addCase(updateCaseStatus.pending, (state, action) => {
+        const { caseId } = action.meta.arg;
+        state.loadingCaseIds[caseId] = 'updating';
       })
       .addCase(updateCaseStatus.fulfilled, (state, action) => {
-        state.status = "succeeded";
         const { caseId, status } = action.payload;
+        delete state.loadingCaseIds[caseId];
+        
         const caseIndex = state.cases.findIndex((c) => c.case_id === caseId);
         if (caseIndex !== -1) {
           state.cases[caseIndex].case_status = status;
         }
       })
       .addCase(updateCaseStatus.rejected, (state, action) => {
-        state.status = "failed";
+        const { caseId } = action.meta.arg;
+        delete state.loadingCaseIds[caseId];
         state.error = action.payload || action.error.message;
       })
 
+      // ===== CREATE REPORT =====
       .addCase(createReport.pending, (state) => {
         state.status = "loading";
         state.error = null;
@@ -340,7 +372,8 @@ const casesSlice = createSlice({
         }
         
         state.isNewReportModalOpen = false;
-        state.isDeviceSelectModalOpen = true;
+        state.isDeviceSelectModalOpen = false;
+        state.pendingReportData = null;
         state.currentReport = report;
       })
       .addCase(createReport.rejected, (state, action) => {
@@ -348,6 +381,7 @@ const casesSlice = createSlice({
         state.error = action.payload?.message || "Failed to create report";
       })
 
+      // ===== FETCH TREATMENT QUESTIONS =====
       .addCase(fetchTreatmentQuestions.pending, (state) => {
         state.questionsStatus = "loading";
       })
@@ -360,21 +394,28 @@ const casesSlice = createSlice({
         state.treatmentQuestions = [];
       })
 
+      // ===== CHECK EXECUTION STATUS =====
       .addCase(checkExecutionStatus.pending, (state) => {
-        state.executionStatus = null;
+        state.executionStatusLoading = true;
       })
       .addCase(checkExecutionStatus.fulfilled, (state, action) => {
+        state.executionStatusLoading = false;
         state.executionStatus = action.payload;
       })
       .addCase(checkExecutionStatus.rejected, (state, action) => {
+        state.executionStatusLoading = false;
         state.executionStatus = null;
       })
 
-      .addCase(startTreatmentProcess.pending, (state) => {
-        state.status = "loading";
+      // ===== START TREATMENT PROCESS =====
+      .addCase(startTreatmentProcess.pending, (state, action) => {
+        const { reportId } = action.meta.arg;
+        state.loadingReportIds[reportId] = 'starting';
       })
       .addCase(startTreatmentProcess.fulfilled, (state, action) => {
-        state.status = "succeeded";
+        const reportId = action.payload.reportId;
+        delete state.loadingReportIds[reportId];
+        
         state.treatmentTimerEnd = action.payload.timerEnd;
         state.activeReportId = action.payload.reportId;
         state.activePatientName = action.payload.patientName;
@@ -383,15 +424,20 @@ const casesSlice = createSlice({
         state.isDeviceSelectModalOpen = false;
       })
       .addCase(startTreatmentProcess.rejected, (state, action) => {
-        state.status = "failed";
+        const { reportId } = action.meta.arg;
+        delete state.loadingReportIds[reportId];
         state.error = action.payload || "Failed to start treatment";
       })
 
-      .addCase(cancelProcess.pending, (state) => {
-        state.status = "loading";
+      // ===== CANCEL PROCESS ===== 
+      .addCase(cancelProcess.pending, (state, action) => {
+        const reportId = action.meta.arg;
+        state.loadingReportIds[reportId] = 'cancelling';
       })
-      .addCase(cancelProcess.fulfilled, (state) => {
-        state.status = "succeeded";
+      .addCase(cancelProcess.fulfilled, (state, action) => {
+        const reportId = action.payload;
+        delete state.loadingReportIds[reportId];
+        
         state.treatmentTimerEnd = null;
         state.activeReportId = null;
         state.activePatientName = null;
@@ -400,15 +446,20 @@ const casesSlice = createSlice({
         state.executionStatus = null;
       })
       .addCase(cancelProcess.rejected, (state, action) => {
-        state.status = "failed";
+        const reportId = action.meta.arg;
+        delete state.loadingReportIds[reportId];
         state.error = action.payload || "Failed to cancel process";
       })
 
-      .addCase(completeProcess.pending, (state) => {
-        state.status = "loading";
+      // ===== COMPLETE PROCESS =====
+      .addCase(completeProcess.pending, (state, action) => {
+        const reportId = action.meta.arg;
+        state.loadingReportIds[reportId] = 'completing';
       })
       .addCase(completeProcess.fulfilled, (state, action) => {
-        state.status = "succeeded";
+        const reportId = action.payload;
+        delete state.loadingReportIds[reportId];
+        
         state.treatmentTimerEnd = null;
         state.activeReportId = null;
         state.activePatientName = null;
@@ -416,7 +467,7 @@ const casesSlice = createSlice({
         state.activeDeviceId = null;
         state.executionStatus = null;
         
-        const reportId = action.payload;
+        // Update report status
         state.cases.forEach((caseItem) => {
           if (caseItem.reports) {
             const report = caseItem.reports.find(r => r.report_id === reportId || r.id === reportId);
@@ -427,14 +478,19 @@ const casesSlice = createSlice({
         });
       })
       .addCase(completeProcess.rejected, (state, action) => {
-        state.status = "failed";
+        const reportId = action.meta.arg;
+        delete state.loadingReportIds[reportId];
         state.error = action.payload || "Failed to complete process";
       });
   },
 });
 
+// ====================== EXPORTS ======================
+
 export const {
   clearTreatmentTimer,
+  setPendingReportData,
+  clearPendingReportData,
   setCurrentCaseId,
   setCurrentReport,
   setCaseModalOpen,
@@ -444,6 +500,8 @@ export const {
 } = casesSlice.actions;
 
 export default casesSlice.reducer;
+
+// ====================== SELECTORS ======================
 
 export const selectAllCases = (state) => state.cases.cases;
 export const selectCasesStatus = (state) => state.cases.status;
@@ -459,3 +517,9 @@ export const selectActiveTreatment = (state) => ({
   deviceId: state.cases.activeDeviceId,
 });
 export const selectExecutionStatus = (state) => state.cases.executionStatus;
+export const selectPendingReportData = (state) => state.cases.pendingReportData;
+
+export const selectIsCaseLoading = (state, caseId) => !!state.cases.loadingCaseIds[caseId];
+export const selectCaseLoadingType = (state, caseId) => state.cases.loadingCaseIds[caseId];
+export const selectIsReportLoading = (state, reportId) => !!state.cases.loadingReportIds[reportId];
+export const selectReportLoadingType = (state, reportId) => state.cases.loadingReportIds[reportId];

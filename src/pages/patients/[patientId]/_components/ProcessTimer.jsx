@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useParams, useLocation } from "react-router-dom"; // ✅ ADD THIS
+import { useParams, useLocation } from "react-router-dom";
 import { Clock, User, FileText, XCircle, AlertTriangle, Minus } from "lucide-react";
 import { toast } from "react-toastify";
 
 import Button from "../../../../UI/Button";
+import LoadingSpinner from "../../../../UI/LoadingSpinner";
 import { 
   completeProcess, 
   checkExecutionStatus, 
@@ -186,13 +187,13 @@ function TreatmentCard({ process, onCancel, isCancelling }) {
         
         <div className={isUrgent ? '' : 'ml-auto'}>
           <Button
-            varient="danger"
+            variant="danger"
             onClick={() => onCancel(process)}
             disabled={isCancelling}
             className="flex items-center gap-2 text-xs px-3 py-1.5">
             {isCancelling ? (
               <>
-                <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <LoadingSpinner variant="spinner" size="xs" color="white" />
                 <span>Cancelling...</span>
               </>
             ) : (
@@ -214,13 +215,11 @@ const usePatientIdFromUrl = () => {
   const params = useParams();
 
   return useMemo(() => {
-    // Try params first (if using <Route path="/patients/:patientId">)
     if (params.patientId) {
       const id = parseInt(params.patientId, 10);
       return id;
     }
 
-    // Fallback: Parse from pathname
     const match = location.pathname.match(/\/patients\/(\d+)/);
     if (match) {
       const id = parseInt(match[1], 10);
@@ -240,14 +239,12 @@ const useActiveProcesses = () => {
   const patients = useSelector((state) => state.doctor.patients || []);
   const cases = useSelector((state) => state.cases.cases || []);
   
-  // ✅ GET PATIENT ID FROM URL
   const urlPatientId = usePatientIdFromUrl();
 
   return useMemo(() => {
     const processes = [];
 
     const findPatientName = (patientId) => {
-      // Use URL patient ID as fallback
       const idToUse = patientId || urlPatientId;
 
       const patient = patients.find((p) => {
@@ -281,14 +278,12 @@ const useActiveProcesses = () => {
           caseTitle = currentCase.case_title || currentCase.title || caseTitle || "Unknown Case";
           caseId = currentCase.case_id || currentCase.id;
 
-          // Try to get patient name
           const foundName = findPatientName(currentCase.patient_id);
           if (foundName) {
             patientName = foundName;
           }
         }
 
-        // If still no patient name, try URL fallback
         if ((!patientName || patientName === "Unknown Patient") && urlPatientId) {
           const foundName = findPatientName(urlPatientId);
           if (foundName) {
@@ -304,7 +299,6 @@ const useActiveProcesses = () => {
           remainingMs: remaining,
           caseId: caseId,
         });
-
       }
     }
 
@@ -321,7 +315,6 @@ const useActiveProcesses = () => {
       let caseId = null;
       let patientId = null;
 
-      // Find case and extract patient ID
       for (const caseItem of cases) {
         if (!caseItem.reports || !Array.isArray(caseItem.reports)) continue;
 
@@ -335,7 +328,6 @@ const useActiveProcesses = () => {
           caseId = caseItem.case_id || caseItem.id;
           caseTitle = caseItem.case_title || caseItem.title || "Unknown Case";
 
-          // Try multiple field names for patient ID
           patientId = caseItem.patient_id || 
                      caseItem.patientId || 
                      caseItem.patient || 
@@ -348,7 +340,6 @@ const useActiveProcesses = () => {
         }
       }
 
-      // ✅ FALLBACK: Use URL patient ID if still not found
       if (!patientName && urlPatientId) {
         patientName = findPatientName(urlPatientId);
       }
@@ -366,7 +357,6 @@ const useActiveProcesses = () => {
           deviceId: device.device_id,
           deviceName: device.device_name,
         });
-
       }
     });
 
@@ -397,9 +387,7 @@ export default function ProcessTimer() {
 
   const handleComplete = useCallback(
     async (reportId, caseId) => {
-      
       completedProcessesRef.current.add(reportId);
-      timerLogger.info("Treatment completed", { reportId });
 
       try {
         await dispatch(completeProcess(reportId)).unwrap();
@@ -412,7 +400,6 @@ export default function ProcessTimer() {
 
         toast.success("Treatment completed successfully!");
       } catch (error) {
-        timerLogger.error("Failed to complete treatment", error, { reportId });
         toast.error("Failed to complete treatment. Please check the report status.");
         completedProcessesRef.current.delete(reportId);
       }

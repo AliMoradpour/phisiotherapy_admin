@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
-import { Calendar, User, Image, Zap, Loader2, AlertCircle } from "lucide-react";
+import { Calendar, User, Image, Zap, AlertCircle } from "lucide-react";
 import { getReportImageApi } from "../../../../services/doctorService";
+import LoadingSpinner from "../../../../UI/LoadingSpinner";
 
 export default function ReportDetailsUI({ reportData }) {
   const [reportImages, setReportImages] = useState([]);
@@ -20,7 +21,6 @@ export default function ReportDetailsUI({ reportData }) {
 
     try {
       const response = await getReportImageApi(reportId);
-
       const imageData = response.data;
 
       if (imageData) {
@@ -29,46 +29,34 @@ export default function ReportDetailsUI({ reportData }) {
         // Handle ArrayBuffer (binary data)
         if (imageData instanceof ArrayBuffer) {
           const bytes = new Uint8Array(imageData);
-
           let mimeType = "image/jpeg";
 
           if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46) {
             if (bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
               mimeType = "image/webp";
             }
-          }
-          // Check PNG signature
-          else if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+          } else if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
             mimeType = "image/png";
-          }
-          // Check JPEG signature
-          else if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+          } else if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
             mimeType = "image/jpeg";
-          }
-          // Check GIF signature
-          else if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) {
+          } else if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) {
             mimeType = "image/gif";
           }
 
-          // Convert binary to base64
           let binary = "";
           const len = bytes.byteLength;
           for (let i = 0; i < len; i++) {
             binary += String.fromCharCode(bytes[i]);
           }
           const base64 = btoa(binary);
-
           imageUrl = `data:${mimeType};base64,${base64}`;
         }
         // Handle string response (already base64 or data URI)
         else if (typeof imageData === "string") {
-          // Check if already a data URI
           if (imageData.startsWith("data:image/")) {
             imageUrl = imageData;
           } else {
-            // Assume it's base64, detect format
             let mimeType = "image/jpeg";
-
             if (imageData.startsWith("iVBORw")) mimeType = "image/png";
             else if (imageData.startsWith("UklGR")) mimeType = "image/webp";
             else if (imageData.startsWith("R0lGOD")) mimeType = "image/gif";
@@ -82,7 +70,6 @@ export default function ReportDetailsUI({ reportData }) {
           const base64Data = imageData.image || imageData.data || imageData.base64 || imageData.file;
           if (base64Data) {
             let mimeType = "image/jpeg";
-
             if (base64Data.startsWith("iVBORw")) mimeType = "image/png";
             else if (base64Data.startsWith("UklGR")) mimeType = "image/webp";
             else if (base64Data.startsWith("R0lGOD")) mimeType = "image/gif";
@@ -106,7 +93,6 @@ export default function ReportDetailsUI({ reportData }) {
         setImageError("No image data received from server");
       }
     } catch (error) {
-      // Set user-friendly error message
       if (error.response?.status === 404) {
         setImageError("No image attached to this report");
       } else if (error.response?.data?.detail) {
@@ -115,7 +101,6 @@ export default function ReportDetailsUI({ reportData }) {
         setImageError("Failed to load image");
         toast.error("Failed to load report image.");
       }
-
       setReportImages([]);
     } finally {
       setImageLoading(false);
@@ -191,11 +176,10 @@ export default function ReportDetailsUI({ reportData }) {
             Attachments
           </h4>
 
-          {/* Loading State */}
+          {/* ✅ Loading State - Use Spinner */}
           {imageLoading && (
             <div className="bg-gray-100 h-64 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300">
-              <Loader2 className="w-6 h-6 animate-spin text-teal-500" />
-              <span className="ml-2 text-gray-500">Loading images...</span>
+              <LoadingSpinner variant="ring" size="lg" color="primary" text="Loading images..." />
             </div>
           )}
 
@@ -210,7 +194,6 @@ export default function ReportDetailsUI({ reportData }) {
                     className="w-full h-64 object-contain bg-white"
                     onError={(e) => {
                       console.error(`Image ${index + 1} failed to load`);
-                      console.error("Failed src:", e.target.src.substring(0, 100) + "...");
                       e.target.src =
                         "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2VlZSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE2IiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+SW1hZ2UgTm90IEF2YWlsYWJsZTwvdGV4dD48L3N2Zz4=";
                     }}

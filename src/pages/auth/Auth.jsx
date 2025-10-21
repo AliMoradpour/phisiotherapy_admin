@@ -282,7 +282,7 @@ export default function Auth() {
               {/* Powered By Text */}
               <p className="text-xs text-center text-gray-500 mt-6 -mb-4">
                 Powered By
-                <Link to="https://partotaprayan.ir/" target="_blank" className="font-bold">
+                <Link to="https://partotaprayan.ir/" target="_blank" className="font-bold ml-1">
                   Partotap Rayan
                 </Link>
               </p>
