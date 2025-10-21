@@ -194,6 +194,7 @@ export default function Subscription() {
   // Local state
   const [isCustom, setIsCustom] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [viewTermsOpen, setViewTermsOpen] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState(null);
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [dismissedError, setDismissedError] = useState(null);
@@ -462,7 +463,7 @@ export default function Subscription() {
         />
       )}
 
-      {/* Terms & Conditions Modal */}
+      {/* Terms & Conditions Modal*/}
       <Modal
         open={termsOpen}
         onClose={handleTermsClose}
@@ -495,6 +496,16 @@ export default function Subscription() {
             )}
           </Button>
         </div>
+      </Modal>
+
+      {/* just view Terms & Conditions Modal*/}
+      <Modal
+        open={viewTermsOpen}
+        onClose={() => setViewTermsOpen(false)}
+        title="Terms and Conditions"
+        size="lg"
+      >
+        <TermsContent />
       </Modal>
 
       {/* Conflict Modal - Active Subscription Exists */}
@@ -546,7 +557,7 @@ export default function Subscription() {
           <button
             type="button"
             className="ml-1 text-blue-500 hover:text-blue-600 underline font-medium"
-            onClick={() => setTermsOpen(true)}
+            onClick={() => setViewTermsOpen(true)}
           >
             Terms & Conditions
           </button>
