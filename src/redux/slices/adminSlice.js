@@ -163,7 +163,6 @@ export const grantDevicePermission = createAsyncThunk(
   async ({ doctorId, deviceId }, { rejectWithValue }) => {
     try {
       const response = await api.grantDevicePermissionApi(doctorId, deviceId);
-      toast.success("Device permission granted");
       return response.data;
     } catch (error) {
       toast.error("Failed to grant device permission");
@@ -179,7 +178,6 @@ export const revokeDevicePermission = createAsyncThunk(
   async ({ doctorId, deviceId }, { rejectWithValue }) => {
     try {
       const response = await api.revokeDevicePermissionApi(doctorId, deviceId);
-      toast.success("Device permission revoked");
       return response.data;
     } catch (error) {
       toast.error("Failed to revoke device permission");
@@ -496,6 +494,7 @@ const adminSlice = createSlice({
     clearQuestionsError: (state) => {
       state.questionsError = null;
     },
+    
   },
   extraReducers: (builder) => {
     // Helper for standard async handling

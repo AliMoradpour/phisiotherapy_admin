@@ -10,7 +10,10 @@ import Modal from "../UI/Modal";
 import DashedHr from "../UI/DashedHr";
 
 // Redux
-import { grantDevicePermission, revokeDevicePermission } from "../redux/slices/adminSlice";
+import { 
+  grantDevicePermission, 
+  revokeDevicePermission,
+} from "../redux/slices/adminSlice";
 
 // Hooks
 import { useDoctorPage } from "../hooks/useLocationPage";
@@ -50,7 +53,7 @@ const DeviceListItem = ({ device, onAction, actionType, isProcessing }) => (
         actionType === "revoke"
           ? "text-red-500 border-red-300 hover:bg-red-500 hover:text-white hover:border-red-500"
           : "text-green-500 border-green-300 hover:bg-green-500 hover:text-white hover:border-green-500"
-      }`}
+      } disabled:opacity-50 disabled:cursor-not-allowed`}
       onClick={() => onAction(device.id)}
       disabled={isProcessing}
       title={actionType === "revoke" ? "Revoke Access" : "Grant Access"}>
@@ -258,7 +261,10 @@ export default function Doctor({
       setProcessingDevices((prev) => new Set(prev).add(deviceId));
 
       try {
+        // Call the API
         await dispatch(grantDevicePermission({ doctorId: id, deviceId })).unwrap();
+        
+        toast.success(`Access granted to ${deviceToGrant.name}`);
       } catch (error) {
         toast.error(`Failed to grant access to ${deviceToGrant.name}`);
       } finally {
@@ -280,9 +286,12 @@ export default function Doctor({
       setProcessingDevices((prev) => new Set(prev).add(deviceId));
 
       try {
+        // Call the API
         await dispatch(revokeDevicePermission({ doctorId: id, deviceId })).unwrap();
+        
+        toast.success(`Access revoked from ${deviceToRevoke.name}`);
       } catch (error) {
-        toast.error(`Failed to revoke access to ${deviceToRevoke.name}`);
+        toast.error(`Failed to revoke access from ${deviceToRevoke.name}`);
       } finally {
         setProcessingDevices((prev) => {
           const newSet = new Set(prev);

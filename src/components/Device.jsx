@@ -3,8 +3,15 @@ import { useDispatch, useSelector } from "react-redux";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
 import DeviceStatusBadge from "./DeviceStatusBadge";
+import LoadingSpinner from "../UI/LoadingSpinner";
 import { useDoctorPage } from "../hooks/useLocationPage";
-import { deleteDevice, activeDevice } from "../redux/slices/adminSlice";
+import {
+  deleteDevice,
+  activeDevice,
+  grantDevicePermission,
+  revokeDevicePermission,
+  fetchAllDevices, // Add this import
+} from "../redux/slices/adminSlice";
 import { toast } from "react-toastify";
 
 export default function Device({
@@ -31,9 +38,29 @@ export default function Device({
     return doctors.filter((doctor) => doctorIds.includes(doctor.doctor_id));
   }, [doctors, doctorIds]);
 
+  // Separate doctors into those with and without access
+  const { doctorsWithAccess, doctorsWithoutAccess } = useMemo(() => {
+    if (!doctors || doctors.length === 0) {
+      return { doctorsWithAccess: [], doctorsWithoutAccess: [] };
+    }
+
+    const withAccess = doctors.filter((doctor) =>
+      doctorIds?.includes(doctor.doctor_id)
+    );
+    const withoutAccess = doctors.filter(
+      (doctor) => !doctorIds?.includes(doctor.doctor_id)
+    );
+
+    return {
+      doctorsWithAccess: withAccess,
+      doctorsWithoutAccess: withoutAccess,
+    };
+  }, [doctors, doctorIds]);
+
   const [deleteDeviceModal, setDeleteDeviceModal] = useState(false);
   const [doctorDeviceUsage, setDoctorDeviceUsage] = useState(false);
   const [isTogglingDevice, setIsTogglingDevice] = useState(false);
+  const [togglingPermissions, setTogglingPermissions] = useState({}); // Track individual permission toggles
 
   const handleDeviceDelete = async () => {
     try {
@@ -53,12 +80,42 @@ export default function Device({
           isActive: !isToggled,
         })
       ).unwrap();
+      // Immediately refresh devices
+      await dispatch(fetchAllDevices());
     } catch (err) {
       toast.error(
         `Failed to ${!isToggled ? "activate" : "deactivate"} ${name}`
       );
     } finally {
       setIsTogglingDevice(false);
+    }
+  };
+
+  const handleGrantPermission = async (doctorId, doctorName) => {
+    setTogglingPermissions((prev) => ({ ...prev, [doctorId]: true }));
+    try {
+      await dispatch(grantDevicePermission({ doctorId, deviceId })).unwrap();
+      toast.success(`Access granted to ${doctorName}`);
+      // Immediately refresh devices to get updated permissions
+      await dispatch(fetchAllDevices());
+    } catch (err) {
+      toast.error(`Failed to grant access to ${doctorName}`);
+    } finally {
+      setTogglingPermissions((prev) => ({ ...prev, [doctorId]: false }));
+    }
+  };
+
+  const handleRevokePermission = async (doctorId, doctorName) => {
+    setTogglingPermissions((prev) => ({ ...prev, [doctorId]: true }));
+    try {
+      await dispatch(revokeDevicePermission({ doctorId, deviceId })).unwrap();
+      toast.success(`Access revoked from ${doctorName}`);
+      // Immediately refresh devices to get updated permissions
+      await dispatch(fetchAllDevices());
+    } catch (err) {
+      toast.error(`Failed to revoke access from ${doctorName}`);
+    } finally {
+      setTogglingPermissions((prev) => ({ ...prev, [doctorId]: false }));
     }
   };
 
@@ -132,74 +189,214 @@ export default function Device({
         </div>
       </Modal>
 
-      {/* Device Doctor Usage Modal */}
+      {/* Device Doctor Usage & Permission Management Modal */}
       <Modal
         open={doctorDeviceUsage}
         onClose={() => setDoctorDeviceUsage(false)}
-        title={"Doctors Using This Device"}
+        title={"Manage Device Access"}
       >
-        <div className="space-y-3">
-          {doctorUsingDevice.length > 0 ? (
-            doctorUsingDevice.map((doc) => (
-              <div
-                key={doc.doctor_id}
-                className="flex items-center justify-between py-3 px-4 w-full bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+        <div className="space-y-6">
+          {/* Doctors with Access Section */}
+          <div>
+            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
               >
-                <div className="flex items-center gap-3 flex-1">
-                  <div className="flex-shrink-0">
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 30 31"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        opacity="0.4"
-                        d="M15 2.5625C11.4875 2.5625 8.625 5.425 8.625 8.9375C8.625 12.3875 11.3125 15.1875 14.8375 15.2625C14.9375 15.25 15.0375 15.25 15.1125 15.2625C15.1375 15.2625 15.15 15.2625 15.175 15.2625C15.1875 15.2625 15.1875 15.2625 15.2 15.2625C18.6625 15.1875 21.35 12.3875 21.375 8.9375C21.375 5.425 18.5125 2.5625 15 2.5625Z"
-                        fill="#171717"
-                      />
-                      <path
-                        d="M21.7875 18.0625C17.9625 15.5625 12.0875 15.5625 8.2375 18.0625C6.4875 19.1875 5.5 20.7375 5.5 22.3875C5.5 24.0375 6.4875 25.575 8.225 26.6875C10.15 27.925 12.575 28.5625 15 28.5625C17.425 28.5625 19.85 27.925 21.775 26.6875C23.5125 25.5625 24.5 24.025 24.5 22.3625C24.4875 20.7375 23.5125 19.2 21.7875 18.0625Z"
-                        fill="#171717"
-                      />
-                    </svg>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800 truncate">
-                      {doc.name}
-                    </p>
-                    {doc.email && (
-                      <p className="text-xs text-gray-500 truncate">
-                        {doc.email}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Usage indicator - only show if usage data exists */}
-                {doc.usage !== undefined && doc.usage !== null && (
-                  <div className="flex flex-col items-end ml-4">
-                    <span className="text-sm font-medium text-gray-700">
-                      {doc.usage}%
-                    </span>
-                    <div className="w-16 h-2 bg-gray-300 rounded-full mt-1">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${
-                          doc.usage > 80
-                            ? "bg-red-500"
-                            : doc.usage > 60
-                            ? "bg-yellow-500"
-                            : "bg-green-500"
-                        }`}
-                        style={{ width: `${Math.min(doc.usage, 100)}%` }}
-                      ></div>
+                <path
+                  d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Doctors with Access ({doctorsWithAccess.length})
+            </h3>
+            <div className="space-y-2">
+              {doctorsWithAccess.length > 0 ? (
+                doctorsWithAccess.map((doc) => (
+                  <div
+                    key={doc.doctor_id}
+                    className="flex items-center justify-between py-3 px-4 w-full bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="flex-shrink-0">
+                        <svg
+                          width="24"
+                          height="24"
+                          viewBox="0 0 30 31"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            opacity="0.4"
+                            d="M15 2.5625C11.4875 2.5625 8.625 5.425 8.625 8.9375C8.625 12.3875 11.3125 15.1875 14.8375 15.2625C14.9375 15.25 15.0375 15.25 15.1125 15.2625C15.1375 15.2625 15.15 15.2625 15.175 15.2625C15.1875 15.2625 15.1875 15.2625 15.2 15.2625C18.6625 15.1875 21.35 12.3875 21.375 8.9375C21.375 5.425 18.5125 2.5625 15 2.5625Z"
+                            fill="#171717"
+                          />
+                          <path
+                            d="M21.7875 18.0625C17.9625 15.5625 12.0875 15.5625 8.2375 18.0625C6.4875 19.1875 5.5 20.7375 5.5 22.3875C5.5 24.0375 6.4875 25.575 8.225 26.6875C10.15 27.925 12.575 28.5625 15 28.5625C17.425 28.5625 19.85 27.925 21.775 26.6875C23.5125 25.5625 24.5 24.025 24.5 22.3625C24.4875 20.7375 23.5125 19.2 21.7875 18.0625Z"
+                            fill="#171717"
+                          />
+                        </svg>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-800 truncate">
+                          {doc.name} {doc.lastname}
+                        </p>
+                        {doc.email && (
+                          <p className="text-xs text-gray-500 truncate">
+                            {doc.email}
+                          </p>
+                        )}
+                      </div>
                     </div>
+
+                    {/* Usage indicator */}
+                    {doc.usage !== undefined && doc.usage !== null && (
+                      <div className="flex flex-col items-end ml-4 mr-3">
+                        <span className="text-sm font-medium text-gray-700">
+                          {doc.usage}%
+                        </span>
+                        <div className="w-16 h-2 bg-gray-300 rounded-full mt-1">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${
+                              doc.usage > 80
+                                ? "bg-red-500"
+                                : doc.usage > 60
+                                ? "bg-yellow-500"
+                                : "bg-green-500"
+                            }`}
+                            style={{ width: `${Math.min(doc.usage, 100)}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Revoke Button */}
+                    <Button
+                      varient="outline"
+                      className="!px-3 !py-1.5 !text-xs bg-red-50 border-red-300 text-red-600 hover:bg-red-100 disabled:opacity-50 flex items-center gap-2 min-w-[80px] justify-center"
+                      onClick={() =>
+                        handleRevokePermission(doc.doctor_id, doc.name)
+                      }
+                      disabled={togglingPermissions[doc.doctor_id]}
+                    >
+                      {togglingPermissions[doc.doctor_id] ? (
+                        <LoadingSpinner
+                          variant="spinner"
+                          size="xs"
+                          color="gray"
+                        />
+                      ) : (
+                        "Revoke"
+                      )}
+                    </Button>
                   </div>
-                )}
+                ))
+              ) : (
+                <div className="flex flex-col items-center justify-center py-6 text-gray-400">
+                  <p className="text-sm">No doctors have access yet</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Divider */}
+          {doctorsWithoutAccess.length > 0 && (
+            <div className="border-t border-gray-200"></div>
+          )}
+
+          {/* Doctors without Access Section */}
+          {doctorsWithoutAccess.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M18 8L22 12M22 12L18 16M22 12H12M15 4.20404C13.7252 3.43827 12.2452 3 10.6667 3C5.8802 3 2 6.8802 2 11.6667C2 16.4531 5.8802 20.3333 10.6667 20.3333C12.2452 20.3333 13.7252 19.8951 15 19.1293"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                Available Doctors ({doctorsWithoutAccess.length})
+              </h3>
+              <div className="space-y-2">
+                {doctorsWithoutAccess.map((doc) => (
+                  <div
+                    key={doc.doctor_id}
+                    className="flex items-center justify-between py-3 px-4 w-full bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="flex-shrink-0">
+                        <svg
+                          width="24"
+                          height="24"
+                          viewBox="0 0 30 31"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="opacity-60"
+                        >
+                          <path
+                            opacity="0.4"
+                            d="M15 2.5625C11.4875 2.5625 8.625 5.425 8.625 8.9375C8.625 12.3875 11.3125 15.1875 14.8375 15.2625C14.9375 15.25 15.0375 15.25 15.1125 15.2625C15.1375 15.2625 15.15 15.2625 15.175 15.2625C15.1875 15.2625 15.1875 15.2625 15.2 15.2625C18.6625 15.1875 21.35 12.3875 21.375 8.9375C21.375 5.425 18.5125 2.5625 15 2.5625Z"
+                            fill="#171717"
+                          />
+                          <path
+                            d="M21.7875 18.0625C17.9625 15.5625 12.0875 15.5625 8.2375 18.0625C6.4875 19.1875 5.5 20.7375 5.5 22.3875C5.5 24.0375 6.4875 25.575 8.225 26.6875C10.15 27.925 12.575 28.5625 15 28.5625C17.425 28.5625 19.85 27.925 21.775 26.6875C23.5125 25.5625 24.5 24.025 24.5 22.3625C24.4875 20.7375 23.5125 19.2 21.7875 18.0625Z"
+                            fill="#171717"
+                          />
+                        </svg>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-800 truncate">
+                          {doc.name}
+                        </p>
+                        {doc.email && (
+                          <p className="text-xs text-gray-500 truncate">
+                            {doc.email}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Grant Button */}
+                    <Button
+                      varient="primary"
+                      className="!px-3 !py-1.5 !text-xs disabled:opacity-50 flex items-center gap-2 min-w-[100px] justify-center"
+                      onClick={() =>
+                        handleGrantPermission(doc.doctor_id, doc.name)
+                      }
+                      disabled={togglingPermissions[doc.doctor_id]}
+                    >
+                      {togglingPermissions[doc.doctor_id] ? (
+                        <LoadingSpinner
+                          variant="spinner"
+                          size="xs"
+                          color="white"
+                        />
+                      ) : (
+                        "Grant Access"
+                      )}
+                    </Button>
+                  </div>
+                ))}
               </div>
-            ))
-          ) : (
+            </div>
+          )}
+
+          {/* Empty State */}
+          {doctors.length === 0 && (
             <div className="flex flex-col items-center justify-center py-8 text-gray-500">
               <svg
                 width="48"
@@ -219,7 +416,7 @@ export default function Device({
                   fill="currentColor"
                 />
               </svg>
-              <p className="text-center">No doctors are using this device.</p>
+              <p className="text-center">No doctors available.</p>
             </div>
           )}
         </div>
@@ -388,22 +585,7 @@ export default function Device({
           title={`Turn device ${isToggled ? "off" : "on"}`}
         >
           {isTogglingDevice ? (
-            <svg className="animate-spin h-7 w-7" viewBox="0 0 24 24">
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-                fill="none"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              />
-            </svg>
+            <LoadingSpinner variant="spinner" size="sm" color="gray" />
           ) : isToggled ? (
             <svg
               width="28"
