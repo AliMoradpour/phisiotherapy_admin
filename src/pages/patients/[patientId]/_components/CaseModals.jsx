@@ -16,13 +16,11 @@ import {
   X,
   Zap,
   FileText,
-  Image,
   XCircle,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import { fetchDoctorAllDevices } from "../../../../redux/slices/doctorSlice";
 import {
-  clearTreatmentTimer,
   setCaseModalOpen,
   setNewReportModalOpen,
   setDeviceSelectModalOpen,
@@ -33,14 +31,18 @@ import {
   fetchTreatmentQuestions,
   checkExecutionStatus,
   cancelProcess,
-  completeProcess,
+  setPendingReportData,
   clearPendingReportData,
+  fetchCases,
 } from "../../../../redux/slices/casesSlice";
 
 import Modal from "../../../../UI/Modal";
 import Button from "../../../../UI/Button";
 import ReportDetailsUI from "./ReportDetailsUI";
 import TextInput from "../../../../UI/TextInput";
+import LoadingSpinner from "../../../../UI/LoadingSpinner";
+import SkeletonLoader from "../../../../UI/SkeletonLoader";
+import { useParams } from "react-router-dom";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_FILE_TYPES = [
@@ -74,6 +76,15 @@ const validateFile = (file) => {
   return { valid: true };
 };
 
+const fileToBase64 = (file) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = (error) => reject(error);
+  });
+};
+
 function ReportDetailsModal() {
   const dispatch = useDispatch();
   const { isReportDetailsModalOpen, currentReport } = useSelector(
@@ -103,7 +114,7 @@ function ReportDetailsModal() {
 
 function SelectDeviceModal() {
   const dispatch = useDispatch();
-  const { isDeviceSelectModalOpen, status, pendingReportData, currentCaseId } =
+  const { isDeviceSelectModalOpen, pendingReportData, currentCaseId } =
     useSelector((state) => state.cases);
   const {
     devices,
@@ -111,6 +122,7 @@ function SelectDeviceModal() {
     patients,
   } = useSelector((state) => state.doctor);
   const { cases } = useSelector((state) => state.cases);
+  const { patientId } = useParams();
 
   const [selectedDeviceId, setSelectedDeviceId] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -134,7 +146,7 @@ function SelectDeviceModal() {
       return;
     }
 
-    if (!pendingReportData?.formData) {
+    if (!pendingReportData) {
       toast.error("No report data found. Please try again.");
       dispatch(setDeviceSelectModalOpen(false));
       dispatch(setNewReportModalOpen(true));
@@ -154,11 +166,22 @@ function SelectDeviceModal() {
     setIsProcessing(true);
 
     try {
-      // STEP 1: Create the report
+      const formData = new FormData();
+      formData.append("description", pendingReportData.description);
+      formData.append("questions", JSON.stringify(pendingReportData.questions));
+      formData.append("is_done", "false");
+
+      const base64Response = await fetch(pendingReportData.fileBase64);
+      const blob = await base64Response.blob();
+      const file = new File([blob], pendingReportData.fileName, {
+        type: pendingReportData.fileType,
+      });
+      formData.append("file", file);
+
       const reportResult = await dispatch(
         createReport({
           caseId: pendingReportData.caseId,
-          reportData: pendingReportData.formData,
+          reportData: formData,
         })
       );
 
@@ -170,11 +193,10 @@ function SelectDeviceModal() {
 
       const createdReport = reportResult.payload.report;
 
-      // STEP 2: Get patient/case info
       const currentCase = cases.find((c) => c.case_id === currentCaseId);
-      const patientId = currentCase?.patient_id;
+      const casePatientId = currentCase?.patient_id;
       const patient = patients.find(
-        (p) => (p.patient_id || p.id) === patientId
+        (p) => (p.patient_id || p.id) === casePatientId
       );
 
       const patientName = patient
@@ -182,7 +204,6 @@ function SelectDeviceModal() {
         : "Unknown Patient";
       const caseTitle = currentCase?.case_title || "Unknown Case";
 
-      // STEP 3: Start treatment process
       const processResult = await dispatch(
         startTreatmentProcess({
           deviceId: selectedDeviceId,
@@ -196,15 +217,17 @@ function SelectDeviceModal() {
         throw new Error("Failed to start treatment process");
       }
 
-      // Success!
-      toast.success("Report created and treatment started!");
+      await dispatch(fetchDoctorAllDevices());
 
-      // Clean up
+      if (currentCaseId) {
+        await dispatch(checkExecutionStatus(currentCaseId));
+      }
+
       dispatch(clearPendingReportData());
       dispatch(setDeviceSelectModalOpen(false));
       setSelectedDeviceId(null);
+
     } catch (error) {
-      console.error("Error in handleStartProcess:", error);
       toast.error(
         error.message || "Failed to start treatment. Please try again."
       );
@@ -219,16 +242,9 @@ function SelectDeviceModal() {
       return;
     }
 
-    // Clear pending data
     dispatch(clearPendingReportData());
-
-    // Close modal
     dispatch(setDeviceSelectModalOpen(false));
-
-    // Reset local state
     setSelectedDeviceId(null);
-
-    // Show feedback
     toast.info("Report creation cancelled.");
   };
 
@@ -243,7 +259,6 @@ function SelectDeviceModal() {
       size="md"
     >
       <div className="space-y-6 p-4">
-        {/* Show pending report info */}
         {pendingReportData && (
           <div className="flex items-start p-3 bg-blue-50 border border-blue-200 rounded-lg">
             <FileText className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5 mr-3" />
@@ -271,14 +286,12 @@ function SelectDeviceModal() {
           </p>
         </div>
 
-        {/* Loading State */}
         {devicesLoading && (
           <div className="space-y-4">
             <SkeletonLoader variant="card" count={2} />
           </div>
         )}
 
-        {/* No Devices */}
         {!devicesLoading && devices.length === 0 && (
           <div className="text-center py-8 text-red-500">
             <AlertTriangle className="w-10 h-10 mx-auto mb-3" />
@@ -287,7 +300,6 @@ function SelectDeviceModal() {
           </div>
         )}
 
-        {/* All Devices Busy */}
         {!devicesLoading &&
           availableDevices.length === 0 &&
           devices.length > 0 && (
@@ -300,7 +312,6 @@ function SelectDeviceModal() {
             </div>
           )}
 
-        {/* Available Devices Grid */}
         {!devicesLoading && availableDevices.length > 0 && (
           <>
             <div>
@@ -352,7 +363,6 @@ function SelectDeviceModal() {
               </div>
             </div>
 
-            {/* Busy Devices */}
             {busyDevices.length > 0 && (
               <div>
                 <h3 className="text-sm font-semibold text-gray-700 mb-2">
@@ -388,11 +398,10 @@ function SelectDeviceModal() {
           </>
         )}
 
-        {/* Action Buttons */}
         <div className="flex justify-end gap-3 pt-4 border-t">
           <Button
             type="button"
-            variant="secondary"
+            varient="secondary"
             onClick={handleCancel}
             className="px-6"
             disabled={isProcessing}
@@ -400,7 +409,7 @@ function SelectDeviceModal() {
             Cancel
           </Button>
           <Button
-            variant="primary"
+            varient="primary"
             onClick={handleStartProcess}
             disabled={!selectedDeviceId || isProcessing || devicesLoading}
             className="px-6 flex items-center"
@@ -478,7 +487,6 @@ function NewReportModal() {
   const {
     isNewReportModalOpen,
     currentCaseId,
-    status,
     treatmentQuestions,
     questionsStatus,
   } = useSelector((state) => state.cases);
@@ -556,70 +564,6 @@ function NewReportModal() {
     dispatch(setNewReportModalOpen(false));
   };
 
-  const handleApiError = (errorData) => {
-    let errorMessage = "Failed to create report. ";
-
-    if (!errorData) {
-      toast.error(errorMessage + "Unknown error occurred.");
-      return;
-    }
-
-    if (
-      errorData.validationErrors &&
-      Array.isArray(errorData.validationErrors) &&
-      errorData.validationErrors.length > 0
-    ) {
-      const errors = errorData.validationErrors.join("\n");
-      toast.error(`Validation errors:\n${errors}`, { autoClose: 6000 });
-      return;
-    }
-
-    if (errorData.data?.detail) {
-      if (Array.isArray(errorData.data.detail)) {
-        const details = errorData.data.detail.map((err) => {
-          if (typeof err === "string") return err;
-          if (err.msg)
-            return `${err.loc ? err.loc.join(".") + ": " : ""}${err.msg}`;
-          return JSON.stringify(err);
-        });
-        errorMessage += details.join(", ");
-      } else if (typeof errorData.data.detail === "string") {
-        errorMessage += errorData.data.detail;
-      } else {
-        errorMessage += JSON.stringify(errorData.data.detail);
-      }
-      toast.error(errorMessage, { autoClose: 5000 });
-      return;
-    }
-
-    if (errorData.message) {
-      toast.error(errorMessage + errorData.message, { autoClose: 5000 });
-      return;
-    }
-
-    if (errorData.status) {
-      const statusMessages = {
-        400: "Invalid request. Please check your input.",
-        401: "Unauthorized. Please log in again.",
-        403: "You don't have permission to perform this action.",
-        404: "Resource not found.",
-        413: "File size too large. Maximum 5MB allowed.",
-        422: "Validation failed. Please check your input.",
-        500: "Server error. Please try again later.",
-      };
-
-      errorMessage +=
-        statusMessages[errorData.status] ||
-        `Error ${errorData.status}: ${errorData.statusText || "Unknown error"}`;
-      toast.error(errorMessage, { autoClose: 5000 });
-      return;
-    }
-
-    toast.error(errorMessage + "Please check the form and try again.", {
-      autoClose: 5000,
-    });
-  };
-
   const onSubmit = async (data) => {
     if (!currentCaseId) {
       toast.error("No case selected. Please try again.");
@@ -644,9 +588,6 @@ function NewReportModal() {
     setIsSubmitting(true);
 
     try {
-      const formData = new FormData();
-      formData.append("description", trimmedDescription);
-
       const questionsObject = {};
 
       if (treatmentQuestions && treatmentQuestions.length > 0) {
@@ -659,26 +600,23 @@ function NewReportModal() {
 
       questionsObject.created_at = new Date().toISOString();
 
-      formData.append("questions", JSON.stringify(questionsObject));
-      formData.append("is_done", "false");
-      formData.append("file", selectedFile);
+      const fileBase64 = await fileToBase64(selectedFile);
 
-      const result = await dispatch(
-        createReport({
+      dispatch(
+        setPendingReportData({
           caseId: currentCaseId,
-          reportData: formData,
+          description: trimmedDescription,
+          fileName: selectedFile.name,
+          fileType: selectedFile.type,
+          fileBase64: fileBase64,
+          questions: questionsObject,
         })
       );
 
-      if (createReport.fulfilled.match(result)) {
-        reset(defaultValues);
-        setSelectedFile(null);
-        setFileInputKey(Date.now());
-        dispatch(setNewReportModalOpen(false));
-        dispatch(setDeviceSelectModalOpen(true));
-      } else if (createReport.rejected.match(result)) {
-        handleApiError(result.payload);
-      }
+      dispatch(setNewReportModalOpen(false));
+      dispatch(setDeviceSelectModalOpen(true));
+
+      toast.info("Please select a device to continue...");
     } catch (error) {
       toast.error("An unexpected error occurred. Please try again.");
     } finally {
@@ -857,7 +795,7 @@ function NewReportModal() {
         <div className="sticky bottom-0 bg-white border-t pt-4 flex justify-end gap-3 -mx-4 px-4">
           <Button
             type="button"
-            variant="secondary"
+            varient="secondary"
             onClick={handleClose}
             className="px-6"
             disabled={isSubmitting}
@@ -866,8 +804,8 @@ function NewReportModal() {
           </Button>
           <Button
             type="submit"
-            variant="primary"
-            disabled={!selectedFile || isSubmitting}
+            varient="primary"
+            disabled={!canSubmit}
             className="px-6 flex items-center"
           >
             {isSubmitting ? (
@@ -899,12 +837,13 @@ function CaseModal() {
     (state) => state.cases
   );
   const { devices } = useSelector((state) => state.doctor);
+  const { patientId } = useParams();
+
   const [noDeviceModalOpen, setNoDeviceModalOpen] = useState(false);
   const [executionWarningOpen, setExecutionWarningOpen] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [showCancelProcessModal, setShowCancelProcessModal] = useState(false);
   const [isCancellingProcess, setIsCancellingProcess] = useState(false);
-
   const [localRemainingSeconds, setLocalRemainingSeconds] = useState(null);
 
   const selectedCase = cases.find((c) => c.case_id === currentCaseId);
@@ -952,10 +891,11 @@ function CaseModal() {
   }, [localRemainingSeconds]);
 
   useEffect(() => {
-    if (currentCaseId) {
+    if (currentCaseId && patientId) {
       dispatch(checkExecutionStatus(currentCaseId));
+      dispatch(fetchCases(Number(patientId)));
     }
-  }, [currentCaseId, activeReportId, dispatch]);
+  }, [currentCaseId, activeReportId, dispatch, patientId]);
 
   useEffect(() => {
     if (!currentCaseId) return;
@@ -987,11 +927,37 @@ function CaseModal() {
     }
 
     setCheckingStatus(true);
+
     try {
       const result = await dispatch(
         checkExecutionStatus(currentCaseId)
       ).unwrap();
-      // ... rest of logic ...
+
+      const freshCanAddReport = !result || result.can_add_report !== false;
+      const freshHasActiveExecution = !!(
+        result?.execution &&
+        result.execution.report_id &&
+        result.execution.is_executed === false &&
+        result.execution.started_at !== null &&
+        result.execution.started_at !== undefined
+      );
+
+      if (!freshCanAddReport) {
+        setExecutionWarningOpen(true);
+        return;
+      }
+
+      if (freshHasActiveExecution) {
+        setExecutionWarningOpen(true);
+        return;
+      }
+
+      if (activeReportId) {
+        setExecutionWarningOpen(true);
+        return;
+      }
+
+      dispatch(setNewReportModalOpen(true));
     } catch (error) {
       toast.error("Failed to check execution status. Please try again.");
     } finally {
@@ -1014,7 +980,13 @@ function CaseModal() {
       await dispatch(cancelProcess(activeExecutionReportId)).unwrap();
 
       if (currentCaseId) {
-        dispatch(checkExecutionStatus(currentCaseId));
+        await dispatch(checkExecutionStatus(currentCaseId));
+      }
+
+      await dispatch(fetchDoctorAllDevices());
+
+      if (patientId) {
+        await dispatch(fetchCases(Number(patientId)));
       }
 
       setShowCancelProcessModal(false);
@@ -1074,10 +1046,10 @@ function CaseModal() {
         </h3>
         <div className="flex gap-3 flex-shrink-0">
           <Button
-            variant="primary"
+            varient="primary"
             className="flex items-center bg-green-500 hover:bg-green-600 text-sm"
             onClick={handleStartNewReport}
-            disabled={!selectedCase || !canAddReport || checkingStatus}
+            disabled={!selectedCase || checkingStatus}
           >
             {checkingStatus ? (
               <>
@@ -1401,7 +1373,12 @@ function CaseModal() {
             >
               {isCancellingProcess ? (
                 <div className="flex items-center">
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  <LoadingSpinner
+                    variant="spinner"
+                    size="xs"
+                    color="white"
+                    className="mr-2"
+                  />
                   Cancelling...
                 </div>
               ) : (

@@ -187,13 +187,13 @@ function TreatmentCard({ process, onCancel, isCancelling }) {
         
         <div className={isUrgent ? '' : 'ml-auto'}>
           <Button
-            variant="danger"
+            varient="danger"
             onClick={() => onCancel(process)}
             disabled={isCancelling}
             className="flex items-center gap-2 text-xs px-3 py-1.5">
             {isCancelling ? (
               <>
-                <LoadingSpinner variant="spinner" size="xs" color="white" />
+                <LoadingSpinner varient="spinner" size="xs" color="white" />
                 <span>Cancelling...</span>
               </>
             ) : (
@@ -398,7 +398,6 @@ export default function ProcessTimer() {
 
         await dispatch(fetchDoctorAllDevices());
 
-        toast.success("Treatment completed successfully!");
       } catch (error) {
         toast.error("Failed to complete treatment. Please check the report status.");
         completedProcessesRef.current.delete(reportId);

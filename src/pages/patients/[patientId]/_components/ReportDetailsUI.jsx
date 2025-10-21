@@ -179,7 +179,7 @@ export default function ReportDetailsUI({ reportData }) {
           {/* ✅ Loading State - Use Spinner */}
           {imageLoading && (
             <div className="bg-gray-100 h-64 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300">
-              <LoadingSpinner variant="ring" size="lg" color="primary" text="Loading images..." />
+              <LoadingSpinner varient="ring" size="lg" color="primary" text="Loading images..." />
             </div>
           )}
 
