@@ -87,7 +87,7 @@ export default function Sidebar() {
                           <circle cx="24.0284" cy="18.0654" r="2.97165" fill="white" />
                         </svg>
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className={`flex items-center gap-3 ${role === "admin" && "-ml-5"}`}>
                         <span className="text-white">{tab.icon}</span>
                         <p className="hidden lg:block">{tab.name}</p>
                       </div>
@@ -105,7 +105,7 @@ export default function Sidebar() {
               <li key={tab.id} className="py-3 opacity-50 hover:opacity-100">
                 <button
                   type="button"
-                  className="flex items-center gap-3 cursor-pointer"
+                  className={`flex items-center gap-3 cursor-pointer ${role === "admin" && "-ml-6"}`}
                   onClick={() => setLogoutModal(true)}>
                   <span className="text-white">{tab.icon}</span>
                   <p className="hidden lg:block">{tab.name}</p>

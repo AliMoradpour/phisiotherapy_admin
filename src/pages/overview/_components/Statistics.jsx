@@ -205,9 +205,9 @@ export default function Statistics() {
         {/* ADMIN VIEW */}
         {role === "admin" && (
           <div>
-            <div className="flex flex-col xl:flex-row justify-between">
-              <p className="text-sm lg:text-base">Doctor Statistic</p>
-              <SelectInput
+            <div className="flex flex-col">
+              <p className="text-sm">Doctor Statistic</p>
+               <SelectInput
                 label={"Time Zone Selection"}
                 name={"time"}
                 register={register}
@@ -252,8 +252,8 @@ export default function Statistics() {
           <div className="space-y-8">
             {/* Patient Statistics */}
             <div>
-              <div className="flex flex-col xl:flex-row justify-between">
-                <p className="text-sm lg:text-base">Patient Statistic</p>
+              <div className="flex flex-col">
+                <p className="text-sm">Patient Statistic</p>
                 <SelectInput
                   label={"time"}
                   name={"selection"}
