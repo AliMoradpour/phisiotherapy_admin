@@ -431,7 +431,7 @@ export default function Subscription() {
                     key={plan_id}
                     id={plan_id}
                     title={plan_name}
-                    price={monthly_price}
+                    price={monthly_price / 10}
                     features={features || []}
                     onBuyClick={() => handleBuyButtonClick(plan_id)}
                     isLoading={paymentLoading}
