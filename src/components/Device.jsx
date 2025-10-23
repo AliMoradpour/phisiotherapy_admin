@@ -10,14 +10,13 @@ import {
   activeDevice,
   grantDevicePermission,
   revokeDevicePermission,
-  fetchAllDevices, // Add this import
+  fetchAllDevices,
 } from "../redux/slices/adminSlice";
 import { toast } from "react-toastify";
 
 export default function Device({
   isToggled,
   name,
-  doctorUsing,
   deviceSN,
   usage,
   deviceId,
@@ -360,7 +359,7 @@ export default function Device({
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-800 truncate">
-                          {doc.name}
+                        {doc.name} {doc.lastname}
                         </p>
                         {doc.email && (
                           <p className="text-xs text-gray-500 truncate">
