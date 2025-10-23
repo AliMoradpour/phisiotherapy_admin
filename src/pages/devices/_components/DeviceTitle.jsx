@@ -6,8 +6,7 @@ export default function DeviceTitle() {
   return (
     <div className="w-full grid grid-cols-12 items-center gap-4 my-2 opacity-60 px-4 rounded-lg text-black text-xs font-medium uppercase tracking-wide">
       {/* Delete Action space - 1 column */}
-      <div className="col-span-1 text-center">
-      </div>
+      <div className="col-span-1 text-center"></div>
 
       {/* Device Name & Icon - 4 columns */}
       <div className="col-span-4 flex items-center gap-3">
@@ -21,14 +20,10 @@ export default function DeviceTitle() {
           <p>Doctors Using</p>
         </div>
       ) : (
-        <div className="col-span-2">
-        </div>
+        <div className="col-span-2"></div>
       )}
-
       {/* Serial Number - 2 columns */}
-      <div className="col-span-2 text-center">
-        <p>Reports</p>
-      </div>
+      <div className="col-span-2 text-center"></div>
 
       {/* Usage - 2 columns (conditional) */}
       {!isDoctorPage ? (

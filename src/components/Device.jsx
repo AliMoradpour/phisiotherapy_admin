@@ -359,7 +359,7 @@ export default function Device({
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-800 truncate">
-                        {doc.name} {doc.lastname}
+                          {doc.name} {doc.lastname}
                         </p>
                         {doc.email && (
                           <p className="text-xs text-gray-500 truncate">
@@ -536,20 +536,8 @@ export default function Device({
         <div className="col-span-2"></div>
       )}
 
-      {/* Busy Report ID - 2 columns */}
-      {!isDoctorPage && (
-        <div className="col-span-2 flex justify-center">
-          {busyReportId ? (
-            <div className="bg-blue-50 border border-blue-300 rounded px-2 py-1">
-              <p className="text-xs text-blue-700 font-medium">
-                Report #{busyReportId}
-              </p>
-            </div>
-          ) : (
-            <span className="text-xs text-gray-400">—</span>
-          )}
-        </div>
-      )}
+      {/* Empty State - 2 columns */}
+      <div className="col-span-2"></div>
 
       {/* Device Usage - 2 columns */}
       {!isDoctorPage ? (
@@ -592,7 +580,7 @@ export default function Device({
               viewBox="0 0 30 31"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="transition-colors duration-300"
+              className="transition-colors duration-300 size-9"
             >
               <path
                 d="M17.325 5.3252H12.675C7.0625 5.3252 2.5 9.8877 2.5 15.5002C2.5 21.1127 7.0625 25.6752 12.675 25.6752H17.325C22.9375 25.6752 27.5 21.1127 27.5 15.5002C27.5 9.8877 22.9375 5.3252 17.325 5.3252ZM17.325 21.0252C14.275 21.0252 11.8 18.5502 11.8 15.5002C11.8 12.4502 14.275 9.9752 17.325 9.9752C20.375 9.9752 22.85 12.4502 22.85 15.5002C22.85 18.5502 20.375 21.0252 17.325 21.0252Z"
@@ -606,7 +594,7 @@ export default function Device({
               viewBox="0 0 30 31"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="transition-colors duration-300"
+              className="transition-colors duration-300 size-9"
             >
               <path
                 d="M12.5 5.5H17.5C23.025 5.5 27.5 9.975 27.5 15.5C27.5 21.025 23.025 25.5 17.5 25.5H12.5C6.975 25.5 2.5 21.025 2.5 15.5C2.5 9.975 6.975 5.5 12.5 5.5Z"
