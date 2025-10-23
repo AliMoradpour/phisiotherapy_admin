@@ -166,7 +166,7 @@ const StatCards = ({ patients }) => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-      <div className="bg-white rounded-lg shadow p-4 border border-gray-200">
+      <div className="bg-white rounded-lg p-4 border border-gray-200">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-gray-600">Total Patients</p>
@@ -192,7 +192,7 @@ const StatCards = ({ patients }) => {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow p-4 border border-gray-200">
+      <div className="bg-white rounded-lg p-4 border border-gray-200">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-gray-600">Total Reports</p>
@@ -218,7 +218,7 @@ const StatCards = ({ patients }) => {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow p-4 border border-gray-200">
+      <div className="bg-white rounded-lg p-4 border border-gray-200">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-gray-600">Active Doctors</p>
@@ -244,7 +244,7 @@ const StatCards = ({ patients }) => {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow p-4 border border-gray-200">
+      <div className="bg-white rounded-lg p-4 border border-gray-200">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-gray-600">Avg Reports/Patient</p>
@@ -325,12 +325,6 @@ export default function ClinicPatients() {
     }
   };
 
-  const handleClearFilters = () => {
-    setSearchTerm("");
-    setSelectedDoctor("");
-    dispatch(fetchClinicPatients());
-  };
-
   // Permission check
   if (role !== "admin") {
     return (
@@ -377,7 +371,7 @@ export default function ClinicPatients() {
               placeholder="Search by patient name, doctor, or date of birth..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full border rounded-md pl-10 pr-3 py-2 text-sm focus:outline-none"
+              className="w-full border border-gray-300 rounded-md pl-10 pr-3 py-2 text-sm focus:outline-none"
             />
             <svg
               className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
@@ -399,7 +393,7 @@ export default function ClinicPatients() {
           <select
             value={selectedDoctor}
             onChange={(e) => handleDoctorFilterChange(e.target.value)}
-            className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none"
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none"
           >
             <option value="">All Doctors</option>
             {doctors.map((doc) => (
