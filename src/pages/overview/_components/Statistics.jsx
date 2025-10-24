@@ -55,7 +55,8 @@ const calculateGenderStats = (dataArray, genderField = "gender") => {
 
   const total = dataArray.length;
   const malePercentage = total > 0 ? Math.round((maleCount / total) * 100) : 0;
-  const femalePercentage = total > 0 ? Math.round((femaleCount / total) * 100) : 0;
+  const femalePercentage =
+    total > 0 ? Math.round((femaleCount / total) * 100) : 0;
 
   return {
     maleCount,
@@ -66,7 +67,11 @@ const calculateGenderStats = (dataArray, genderField = "gender") => {
   };
 };
 
-const filterDataByTimeRange = (dataArray, timeRange, dateField = "created_at") => {
+const filterDataByTimeRange = (
+  dataArray,
+  timeRange,
+  dateField = "created_at"
+) => {
   if (!dataArray || dataArray.length === 0) return [];
 
   const now = new Date();
@@ -159,10 +164,20 @@ export default function Statistics() {
     }
 
     const filteredDoctors = filterDataByTimeRange(doctors, doctorTimeRange);
-    const previousTimeRange = doctorTimeRange === "week" ? "month" : doctorTimeRange === "month" ? "year" : null;
-    const previousDoctors = previousTimeRange ? filterDataByTimeRange(doctors, previousTimeRange) : doctors;
+    const previousTimeRange =
+      doctorTimeRange === "week"
+        ? "month"
+        : doctorTimeRange === "month"
+        ? "year"
+        : null;
+    const previousDoctors = previousTimeRange
+      ? filterDataByTimeRange(doctors, previousTimeRange)
+      : doctors;
 
-    const growth = calculateGrowth(filteredDoctors.length, previousDoctors.length);
+    const growth = calculateGrowth(
+      filteredDoctors.length,
+      previousDoctors.length
+    );
     const genderStats = calculateGenderStats(doctors);
 
     return {
@@ -183,10 +198,20 @@ export default function Statistics() {
     }
 
     const filteredPatients = filterDataByTimeRange(patients, patientTimeRange);
-    const previousTimeRange = patientTimeRange === "week" ? "month" : patientTimeRange === "month" ? "year" : null;
-    const previousPatients = previousTimeRange ? filterDataByTimeRange(patients, previousTimeRange) : patients;
+    const previousTimeRange =
+      patientTimeRange === "week"
+        ? "month"
+        : patientTimeRange === "month"
+        ? "year"
+        : null;
+    const previousPatients = previousTimeRange
+      ? filterDataByTimeRange(patients, previousTimeRange)
+      : patients;
 
-    const growth = calculateGrowth(filteredPatients.length, previousPatients.length);
+    const growth = calculateGrowth(
+      filteredPatients.length,
+      previousPatients.length
+    );
     const genderStats = calculateGenderStats(patients);
 
     return {
@@ -207,7 +232,7 @@ export default function Statistics() {
           <div>
             <div className="flex flex-col">
               <p className="text-sm">Doctor Statistic</p>
-               <SelectInput
+              <SelectInput
                 label={"Time Zone Selection"}
                 name={"time"}
                 register={register}
@@ -216,12 +241,15 @@ export default function Statistics() {
               />
             </div>
             <p className="font-light text-[#165BAA]">
-              <span className="text-xl">{doctorStats.total}</span> Doctor{doctorStats.total !== 1 ? "s" : ""}
+              <span className="text-xl">{doctorStats.total}</span> Doctor
+              {doctorStats.total !== 1 ? "s" : ""}
             </p>
             <p className="text-gray-500 text-sm mb-4">
               {doctorStats.growth > 0 ? "+" : ""}
-              {doctorStats.growth} Doctor{Math.abs(doctorStats.growth) !== 1 ? "s" : ""}{" "}
-              {doctorStats.growth >= 0 ? "more" : "less"} than last {doctorTimeRange}
+              {doctorStats.growth} Doctor
+              {Math.abs(doctorStats.growth) !== 1 ? "s" : ""}{" "}
+              {doctorStats.growth >= 0 ? "more" : "less"} than last{" "}
+              {doctorTimeRange}
             </p>
 
             {/* Gender Ring */}
@@ -262,14 +290,6 @@ export default function Statistics() {
                   className="font-light text-xs lg:text-sm my-1"
                 />
               </div>
-              <p className="font-light text-[#165BAA]">
-                <span className="text-xl">{patientStats.total}</span> Patient{patientStats.total !== 1 ? "s" : ""}
-              </p>
-              <p className="text-gray-500 text-sm mb-4">
-                {patientStats.growth > 0 ? "+" : ""}
-                {patientStats.growth} Patient{Math.abs(patientStats.growth) !== 1 ? "s" : ""}{" "}
-                {patientStats.growth >= 0 ? "more" : "less"} than last {patientTimeRange}
-              </p>
 
               {/* Gender Ring */}
               <div className="flex flex-col xl:flex-row items-end gap-4 mt-12">
