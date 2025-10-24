@@ -122,7 +122,6 @@ function SelectDeviceModal() {
     patients,
   } = useSelector((state) => state.doctor);
   const { cases } = useSelector((state) => state.cases);
-  const { patientId } = useParams();
 
   const [selectedDeviceId, setSelectedDeviceId] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -226,7 +225,6 @@ function SelectDeviceModal() {
       dispatch(clearPendingReportData());
       dispatch(setDeviceSelectModalOpen(false));
       setSelectedDeviceId(null);
-
     } catch (error) {
       toast.error(
         error.message || "Failed to start treatment. Please try again."
@@ -248,19 +246,23 @@ function SelectDeviceModal() {
     toast.info("Report creation cancelled.");
   };
 
-  const availableDevices = devices.filter((device) => !device.is_running);
-  const busyDevices = devices.filter((device) => device.is_running);
+  const availableDevices = devices.filter(
+    (device) => !device.is_running && device.is_online
+  );
+  const busyDevices = devices.filter(
+    (device) => !device.is_running && !device.is_online
+  );
 
   return (
     <Modal
       open={isDeviceSelectModalOpen}
       onClose={handleCancel}
       title="Select Device for Treatment"
-      size="md"
+      size="lg"
     >
-      <div className="space-y-6 p-4">
+      <div className="space-y-6">
         {pendingReportData && (
-          <div className="flex items-start p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <div className="flex p-3 bg-blue-50 border border-blue-200 rounded-lg">
             <FileText className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5 mr-3" />
             <div className="flex-1">
               <p className="text-sm text-blue-800 font-semibold">
@@ -275,16 +277,6 @@ function SelectDeviceModal() {
             </div>
           </div>
         )}
-
-        <div className="flex items-start p-3 bg-amber-50 border border-amber-200 rounded-lg">
-          <Zap className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5 mr-3" />
-          <p className="text-sm text-amber-800">
-            Select a device to create the report and start treatment.
-            <strong className="block mt-1">
-              Cancelling here will discard all entered data.
-            </strong>
-          </p>
-        </div>
 
         {devicesLoading && (
           <div className="space-y-4">
@@ -366,7 +358,7 @@ function SelectDeviceModal() {
             {busyDevices.length > 0 && (
               <div>
                 <h3 className="text-sm font-semibold text-gray-700 mb-2">
-                  Devices In Use ({busyDevices.length})
+                  Unavailable Devices ({busyDevices.length})
                 </h3>
                 <div className="grid grid-cols-2 gap-4 max-h-60 overflow-y-auto p-1">
                   {busyDevices.map((device) => {
@@ -387,7 +379,8 @@ function SelectDeviceModal() {
                         </p>
                         <div className="mt-2 flex items-center text-xs text-red-600">
                           <div className="w-2 h-2 bg-red-500 rounded-full mr-1 animate-pulse"></div>
-                          In Use
+                          {!device.is_online && "Offline"}
+                          {device.is_running && "Busy"}
                         </div>
                       </div>
                     );
@@ -398,7 +391,7 @@ function SelectDeviceModal() {
           </>
         )}
 
-        <div className="flex justify-end gap-3 pt-4 border-t">
+        <div className="flex justify-end gap-3 pt-4 border-t border-t-gray-200">
           <Button
             type="button"
             varient="secondary"

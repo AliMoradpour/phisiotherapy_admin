@@ -421,7 +421,7 @@ export default function ProcessTimer() {
 
         await dispatch(fetchDoctorAllDevices());
 
-        toast.success(`Treatment for ${process.patientName} cancelled`);
+        toast.warn(`Treatment for ${process.patientName} cancelled`);
       } catch (error) {
         toast.error("Failed to cancel treatment");
       } finally {

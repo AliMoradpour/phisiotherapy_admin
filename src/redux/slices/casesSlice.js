@@ -20,7 +20,6 @@ export const createCase = createAsyncThunk(
   async (caseData, { rejectWithValue }) => {
     try {
       const { data } = await api.createCaseApi(caseData);
-      toast.success("Case created successfully!");
       return data;
     } catch (error) {
       toast.error("Failed to create case.");
@@ -175,7 +174,6 @@ export const completeProcess = createAsyncThunk(
   "cases/completeProcess",
   async (reportId, { rejectWithValue }) => {
     try {
-      toast.success("Treatment completed successfully!");
       return reportId;
     } catch (error) {
       toast.error("Failed to complete process.");
