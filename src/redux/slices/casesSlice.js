@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 import * as api from "../../services/doctorService";
 
 export const fetchCases = createAsyncThunk(
-  "cases/fetchCases", 
+  "cases/fetchCases",
   async (patientId, { rejectWithValue }) => {
     try {
       const { data } = await api.fetchCasesApi(patientId);
@@ -16,7 +16,7 @@ export const fetchCases = createAsyncThunk(
 );
 
 export const createCase = createAsyncThunk(
-  "cases/createCase", 
+  "cases/createCase",
   async (caseData, { rejectWithValue }) => {
     try {
       const { data } = await api.createCaseApi(caseData);
@@ -29,7 +29,7 @@ export const createCase = createAsyncThunk(
 );
 
 export const deleteCase = createAsyncThunk(
-  "cases/deleteCase", 
+  "cases/deleteCase",
   async (caseId, { rejectWithValue }) => {
     try {
       await api.deleteCaseApi(caseId);
@@ -46,8 +46,13 @@ export const updateCaseStatus = createAsyncThunk(
   "cases/updateCaseStatus",
   async ({ caseId, status }, { rejectWithValue }) => {
     try {
-      const { data } = await api.updateCaseStatusApi({ case_id: caseId, status });
-      toast.success(`Case ${status === 'active' ? 'reopened' : 'closed'} successfully!`);
+      const { data } = await api.updateCaseStatusApi({
+        case_id: caseId,
+        status,
+      });
+      toast.success(
+        `Case ${status === "active" ? "reopened" : "closed"} successfully!`
+      );
       return { caseId, status, data };
     } catch (error) {
       toast.error("Failed to update case status.");
@@ -65,8 +70,11 @@ export const createReport = createAsyncThunk(
       return { caseId, report: data };
     } catch (error) {
       let validationErrors = [];
-      
-      if (error.response?.data?.detail && Array.isArray(error.response.data.detail)) {
+
+      if (
+        error.response?.data?.detail &&
+        Array.isArray(error.response.data.detail)
+      ) {
         validationErrors = error.response.data.detail.map((err) => {
           if (typeof err === "string") {
             return err;
@@ -86,8 +94,8 @@ export const createReport = createAsyncThunk(
         data: error.response?.data,
         validationErrors: validationErrors,
         message:
-          validationErrors.length > 0 
-            ? validationErrors.join(", ") 
+          validationErrors.length > 0
+            ? validationErrors.join(", ")
             : error.response?.data?.message || error.message,
       });
     }
@@ -111,7 +119,7 @@ export const checkExecutionStatus = createAsyncThunk(
   async (caseId, { rejectWithValue }) => {
     try {
       const { data } = await api.getCaseExecutionStatusApi(caseId);
-      return data;
+      return { caseId, data };
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }
@@ -120,29 +128,36 @@ export const checkExecutionStatus = createAsyncThunk(
 
 export const startTreatmentProcess = createAsyncThunk(
   "cases/startTreatmentProcess",
-  async ({ deviceId, reportId, patientName, caseTitle }, { rejectWithValue }) => {
+  async (
+    { deviceId, reportId, patientName, caseTitle, caseId, patientId },
+    { rejectWithValue }
+  ) => {
     try {
       await api.startProcessApi(reportId, deviceId);
-      
+
       return {
-        timerEnd: Date.now() + 30 * 60 * 1000,
+        caseId: caseId,
         reportId: reportId,
-        startTime: Date.now(),
+        deviceId: deviceId,
+        patientId: patientId,
         patientName: patientName || "Unknown Patient",
         caseTitle: caseTitle || "Unknown Case",
-        deviceId: deviceId
+        timerEnd: Date.now() + 30 * 60 * 1000,
+        startTime: Date.now(),
       };
     } catch (error) {
       let errorMessage = "Failed to start treatment process";
-      
+
       if (error.response?.data?.detail) {
         if (Array.isArray(error.response.data.detail)) {
-          errorMessage = error.response.data.detail.map(err => {
-            if (typeof err === 'string') return err;
-            if (err.msg) return err.msg;
-            return JSON.stringify(err);
-          }).join(', ');
-        } else if (typeof error.response.data.detail === 'string') {
+          errorMessage = error.response.data.detail
+            .map((err) => {
+              if (typeof err === "string") return err;
+              if (err.msg) return err.msg;
+              return JSON.stringify(err);
+            })
+            .join(", ");
+        } else if (typeof error.response.data.detail === "string") {
           errorMessage = error.response.data.detail;
         }
       } else if (error.response?.data?.message) {
@@ -150,7 +165,7 @@ export const startTreatmentProcess = createAsyncThunk(
       } else if (error.message) {
         errorMessage = error.message;
       }
-      
+
       toast.error(errorMessage);
       return rejectWithValue(error.response?.data || error.message);
     }
@@ -159,10 +174,10 @@ export const startTreatmentProcess = createAsyncThunk(
 
 export const cancelProcess = createAsyncThunk(
   "cases/cancelProcess",
-  async (reportId, { rejectWithValue }) => {
+  async ({ reportId, caseId }, { rejectWithValue }) => {
     try {
       await api.cancelProcessApi(reportId);
-      return reportId;
+      return { reportId, caseId };
     } catch (error) {
       toast.error("Failed to cancel process.");
       return rejectWithValue(error.response?.data || error.message);
@@ -172,9 +187,9 @@ export const cancelProcess = createAsyncThunk(
 
 export const completeProcess = createAsyncThunk(
   "cases/completeProcess",
-  async (reportId, { rejectWithValue }) => {
+  async ({ reportId, caseId }, { rejectWithValue }) => {
     try {
-      return reportId;
+      return { reportId, caseId };
     } catch (error) {
       toast.error("Failed to complete process.");
       return rejectWithValue(error.response?.data || error.message);
@@ -187,56 +202,68 @@ const casesSlice = createSlice({
   initialState: {
     cases: [],
     treatmentQuestions: [],
-    executionStatus: null,
-    pendingReportData: null,
     
+    // NEW: Store execution status per case
+    executionStatusByCase: {},
+    pendingReportData: null,
+
     status: "idle",
     questionsStatus: "idle",
     executionStatusLoading: false,
     loadingCaseIds: {},
     loadingReportIds: {},
     error: null,
-    
-    treatmentTimerEnd: null,
-    activeReportId: null,
-    activePatientName: null,
-    activeCaseTitle: null,
-    activeDeviceId: null,
-    
+
+    // NEW: Store multiple active treatments by case ID
+    activeTreatmentsByCaseId: {},
+
     currentCaseId: null,
     currentReport: null,
-    
+
     isCaseModalOpen: false,
     isReportDetailsModalOpen: false,
     isNewReportModalOpen: false,
     isDeviceSelectModalOpen: false,
   },
-  
+
   reducers: {
-    clearTreatmentTimer: (state) => {
-      state.treatmentTimerEnd = null;
-      state.activeReportId = null;
-      state.activePatientName = null;
-      state.activeCaseTitle = null;
-      state.activeDeviceId = null;
+    clearTreatmentTimer: (state, action) => {
+      const caseId = action.payload;
+      if (caseId && state.activeTreatmentsByCaseId[caseId]) {
+        delete state.activeTreatmentsByCaseId[caseId];
+      }
+    },
+    
+    clearAllTreatmentTimers: (state) => {
+      state.activeTreatmentsByCaseId = {};
+    },
+    
+    clearExecutionStatus: (state, action) => {
+      const caseId = action.payload;
+      if (caseId) {
+        delete state.executionStatusByCase[caseId];
+      } else {
+        state.executionStatusByCase = {};
+      }
+      state.executionStatusLoading = false;
     },
     
     setPendingReportData: (state, action) => {
       state.pendingReportData = action.payload;
     },
-    
+
     clearPendingReportData: (state) => {
       state.pendingReportData = null;
     },
-    
+
     setCurrentCaseId: (state, action) => {
       state.currentCaseId = action.payload;
     },
-    
+
     setCurrentReport: (state, action) => {
       state.currentReport = action.payload;
     },
-    
+
     setCaseModalOpen: (state, action) => {
       state.isCaseModalOpen = action.payload;
       if (!action.payload) {
@@ -244,23 +271,23 @@ const casesSlice = createSlice({
         state.pendingReportData = null;
       }
     },
-    
+
     setReportDetailsModalOpen: (state, action) => {
       state.isReportDetailsModalOpen = action.payload;
       if (!action.payload) {
         state.currentReport = null;
       }
     },
-    
+
     setNewReportModalOpen: (state, action) => {
       state.isNewReportModalOpen = action.payload;
     },
-    
+
     setDeviceSelectModalOpen: (state, action) => {
       state.isDeviceSelectModalOpen = action.payload;
     },
   },
-  
+
   extraReducers: (builder) => {
     builder
       .addCase(fetchCases.pending, (state) => {
@@ -290,11 +317,13 @@ const casesSlice = createSlice({
 
       .addCase(deleteCase.pending, (state, action) => {
         const caseId = action.meta.arg;
-        state.loadingCaseIds[caseId] = 'deleting';
+        state.loadingCaseIds[caseId] = "deleting";
       })
       .addCase(deleteCase.fulfilled, (state, action) => {
         const deletedCaseId = action.payload;
         delete state.loadingCaseIds[deletedCaseId];
+        delete state.activeTreatmentsByCaseId[deletedCaseId];
+        delete state.executionStatusByCase[deletedCaseId];
         state.cases = state.cases.filter((c) => c.case_id !== deletedCaseId);
       })
       .addCase(deleteCase.rejected, (state, action) => {
@@ -305,12 +334,12 @@ const casesSlice = createSlice({
 
       .addCase(updateCaseStatus.pending, (state, action) => {
         const { caseId } = action.meta.arg;
-        state.loadingCaseIds[caseId] = 'updating';
+        state.loadingCaseIds[caseId] = "updating";
       })
       .addCase(updateCaseStatus.fulfilled, (state, action) => {
         const { caseId, status } = action.payload;
         delete state.loadingCaseIds[caseId];
-        
+
         const caseIndex = state.cases.findIndex((c) => c.case_id === caseId);
         if (caseIndex !== -1) {
           state.cases[caseIndex].case_status = status;
@@ -329,7 +358,7 @@ const casesSlice = createSlice({
       .addCase(createReport.fulfilled, (state, action) => {
         state.status = "idle";
         const { caseId, report } = action.payload;
-        
+
         const caseIndex = state.cases.findIndex((c) => c.case_id === caseId);
         if (caseIndex !== -1) {
           if (!state.cases[caseIndex].reports) {
@@ -337,7 +366,7 @@ const casesSlice = createSlice({
           }
           state.cases[caseIndex].reports.push(report);
         }
-        
+
         state.isNewReportModalOpen = false;
         state.isDeviceSelectModalOpen = false;
         state.pendingReportData = null;
@@ -366,26 +395,32 @@ const casesSlice = createSlice({
       })
       .addCase(checkExecutionStatus.fulfilled, (state, action) => {
         state.executionStatusLoading = false;
-        state.executionStatus = action.payload;
+        const { caseId, data } = action.payload;
+        state.executionStatusByCase[caseId] = data;
       })
       .addCase(checkExecutionStatus.rejected, (state, action) => {
         state.executionStatusLoading = false;
-        state.executionStatus = null;
       })
 
       .addCase(startTreatmentProcess.pending, (state, action) => {
         const { reportId } = action.meta.arg;
-        state.loadingReportIds[reportId] = 'starting';
+        state.loadingReportIds[reportId] = "starting";
       })
       .addCase(startTreatmentProcess.fulfilled, (state, action) => {
-        const reportId = action.payload.reportId;
+        const { caseId, reportId, deviceId, patientId, patientName, caseTitle, timerEnd } = action.payload;
         delete state.loadingReportIds[reportId];
+
+        // Store treatment info by case ID
+        state.activeTreatmentsByCaseId[caseId] = {
+          reportId,
+          deviceId,
+          patientId,
+          patientName,
+          caseTitle,
+          timerEnd,
+          startTime: Date.now(),
+        };
         
-        state.treatmentTimerEnd = action.payload.timerEnd;
-        state.activeReportId = action.payload.reportId;
-        state.activePatientName = action.payload.patientName;
-        state.activeCaseTitle = action.payload.caseTitle;
-        state.activeDeviceId = action.payload.deviceId;
         state.isDeviceSelectModalOpen = false;
       })
       .addCase(startTreatmentProcess.rejected, (state, action) => {
@@ -395,44 +430,48 @@ const casesSlice = createSlice({
       })
 
       .addCase(cancelProcess.pending, (state, action) => {
-        const reportId = action.meta.arg;
-        state.loadingReportIds[reportId] = 'cancelling';
+        const { reportId } = action.meta.arg;
+        state.loadingReportIds[reportId] = "cancelling";
       })
       .addCase(cancelProcess.fulfilled, (state, action) => {
-        const reportId = action.payload;
+        const { reportId, caseId } = action.payload;
         delete state.loadingReportIds[reportId];
+
+        if (caseId && state.activeTreatmentsByCaseId[caseId]) {
+          delete state.activeTreatmentsByCaseId[caseId];
+        }
         
-        state.treatmentTimerEnd = null;
-        state.activeReportId = null;
-        state.activePatientName = null;
-        state.activeCaseTitle = null;
-        state.activeDeviceId = null;
-        state.executionStatus = null;
+        if (caseId && state.executionStatusByCase[caseId]) {
+          delete state.executionStatusByCase[caseId];
+        }
       })
       .addCase(cancelProcess.rejected, (state, action) => {
-        const reportId = action.meta.arg;
+        const { reportId } = action.meta.arg;
         delete state.loadingReportIds[reportId];
         state.error = action.payload || "Failed to cancel process";
       })
 
       .addCase(completeProcess.pending, (state, action) => {
-        const reportId = action.meta.arg;
-        state.loadingReportIds[reportId] = 'completing';
+        const { reportId } = action.meta.arg;
+        state.loadingReportIds[reportId] = "completing";
       })
       .addCase(completeProcess.fulfilled, (state, action) => {
-        const reportId = action.payload;
+        const { reportId, caseId } = action.payload;
         delete state.loadingReportIds[reportId];
+
+        if (caseId && state.activeTreatmentsByCaseId[caseId]) {
+          delete state.activeTreatmentsByCaseId[caseId];
+        }
         
-        state.treatmentTimerEnd = null;
-        state.activeReportId = null;
-        state.activePatientName = null;
-        state.activeCaseTitle = null;
-        state.activeDeviceId = null;
-        state.executionStatus = null;
-        
+        if (caseId && state.executionStatusByCase[caseId]) {
+          delete state.executionStatusByCase[caseId];
+        }
+
         state.cases.forEach((caseItem) => {
           if (caseItem.reports) {
-            const report = caseItem.reports.find(r => r.report_id === reportId || r.id === reportId);
+            const report = caseItem.reports.find(
+              (r) => r.report_id === reportId || r.id === reportId
+            );
             if (report) {
               report.is_done = true;
             }
@@ -440,7 +479,7 @@ const casesSlice = createSlice({
         });
       })
       .addCase(completeProcess.rejected, (state, action) => {
-        const reportId = action.meta.arg;
+        const { reportId } = action.meta.arg;
         delete state.loadingReportIds[reportId];
         state.error = action.payload || "Failed to complete process";
       });
@@ -449,6 +488,8 @@ const casesSlice = createSlice({
 
 export const {
   clearTreatmentTimer,
+  clearAllTreatmentTimers,
+  clearExecutionStatus,
   setPendingReportData,
   clearPendingReportData,
   setCurrentCaseId,
@@ -461,18 +502,29 @@ export const {
 
 export default casesSlice.reducer;
 
+// Selectors
 export const selectAllCases = (state) => state.cases.cases;
 export const selectCasesStatus = (state) => state.cases.status;
+
 export const selectCurrentCase = (state) => {
   const { cases, currentCaseId } = state.cases;
   return cases.find((c) => c.case_id === currentCaseId);
 };
-export const selectActiveTreatment = (state) => ({
-  timerEnd: state.cases.treatmentTimerEnd,
-  reportId: state.cases.activeReportId,
-  patientName: state.cases.activePatientName,
-  caseTitle: state.cases.activeCaseTitle,
-  deviceId: state.cases.activeDeviceId,
-});
-export const selectExecutionStatus = (state) => state.cases.executionStatus;
+
+export const selectActiveTreatmentForCase = (caseId) => (state) => {
+  return state.cases.activeTreatmentsByCaseId[caseId] || null;
+};
+
+export const selectAllActiveTreatments = (state) => {
+  return state.cases.activeTreatmentsByCaseId;
+};
+
+export const selectExecutionStatusForCase = (caseId) => (state) => {
+  return state.cases.executionStatusByCase[caseId] || null;
+};
+
 export const selectPendingReportData = (state) => state.cases.pendingReportData;
+
+export const selectCaseHasActiveTreatment = (caseId) => (state) => {
+  return !!state.cases.activeTreatmentsByCaseId[caseId];
+};

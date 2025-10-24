@@ -34,6 +34,9 @@ import {
   setPendingReportData,
   clearPendingReportData,
   fetchCases,
+  clearExecutionStatus,
+  selectActiveTreatmentForCase,
+  selectExecutionStatusForCase,
 } from "../../../../redux/slices/casesSlice";
 
 import Modal from "../../../../UI/Modal";
@@ -122,6 +125,7 @@ function SelectDeviceModal() {
     patients,
   } = useSelector((state) => state.doctor);
   const { cases } = useSelector((state) => state.cases);
+  const { patientId } = useParams();
 
   const [selectedDeviceId, setSelectedDeviceId] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -155,6 +159,7 @@ function SelectDeviceModal() {
     const selectedDevice = devices.find(
       (d) => (d.device_id || d.id) === selectedDeviceId
     );
+
     if (selectedDevice?.is_running) {
       toast.error(
         "This device is currently in use. Please select another device."
@@ -209,6 +214,8 @@ function SelectDeviceModal() {
           reportId: createdReport.report_id,
           patientName: patientName,
           caseTitle: caseTitle,
+          caseId: currentCaseId,
+          patientId: casePatientId,
         })
       );
 
@@ -218,6 +225,10 @@ function SelectDeviceModal() {
 
       await dispatch(fetchDoctorAllDevices());
 
+      if (patientId) {
+        await dispatch(fetchCases(Number(patientId)));
+      }
+
       if (currentCaseId) {
         await dispatch(checkExecutionStatus(currentCaseId));
       }
@@ -225,6 +236,8 @@ function SelectDeviceModal() {
       dispatch(clearPendingReportData());
       dispatch(setDeviceSelectModalOpen(false));
       setSelectedDeviceId(null);
+
+      toast.success("Treatment started successfully!");
     } catch (error) {
       toast.error(
         error.message || "Failed to start treatment. Please try again."
@@ -250,7 +263,7 @@ function SelectDeviceModal() {
     (device) => !device.is_running && device.is_online
   );
   const busyDevices = devices.filter(
-    (device) => !device.is_running && !device.is_online
+    (device) => device.is_running || !device.is_online
   );
 
   return (
@@ -299,7 +312,8 @@ function SelectDeviceModal() {
               <Clock className="w-10 h-10 mx-auto mb-3" />
               <p className="font-medium">All devices are currently in use</p>
               <p className="text-sm mt-1">
-                Please wait for a device to become available.
+                Please wait for a device to become available or use a different
+                device.
               </p>
             </div>
           )}
@@ -379,8 +393,8 @@ function SelectDeviceModal() {
                         </p>
                         <div className="mt-2 flex items-center text-xs text-red-600">
                           <div className="w-2 h-2 bg-red-500 rounded-full mr-1 animate-pulse"></div>
-                          {!device.is_online && "Offline"}
-                          {device.is_running && "Busy"}
+                          {device.is_running && "In Use"}
+                          {!device.is_online && !device.is_running && "Offline"}
                         </div>
                       </div>
                     );
@@ -826,37 +840,87 @@ function NewReportModal() {
 
 function CaseModal() {
   const dispatch = useDispatch();
-  const { cases, currentCaseId, executionStatus, activeReportId } = useSelector(
-    (state) => state.cases
-  );
+  const { cases, currentCaseId } = useSelector((state) => state.cases);
   const { devices } = useSelector((state) => state.doctor);
   const { patientId } = useParams();
 
   const [noDeviceModalOpen, setNoDeviceModalOpen] = useState(false);
-  const [executionWarningOpen, setExecutionWarningOpen] = useState(false);
-  const [checkingStatus, setCheckingStatus] = useState(false);
   const [showCancelProcessModal, setShowCancelProcessModal] = useState(false);
   const [isCancellingProcess, setIsCancellingProcess] = useState(false);
   const [localRemainingSeconds, setLocalRemainingSeconds] = useState(null);
+  const [isCheckingExecutionStatus, setIsCheckingExecutionStatus] =
+    useState(false);
+  const [lastExecutionCheck, setLastExecutionCheck] = useState(0);
+
+  // Use selectors to get case-specific data
+  const activeTreatment = useSelector(
+    selectActiveTreatmentForCase(currentCaseId)
+  );
+  const executionStatus = useSelector(
+    selectExecutionStatusForCase(currentCaseId)
+  );
 
   const selectedCase = cases.find((c) => c.case_id === currentCaseId);
   const hasDeviceAccess = devices && devices.length > 0;
   const reports = selectedCase?.reports || [];
 
-  const hasActiveExecution = !!(
-    executionStatus?.execution &&
-    executionStatus.execution.report_id &&
-    executionStatus.execution.is_executed === false &&
-    executionStatus.execution.started_at !== null &&
-    executionStatus.execution.started_at !== undefined
+  // Check if THIS SPECIFIC CASE has an active treatment
+  const caseHasActiveTreatment = !!(
+    activeTreatment ||
+    (executionStatus?.execution &&
+      executionStatus.execution.report_id &&
+      executionStatus.execution.is_executed === false &&
+      executionStatus.execution.started_at !== null &&
+      executionStatus.execution.started_at !== undefined)
   );
 
-  const activeExecutionReportId = hasActiveExecution
-    ? executionStatus.execution.report_id
+  // Get all execution statuses and active treatments from Redux state
+  const {
+    executionStatusByCase,
+    activeTreatmentsByCaseId,
+    executionStatusLoading,
+  } = useSelector((state) => state.cases);
+
+  // Check if PATIENT has ANY active treatment across ALL their cases
+  const patientHasActiveTreatment = useMemo(() => {
+    if (!patientId || !cases.length) return false;
+
+    // Check all cases for this patient for active treatments
+    return cases.some((caseItem) => {
+      const caseExecutionStatus = executionStatusByCase[caseItem.case_id];
+      const caseActiveTreatment = activeTreatmentsByCaseId[caseItem.case_id];
+
+      return !!(
+        caseActiveTreatment ||
+        (caseExecutionStatus?.execution &&
+          caseExecutionStatus.execution.report_id &&
+          caseExecutionStatus.execution.is_executed === false &&
+          caseExecutionStatus.execution.started_at !== null &&
+          caseExecutionStatus.execution.started_at !== undefined)
+      );
+    });
+  }, [patientId, cases, executionStatusByCase, activeTreatmentsByCaseId]);
+
+  const activeExecutionReportId = caseHasActiveTreatment
+    ? activeTreatment?.reportId || executionStatus?.execution?.report_id
     : null;
 
-  const canAddReport =
-    !executionStatus || executionStatus.can_add_report !== false;
+  const isNewReportButtonDisabled =
+    !selectedCase ||
+    !hasDeviceAccess ||
+    patientHasActiveTreatment ||
+    !executionStatus?.can_add_report;
+
+  // Debug information to show why button is disabled
+  const buttonDisabledReasons = [];
+  if (!selectedCase) buttonDisabledReasons.push("No selected case");
+  if (!hasDeviceAccess) buttonDisabledReasons.push("No device access");
+  if (patientHasActiveTreatment)
+    buttonDisabledReasons.push("Patient has active treatment");
+  if (!executionStatus?.can_add_report)
+    buttonDisabledReasons.push("Backend says can_add_report is false");
+  if (isCheckingExecutionStatus)
+    buttonDisabledReasons.push("Checking execution status");
 
   useEffect(() => {
     if (executionStatus?.execution?.remaining_seconds) {
@@ -884,20 +948,73 @@ function CaseModal() {
   }, [localRemainingSeconds]);
 
   useEffect(() => {
-    if (currentCaseId && patientId) {
-      dispatch(checkExecutionStatus(currentCaseId));
+    if (patientId) {
+      setIsCheckingExecutionStatus(false);
       dispatch(fetchCases(Number(patientId)));
     }
-  }, [currentCaseId, activeReportId, dispatch, patientId]);
+  }, [patientId, dispatch]);
+
+  // Check execution status for all cases when cases are loaded (only once)
+  useEffect(() => {
+    if (cases.length > 0 && !isCheckingExecutionStatus) {
+      const now = Date.now();
+      const timeSinceLastCheck = now - lastExecutionCheck;
+
+      // Debounce: only check if it's been more than 2 seconds since last check
+      if (timeSinceLastCheck > 2000) {
+        setIsCheckingExecutionStatus(true);
+        setLastExecutionCheck(now);
+
+        // Only check execution status for cases that don't already have it
+        const casesToCheck = cases.filter(
+          (caseItem) => !executionStatusByCase[caseItem.case_id]
+        );
+
+        if (casesToCheck.length > 0) {
+          const promises = casesToCheck.map((caseItem) =>
+            dispatch(checkExecutionStatus(caseItem.case_id))
+          );
+
+          // Wait for all execution status checks to complete
+          Promise.allSettled(promises).then(() => {
+            setIsCheckingExecutionStatus(false);
+          });
+        } else {
+          // All cases already have execution status, no need to check
+          setIsCheckingExecutionStatus(false);
+        }
+      }
+    }
+  }, [
+    cases,
+    dispatch,
+    executionStatusByCase,
+    isCheckingExecutionStatus,
+    lastExecutionCheck,
+  ]);
 
   useEffect(() => {
-    if (!currentCaseId) return;
+    if (!patientId || cases.length === 0) return;
 
     let intervalId;
 
-    if (hasActiveExecution || !canAddReport) {
+    if (patientHasActiveTreatment) {
       intervalId = setInterval(() => {
-        dispatch(checkExecutionStatus(currentCaseId));
+        // Only check execution status for cases that have active treatments
+        cases.forEach((caseItem) => {
+          const caseExecutionStatus = executionStatusByCase[caseItem.case_id];
+          const caseActiveTreatment =
+            activeTreatmentsByCaseId[caseItem.case_id];
+
+          // Only check if this case has an active treatment or incomplete execution
+          if (
+            caseActiveTreatment ||
+            (caseExecutionStatus?.execution &&
+              caseExecutionStatus.execution.is_executed === false)
+          ) {
+            dispatch(checkExecutionStatus(caseItem.case_id));
+          }
+        });
       }, 30000);
     }
 
@@ -906,56 +1023,43 @@ function CaseModal() {
         clearInterval(intervalId);
       }
     };
-  }, [currentCaseId, hasActiveExecution, canAddReport, dispatch]);
+  }, [
+    patientId,
+    cases,
+    patientHasActiveTreatment,
+    dispatch,
+    executionStatusByCase,
+    activeTreatmentsByCaseId,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      // Clear execution status for all cases when component unmounts
+      cases.forEach((caseItem) => {
+        dispatch(clearExecutionStatus(caseItem.case_id));
+      });
+    };
+  }, [cases, dispatch]);
 
   const handleOpenReportDetails = (report) => {
     dispatch(setCurrentReport(report));
     dispatch(setReportDetailsModalOpen(true));
   };
 
-  const handleStartNewReport = async () => {
+  const handleStartNewReport = () => {
     if (!hasDeviceAccess) {
       setNoDeviceModalOpen(true);
       return;
     }
 
-    setCheckingStatus(true);
-
-    try {
-      const result = await dispatch(
-        checkExecutionStatus(currentCaseId)
-      ).unwrap();
-
-      const freshCanAddReport = !result || result.can_add_report !== false;
-      const freshHasActiveExecution = !!(
-        result?.execution &&
-        result.execution.report_id &&
-        result.execution.is_executed === false &&
-        result.execution.started_at !== null &&
-        result.execution.started_at !== undefined
+    if (patientHasActiveTreatment) {
+      toast.warning(
+        "This patient has an active treatment running in another case. Please wait for it to complete before starting a new report."
       );
-
-      if (!freshCanAddReport) {
-        setExecutionWarningOpen(true);
-        return;
-      }
-
-      if (freshHasActiveExecution) {
-        setExecutionWarningOpen(true);
-        return;
-      }
-
-      if (activeReportId) {
-        setExecutionWarningOpen(true);
-        return;
-      }
-
-      dispatch(setNewReportModalOpen(true));
-    } catch (error) {
-      toast.error("Failed to check execution status. Please try again.");
-    } finally {
-      setCheckingStatus(false);
+      return;
     }
+
+    dispatch(setNewReportModalOpen(true));
   };
 
   const handleCancelProcess = () => {
@@ -963,18 +1067,19 @@ function CaseModal() {
   };
 
   const handleConfirmCancelProcess = async () => {
-    if (!activeExecutionReportId) {
+    if (!activeExecutionReportId || !currentCaseId) {
       toast.error("No active process to cancel.");
       return;
     }
 
     setIsCancellingProcess(true);
     try {
-      await dispatch(cancelProcess(activeExecutionReportId)).unwrap();
-
-      if (currentCaseId) {
-        await dispatch(checkExecutionStatus(currentCaseId));
-      }
+      await dispatch(
+        cancelProcess({
+          reportId: activeExecutionReportId,
+          caseId: currentCaseId,
+        })
+      ).unwrap();
 
       await dispatch(fetchDoctorAllDevices());
 
@@ -982,7 +1087,12 @@ function CaseModal() {
         await dispatch(fetchCases(Number(patientId)));
       }
 
+      if (currentCaseId) {
+        await dispatch(checkExecutionStatus(currentCaseId));
+      }
+
       setShowCancelProcessModal(false);
+      toast.success("Treatment process cancelled successfully!");
     } catch (error) {
       toast.error("Failed to cancel the treatment process. Please try again.");
     } finally {
@@ -991,39 +1101,14 @@ function CaseModal() {
   };
 
   const getRemainingTimeDisplay = () => {
-    if (!localRemainingSeconds) return null;
+    const remainingSeconds = localRemainingSeconds;
 
-    const minutes = Math.floor(localRemainingSeconds / 60);
-    const seconds = localRemainingSeconds % 60;
+    if (!remainingSeconds || remainingSeconds <= 0) return null;
+
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
     return `${minutes}m ${seconds}s`;
   };
-
-  const getBlockedReason = () => {
-    if (hasActiveExecution) {
-      return {
-        title: "Active Treatment in Progress",
-        description: `A treatment is currently running. Please wait ${
-          getRemainingTimeDisplay() || "for it to complete"
-        } before starting a new treatment.`,
-        severity: "warning",
-      };
-    }
-
-    if (!canAddReport && executionStatus) {
-      const remainingTime = getRemainingTimeDisplay();
-      return {
-        title: "Cannot Create Report",
-        description: remainingTime
-          ? `Please wait ${remainingTime} before creating a new report.`
-          : "You have an unfinished report. Please complete it before creating a new one.",
-        severity: "info",
-      };
-    }
-
-    return null;
-  };
-
-  const blockedReason = getBlockedReason();
 
   return (
     <div className="p-4 sm:p-6 h-full flex flex-col">
@@ -1040,11 +1125,24 @@ function CaseModal() {
         <div className="flex gap-3 flex-shrink-0">
           <Button
             varient="primary"
-            className="flex items-center bg-green-500 hover:bg-green-600 text-sm"
+            className={`flex items-center text-sm ${
+              isNewReportButtonDisabled || isCheckingExecutionStatus
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-green-500 hover:bg-green-600"
+            }`}
             onClick={handleStartNewReport}
-            disabled={!selectedCase || checkingStatus}
+            disabled={isNewReportButtonDisabled || isCheckingExecutionStatus}
+            title={
+              isCheckingExecutionStatus
+                ? "Checking treatment status..."
+                : !hasDeviceAccess
+                ? "No device access"
+                : patientHasActiveTreatment
+                ? "This patient has an active treatment running in another case"
+                : "Create new report"
+            }
           >
-            {checkingStatus ? (
+            {isCheckingExecutionStatus ? (
               <>
                 <LoadingSpinner
                   variant="spinner"
@@ -1071,64 +1169,145 @@ function CaseModal() {
         </div>
       </div>
 
-      {hasActiveExecution && activeExecutionReportId && (
+      {/* ============= Debug Information - Remove this in production ============= */}
+      {isNewReportButtonDisabled && (
+        <div className="mb-4 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-lg">
+          <div className="flex items-start">
+            <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5 mr-3" />
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-blue-800">
+                Debug: New Report Button Disabled
+              </p>
+              <p className="text-sm text-blue-700 mt-1">
+                Reasons: {buttonDisabledReasons.join(", ")}
+              </p>
+              <div className="mt-2 text-xs text-blue-600">
+                <p>
+                  <strong>Debug Info:</strong>
+                </p>
+                <p>
+                  • Selected Case:{" "}
+                  {selectedCase ? `Yes (ID: ${selectedCase.case_id})` : "No"}
+                </p>
+                <p>
+                  • Has Device Access: {hasDeviceAccess ? "Yes" : "No"}{" "}
+                  (Devices: {devices?.length || 0})
+                </p>
+                <p>
+                  • Patient Has Active Treatment:{" "}
+                  {patientHasActiveTreatment ? "Yes" : "No"}
+                </p>
+                <p>
+                  • Can Add Report:{" "}
+                  {executionStatus?.can_add_report ? "Yes" : "No"}
+                </p>
+                <p>
+                  • Is Checking Status:{" "}
+                  {isCheckingExecutionStatus ? "Yes" : "No"}
+                </p>
+                <p>• Cases Count: {cases.length}</p>
+                <p>
+                  • Execution Status:{" "}
+                  {executionStatus ? "Loaded" : "Not loaded"}
+                </p>
+                <p>• Current Case ID: {currentCaseId || "None"}</p>
+                <p>• Patient ID: {patientId}</p>
+                {executionStatus && (
+                  <div className="mt-1 p-2 bg-blue-100 rounded">
+                    <p>
+                      <strong>Execution Status Details:</strong>
+                    </p>
+                    <p>
+                      • Can Add Report:{" "}
+                      {executionStatus.can_add_report ? "true" : "false"}
+                    </p>
+                    {executionStatus.execution && (
+                      <>
+                        <p>
+                          • Report ID:{" "}
+                          {executionStatus.execution.report_id || "None"}
+                        </p>
+                        <p>
+                          • Is Executed:{" "}
+                          {executionStatus.execution.is_executed
+                            ? "true"
+                            : "false"}
+                        </p>
+                        <p>
+                          • Started At:{" "}
+                          {executionStatus.execution.started_at || "None"}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {patientHasActiveTreatment && (
         <div className="mb-4 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-lg">
           <div className="flex items-start justify-between">
             <div className="flex items-start flex-1">
               <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5 mr-3 animate-pulse" />
               <div className="flex-1">
                 <p className="text-sm font-semibold text-yellow-800">
-                  Active Treatment in Progress
+                  Active Treatment in Progress for This Patient
                 </p>
                 <p className="text-sm text-yellow-700 mt-1">
-                  Treatment is currently running for{" "}
-                  <strong>Report #{activeExecutionReportId}</strong>. New
-                  reports cannot be created until this treatment completes.
+                  This patient has an active treatment running in another case.
+                  New reports cannot be created until the current treatment
+                  completes.
                 </p>
-                <div className="mt-3 p-3 bg-white rounded border border-yellow-200">
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <span className="text-yellow-600 font-semibold">
-                        Report ID:
-                      </span>
-                      <span className="ml-1 text-yellow-800">
-                        #{activeExecutionReportId}
-                      </span>
+
+                {executionStatus?.execution && (
+                  <div className="mt-3 p-3 bg-white rounded border border-yellow-200">
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <span className="text-yellow-600 font-semibold">
+                          Report ID:
+                        </span>
+                        <span className="ml-1 text-yellow-800">
+                          #{activeExecutionReportId}
+                        </span>
+                      </div>
+                      {executionStatus.execution.device_name && (
+                        <div>
+                          <span className="text-yellow-600 font-semibold">
+                            Device:
+                          </span>
+                          <span className="ml-1 text-yellow-800">
+                            {executionStatus.execution.device_name}
+                          </span>
+                        </div>
+                      )}
+                      {executionStatus.execution.started_at && (
+                        <div>
+                          <span className="text-yellow-600 font-semibold">
+                            Started:
+                          </span>
+                          <span className="ml-1 text-yellow-800">
+                            {new Date(
+                              executionStatus.execution.started_at
+                            ).toLocaleTimeString()}
+                          </span>
+                        </div>
+                      )}
+                      {getRemainingTimeDisplay() && (
+                        <div>
+                          <span className="text-yellow-600 font-semibold">
+                            Time Remaining:
+                          </span>
+                          <span className="ml-1 text-yellow-800 font-bold">
+                            {getRemainingTimeDisplay()}
+                          </span>
+                        </div>
+                      )}
                     </div>
-                    {executionStatus.execution.device_name && (
-                      <div>
-                        <span className="text-yellow-600 font-semibold">
-                          Device:
-                        </span>
-                        <span className="ml-1 text-yellow-800">
-                          {executionStatus.execution.device_name}
-                        </span>
-                      </div>
-                    )}
-                    {executionStatus.execution.started_at && (
-                      <div>
-                        <span className="text-yellow-600 font-semibold">
-                          Started:
-                        </span>
-                        <span className="ml-1 text-yellow-800">
-                          {new Date(
-                            executionStatus.execution.started_at
-                          ).toLocaleTimeString()}
-                        </span>
-                      </div>
-                    )}
-                    {getRemainingTimeDisplay() && (
-                      <div>
-                        <span className="text-yellow-600 font-semibold">
-                          Time Remaining:
-                        </span>
-                        <span className="ml-1 text-yellow-800 font-bold">
-                          {getRemainingTimeDisplay()}
-                        </span>
-                      </div>
-                    )}
                   </div>
-                </div>
+                )}
               </div>
             </div>
 
@@ -1145,29 +1324,21 @@ function CaseModal() {
         </div>
       )}
 
-      {!canAddReport &&
-        executionStatus &&
-        !hasActiveExecution &&
-        executionStatus.execution && (
-          <div className="mb-4 p-4 bg-orange-50 border-l-4 border-orange-400 rounded-lg">
+      {executionStatus?.execution &&
+        executionStatus.execution.started_at === null &&
+        executionStatus.execution.report_id && (
+          <div className="mb-4 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-lg">
             <div className="flex items-start">
-              <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5 mr-3" />
+              <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5 mr-3" />
               <div className="flex-1">
-                <p className="text-sm font-semibold text-orange-800">
-                  Report Creation Temporarily Blocked
+                <p className="text-sm font-semibold text-blue-800">
+                  Incomplete Report Found
                 </p>
-                <p className="text-sm text-orange-700 mt-1">
-                  {getRemainingTimeDisplay()
-                    ? `Please wait ${getRemainingTimeDisplay()} before creating a new report for this patient.`
-                    : `You have an incomplete report (Report #${executionStatus.execution.report_id}). Complete the treatment process before creating a new report.`}
+                <p className="text-sm text-blue-700 mt-1">
+                  Report #{executionStatus.execution.report_id} was created but
+                  the treatment was never started. You can still create new
+                  reports for this case.
                 </p>
-                {executionStatus.execution.is_executed === false && (
-                  <p className="text-xs text-orange-600 mt-2 bg-orange-100 p-2 rounded">
-                    <strong>Tip:</strong> Start the treatment process for Report
-                    #{executionStatus.execution.report_id} or wait for the
-                    restriction to expire.
-                  </p>
-                )}
               </div>
             </div>
           </div>
@@ -1193,15 +1364,35 @@ function CaseModal() {
       {reports.length === 0 ? (
         <div className="text-center py-10 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg flex-1 flex items-center justify-center">
           <div>
-            <FileText className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-            <p className="text-lg font-medium mb-2">No reports yet</p>
-            <p className="text-sm">
-              {hasDeviceAccess
-                ? canAddReport
-                  ? "Start by creating your first treatment report for this case."
-                  : "Report creation is temporarily restricted. Check the warning above."
-                : "You need device access to create reports. Contact your administrator."}
-            </p>
+            {isCheckingExecutionStatus ? (
+              <>
+                <LoadingSpinner
+                  variant="spinner"
+                  size="md"
+                  color="gray"
+                  className="mx-auto mb-4"
+                />
+                <p className="text-lg font-medium mb-2">
+                  Checking treatment status...
+                </p>
+                <p className="text-sm">
+                  Please wait while we verify if there are any active
+                  treatments.
+                </p>
+              </>
+            ) : (
+              <>
+                <FileText className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                <p className="text-lg font-medium mb-2">No reports yet</p>
+                <p className="text-sm">
+                  {hasDeviceAccess
+                    ? !patientHasActiveTreatment
+                      ? "Start by creating your first treatment report for this case."
+                      : "This patient has an active treatment running in another case. Wait for it to complete before creating new reports."
+                    : "You need device access to create reports. Contact your administrator."}
+                </p>
+              </>
+            )}
           </div>
         </div>
       ) : (
@@ -1380,156 +1571,6 @@ function CaseModal() {
                   Yes, Cancel Treatment
                 </div>
               )}
-            </Button>
-          </div>
-        </div>
-      </Modal>
-
-      <Modal
-        open={executionWarningOpen}
-        onClose={() => setExecutionWarningOpen(false)}
-        title={blockedReason?.title || "Cannot Create New Report"}
-        size="lg"
-      >
-        <div className="p-6">
-          <div
-            className={`flex items-start space-x-3 p-4 rounded-lg mb-4 ${
-              hasActiveExecution
-                ? "bg-yellow-50 border border-yellow-200"
-                : "bg-orange-50 border border-orange-200"
-            }`}
-          >
-            {hasActiveExecution ? (
-              <Clock className="w-6 h-6 text-yellow-600 flex-shrink-0 mt-0.5 animate-pulse" />
-            ) : (
-              <AlertCircle className="w-6 h-6 text-orange-600 flex-shrink-0 mt-0.5" />
-            )}
-            <div className="flex-1">
-              <p
-                className={`text-sm font-semibold mb-2 ${
-                  hasActiveExecution ? "text-yellow-800" : "text-orange-800"
-                }`}
-              >
-                {blockedReason?.description ||
-                  "Report creation is currently blocked for this patient."}
-              </p>
-
-              {executionStatus?.execution && (
-                <div className="mt-3 p-3 bg-white rounded border border-gray-200">
-                  <p className="text-xs text-gray-600 font-semibold mb-2">
-                    Execution Details:
-                  </p>
-                  <div className="space-y-1">
-                    {executionStatus.execution.report_id && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Report ID:</span>
-                        <span className="font-semibold text-gray-900">
-                          #{executionStatus.execution.report_id}
-                        </span>
-                      </div>
-                    )}
-                    {executionStatus.execution.device_name && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Device:</span>
-                        <span className="font-semibold text-gray-900">
-                          {executionStatus.execution.device_name}
-                        </span>
-                      </div>
-                    )}
-                    {getRemainingTimeDisplay() && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Time Remaining:</span>
-                        <span className="font-bold text-yellow-600">
-                          {getRemainingTimeDisplay()}
-                        </span>
-                      </div>
-                    )}
-                    {executionStatus.execution.started_at && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Started:</span>
-                        <span className="text-gray-900">
-                          {new Date(
-                            executionStatus.execution.started_at
-                          ).toLocaleString()}
-                        </span>
-                      </div>
-                    )}
-                    {executionStatus.execution.deadline && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Expected End:</span>
-                        <span className="text-gray-900">
-                          {new Date(
-                            executionStatus.execution.deadline
-                          ).toLocaleString()}
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex justify-between text-sm pt-2 border-t">
-                      <span className="text-gray-600">Executed:</span>
-                      <span
-                        className={`font-semibold ${
-                          executionStatus.execution.is_executed
-                            ? "text-green-600"
-                            : "text-orange-600"
-                        }`}
-                      >
-                        {executionStatus.execution.is_executed ? "Yes" : "No"}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Can Add Report:</span>
-                      <span
-                        className={`font-semibold ${
-                          executionStatus.can_add_report
-                            ? "text-green-600"
-                            : "text-red-600"
-                        }`}
-                      >
-                        {executionStatus.can_add_report ? "Yes" : "No"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded">
-                <p className="text-xs text-blue-800">
-                  <strong>What can I do?</strong>
-                </p>
-                <ul className="text-xs text-blue-700 mt-1 ml-4 list-disc space-y-1">
-                  {hasActiveExecution ? (
-                    <>
-                      <li>
-                        Wait for the current treatment to complete (
-                        {getRemainingTimeDisplay()})
-                      </li>
-                      <li>
-                        Monitor progress in the timer widget (bottom-right)
-                      </li>
-                      <li>
-                        You can still view existing reports during this time
-                      </li>
-                    </>
-                  ) : (
-                    <>
-                      <li>Wait for the backend restriction to expire</li>
-                      <li>
-                        The page will auto-refresh the status every 30 seconds
-                      </li>
-                      <li>You can still view existing reports</li>
-                    </>
-                  )}
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-3">
-            <Button
-              varient="primary"
-              onClick={() => setExecutionWarningOpen(false)}
-            >
-              I Understand
             </Button>
           </div>
         </div>
