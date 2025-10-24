@@ -21,10 +21,13 @@ import PatientSelector from "./_components/PatientSelector";
 
 import LoadingSpinner from "../../UI/LoadingSpinner";
 import SkeletonLoader from "../../UI/SkeletonLoader";
+import fixProfilePhoto from "../../utils/fixProfilePhoto";
 
 export default function DoctorOverview() {
   const dispatch = useDispatch();
-  const { appointments, isLoading, selectedWeek } = useSelector((state) => state.doctor);
+  const { appointments, isLoading, selectedWeek } = useSelector(
+    (state) => state.doctor
+  );
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
@@ -46,6 +49,18 @@ export default function DoctorOverview() {
     status: "",
     description: "",
   });
+
+  // Helper function to check if a date is today
+  const isToday = (dateString) => {
+    if (!dateString) return false;
+    const today = new Date();
+    const compareDate = new Date(dateString);
+    return (
+      compareDate.getDate() === today.getDate() &&
+      compareDate.getMonth() === today.getMonth() &&
+      compareDate.getFullYear() === today.getFullYear()
+    );
+  };
 
   // Fetch appointments on component mount
   useEffect(() => {
@@ -75,7 +90,11 @@ export default function DoctorOverview() {
     e.preventDefault();
 
     // Validation
-    if (!addFormData.patient_id || !addFormData.dt || !addFormData.description) {
+    if (
+      !addFormData.patient_id ||
+      !addFormData.dt ||
+      !addFormData.description
+    ) {
       toast.error("Please fill in all required fields");
       return;
     }
@@ -123,6 +142,15 @@ export default function DoctorOverview() {
     } catch (error) {
       toast.error("Failed to update appointment. Please try again.");
     }
+  };
+
+  // Handle completed checkbox toggle
+  const handleCompletedToggle = (e) => {
+    const isChecked = e.target.checked;
+    setUpdateFormData((prev) => ({
+      ...prev,
+      status: isChecked ? "completed" : "scheduled",
+    }));
   };
 
   // Handle delete appointment
@@ -176,7 +204,11 @@ export default function DoctorOverview() {
 
         <div className="flex items-center justify-between gap-2 flex-shrink-0 my-4">
           <h2 className="text-xl font-bold">Today Schedule</h2>
-          <Button varient="primary" onClick={() => setShowAddModal(true)} disabled={isLoading}>
+          <Button
+            varient="primary"
+            onClick={() => setShowAddModal(true)}
+            disabled={isLoading}
+          >
             {isLoading ? (
               <span className="flex items-center gap-2">
                 <LoadingSpinner variant="spinner" size="xs" color="white" />
@@ -184,7 +216,13 @@ export default function DoctorOverview() {
               </span>
             ) : (
               <div className="flex items-center gap-2">
-                <svg width="20" height="20" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 25 26"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
                   <path
                     d="M8.19336 13H16.3867"
                     stroke="white"
@@ -220,36 +258,52 @@ export default function DoctorOverview() {
               varient="primary"
               className="bg-white !text-black"
               onClick={() => navigateWeek(-1)}
-              disabled={isLoading}>
+              disabled={isLoading}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
                 strokeWidth={1.5}
                 stroke="currentColor"
-                className="size-5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 15.75 3 12m0 0 3.75-3.75M3 12h18" />
+                className="size-5"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6.75 15.75 3 12m0 0 3.75-3.75M3 12h18"
+                />
               </svg>
             </Button>
 
             <span className="text-sm font-medium text-gray-700">
               Week of
-              {new Date(selectedWeek).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+              {new Date(selectedWeek).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
             </span>
 
             <Button
               varient="primary"
               className="bg-white !text-black"
               onClick={() => navigateWeek(1)}
-              disabled={isLoading}>
+              disabled={isLoading}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
                 strokeWidth={1.5}
                 stroke="currentColor"
-                className="size-5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+                className="size-5"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3"
+                />
               </svg>
             </Button>
           </div>
@@ -280,7 +334,10 @@ export default function DoctorOverview() {
           <DashedHr />
         </div>
 
-        <section className="flex-1 flex flex-col overflow-hidden mt-4" style={{ minHeight: 0 }}>
+        <section
+          className="flex-1 flex flex-col overflow-hidden mt-4"
+          style={{ minHeight: 0 }}
+        >
           <div className="flex justify-between flex-shrink-0 mb-4">
             <h2 className="text-xl font-bold">Patient</h2>
             <Link to="/patients" className="flex items-center text-xs">
@@ -302,12 +359,19 @@ export default function DoctorOverview() {
 
       {/* Add Appointment Modal */}
       {showAddModal && (
-        <Modal open={showAddModal} onClose={() => setShowAddModal(false)} title="Add New Appointment" size="lg">
+        <Modal
+          open={showAddModal}
+          onClose={() => setShowAddModal(false)}
+          title="Add New Appointment"
+          size="lg"
+        >
           <div className="p-6">
             <div className="space-y-4">
               <PatientSelector
                 value={addFormData.patient_id}
-                onChange={(patientId) => handleAddFormChange("patient_id", patientId)}
+                onChange={(patientId) =>
+                  handleAddFormChange("patient_id", patientId)
+                }
               />
 
               <div>
@@ -324,25 +388,14 @@ export default function DoctorOverview() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                <select
-                  value={addFormData.status}
-                  onChange={(e) => handleAddFormChange("status", e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
-                  <option value="scheduled">Scheduled</option>
-                  <option value="pending">Pending</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
-              </div>
-
-              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Description <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   value={addFormData.description}
-                  onChange={(e) => handleAddFormChange("description", e.target.value)}
+                  onChange={(e) =>
+                    handleAddFormChange("description", e.target.value)
+                  }
                   rows="4"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Enter appointment description"
@@ -352,10 +405,18 @@ export default function DoctorOverview() {
             </div>
 
             <div className="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
-              <Button varient="secondary" onClick={() => setShowAddModal(false)} disabled={isLoading}>
+              <Button
+                varient="secondary"
+                onClick={() => setShowAddModal(false)}
+                disabled={isLoading}
+              >
                 Cancel
               </Button>
-              <Button varient="primary" onClick={handleAddSubmit} disabled={isLoading}>
+              <Button
+                varient="primary"
+                onClick={handleAddSubmit}
+                disabled={isLoading}
+              >
                 {isLoading ? (
                   <span className="flex items-center gap-2">
                     <LoadingSpinner variant="spinner" size="xs" color="white" />
@@ -379,13 +440,24 @@ export default function DoctorOverview() {
             setSelectedAppointment(null);
           }}
           title="Update Appointment"
-          size="lg">
+          size="lg"
+        >
           <div className="p-6">
-            <div className="mb-4 p-4 bg-gray-50 rounded-md">
-              <h4 className="font-medium text-gray-900">
-                Patient: {selectedAppointment.patient_name} {selectedAppointment.patient_lastname}
-              </h4>
-              <p className="text-sm text-gray-600">ID: {selectedAppointment.patient_id}</p>
+            <div className="flex items-center gap-2 mb-4 p-4 bg-gray-50 rounded-md">
+              <img
+                src={fixProfilePhoto(selectedAppointment.profile_image)}
+                alt=""
+                className="w-10 h-10 rounded-full object-cover"
+              />
+              <div>
+                <h4 className="font-medium text-gray-900">
+                  {selectedAppointment.patient_name}{" "}
+                  {selectedAppointment.patient_lastname}
+                </h4>
+                <p className="text-sm text-gray-600">
+                  ID: {selectedAppointment.patient_id}
+                </p>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -403,25 +475,14 @@ export default function DoctorOverview() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                <select
-                  value={updateFormData.status}
-                  onChange={(e) => handleUpdateFormChange("status", e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
-                  <option value="scheduled">Scheduled</option>
-                  <option value="pending">Pending</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
-              </div>
-
-              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Description <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   value={updateFormData.description}
-                  onChange={(e) => handleUpdateFormChange("description", e.target.value)}
+                  onChange={(e) =>
+                    handleUpdateFormChange("description", e.target.value)
+                  }
                   rows="4"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Enter appointment description"
@@ -430,6 +491,28 @@ export default function DoctorOverview() {
               </div>
             </div>
 
+            {/* Completed Checkbox - Only visible for today's appointments */}
+            {isToday(updateFormData.dt) && (
+              <div className="mt-4">
+                <label className="flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={updateFormData.status === "completed"}
+                    onChange={handleCompletedToggle}
+                    className="w-3.5 cursor-pointer accent-gray-400"
+                  />
+                  <span className="ml-3 text-sm font-medium text-gray-900 flex items-center gap-2">
+                    completed
+                  </span>
+                </label>
+                {updateFormData.status === "completed" && (
+                  <p className="mt-2 text-xs text-green-700">
+                    ✓ This appointment is marked as completed
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
               <Button
                 varient="secondary"
@@ -437,10 +520,15 @@ export default function DoctorOverview() {
                   setShowUpdateModal(false);
                   setSelectedAppointment(null);
                 }}
-                disabled={isLoading}>
+                disabled={isLoading}
+              >
                 Cancel
               </Button>
-              <Button varient="primary" onClick={handleUpdateSubmit} disabled={isLoading}>
+              <Button
+                varient="primary"
+                onClick={handleUpdateSubmit}
+                disabled={isLoading}
+              >
                 {isLoading ? (
                   <span className="flex items-center gap-2">
                     <LoadingSpinner variant="spinner" size="xs" color="white" />
@@ -457,15 +545,27 @@ export default function DoctorOverview() {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
-        <Modal open={showDeleteModal} onClose={() => setShowDeleteModal(false)} title="Confirm Deletion" size="sm">
+        <Modal
+          open={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          title="Confirm Deletion"
+          size="sm"
+        >
           <div className="p-4 text-center">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               Are you sure you want to delete this appointment?
             </h3>
-            <p className="text-sm text-gray-500 mb-6">This action cannot be undone.</p>
+            <p className="text-sm text-gray-500 mb-6">
+              This action cannot be undone.
+            </p>
             <div className="flex justify-center space-x-4">
               <Button onClick={() => setShowDeleteModal(false)}>Cancel</Button>
-              <Button varient="primary" className="bg-red-500 text-white" onClick={confirmDelete} disabled={isLoading}>
+              <Button
+                varient="primary"
+                className="bg-red-500 text-white"
+                onClick={confirmDelete}
+                disabled={isLoading}
+              >
                 {isLoading ? (
                   <span className="flex items-center gap-2">
                     <LoadingSpinner variant="spinner" size="xs" color="white" />
