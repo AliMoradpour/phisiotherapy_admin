@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchDoctorProfile } from "../../redux/slices/doctorSlice";
 
@@ -6,13 +6,10 @@ import DashedHr from "../../UI/DashedHr";
 import fixProfilePhoto from "../../utils/fixProfilePhoto";
 import SkeletonLoader from "../../UI/SkeletonLoader";
 import DeviceUsageStats from "./_components/DeviceUsageStats";
-import Modal from "../../UI/Modal";
-import Button from "../../UI/Button";
 
 export default function Setting() {
   const dispatch = useDispatch();
   const { profile, isLoading } = useSelector((state) => state.doctor);
-  const [showStatsModal, setShowStatsModal] = useState(false);
 
   useEffect(() => {
     dispatch(fetchDoctorProfile());
@@ -106,33 +103,7 @@ export default function Setting() {
       <DashedHr className="my-8" />
 
       {/* Device Usage Section - Clean Card with Button */}
-      <div className="relative bg-gradient-to-br from-gray-900 to-black p-12 rounded-2xl mb-10">
-        {/* Decorative Corners */}
-        <div className="absolute w-4 h-4 bg-white inline-flex rounded-full top-3 left-3" />
-        <div className="absolute w-4 h-4 bg-white inline-flex rounded-full top-3 right-3" />
-        <div className="absolute w-4 h-4 bg-white inline-flex rounded-full bottom-3 left-3" />
-        <div className="absolute w-4 h-4 bg-white inline-flex rounded-full bottom-3 right-3" />
-
-        <div className="text-center">
-          <svg
-            className="mx-auto w-16 h-16 text-white/20 mb-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-            />
-          </svg>
-          <h3 className="text-2xl font-bold text-white mb-2">
-            Device Usage Statistics
-          </h3>
           <DeviceUsageStats />
-        </div>
-      </div>
     </section>
   );
 }
