@@ -108,8 +108,8 @@ const CircularProgressSplit = ({
         {/* Label 1 - Only show if value > 0 */}
         {safeValue1 > 0 && (
           <text
-            x={labelPos1.x + 9}
-            y={labelPos1.y + 4}
+            x={labelPos1.x}
+            y={labelPos1.y + 6}
             fill="#fff"
             fontSize="8"
             fontWeight="bold"
@@ -122,8 +122,8 @@ const CircularProgressSplit = ({
         {/* Label 2 - Only show if value > 0 */}
         {value2 !== null && safeValue2 > 0 && (
           <text
-            x={labelPos2.x - 9}
-            y={labelPos2.y}
+            x={labelPos2.x}
+            y={labelPos2.y - 6}
             fill="#fff"
             fontSize="8"
             fontWeight="bold"
