@@ -192,7 +192,7 @@ export default function Statistics() {
     }
   }, [watchedDeviceUsageTime, deviceUsageTimeRange]);
 
-  // Fetch data on component mount - ONLY ONCE
+  // Fetch data on component mount 
   useEffect(() => {
     if (hasInitialized) return;
 
@@ -212,7 +212,6 @@ export default function Statistics() {
     }
 
     setHasInitialized(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ====================== ADMIN STATISTICS ======================
