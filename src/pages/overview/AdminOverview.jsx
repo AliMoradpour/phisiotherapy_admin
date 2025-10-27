@@ -22,7 +22,6 @@ export default function AdminOverview() {
   const hasFetchedRef = useRef(false);
 
   useEffect(() => {
-    // Only fetch once when component mounts
     if (!hasFetchedRef.current && !subscription && !subscriptionLoading) {
       dispatch(fetchSubscription(), fetchAllDoctors());
       hasFetchedRef.current = true;

@@ -60,6 +60,7 @@ export default function OverviewList() {
 }
 
 const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
+  
   return (
     <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
       <div className="space-y-2 p-4 pb-20">
@@ -76,7 +77,7 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
                 key={doc.doctor_id}
                 name={doc.name + " " + doc.lastname}
                 profile={fixProfilePhoto(doc.profile_photo)}
-                device={doc.device_ids.length || 0}
+                devices={doc.device_ids}
                 patient={doc.patients_count || 0}
                 usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
                 canceledPatient={doc.canceledPatient || 0}

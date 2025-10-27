@@ -44,7 +44,10 @@ const DOCTOR_SCHEMA = yup.object({
     .required("Office phone is required")
     .matches(/^(\+98|0)?9\d{9}$/, "Phone number not valid"),
   username: yup.string().required("Username is required").trim(),
-  password: yup.string().required("Password is required").min(8, "Password must be at least 8 characters"),
+  password: yup
+    .string()
+    .required("Password is required")
+    .min(8, "Password must be at least 8 characters"),
   profile_photo: yup.string().optional(),
 });
 
@@ -61,7 +64,12 @@ const LoadingState = () => (
 const ErrorState = ({ message }) => (
   <div className="flex items-center justify-center py-12">
     <div className="text-red-500 text-center">
-      <svg className="w-12 h-12 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        className="w-12 h-12 mx-auto mb-2"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -76,7 +84,12 @@ const ErrorState = ({ message }) => (
 
 const EmptyState = ({ searchTerm }) => (
   <div className="text-center py-12 text-gray-500">
-    <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg
+      className="w-16 h-16 mx-auto mb-4 text-gray-400"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -85,17 +98,33 @@ const EmptyState = ({ searchTerm }) => (
       />
     </svg>
     <p className="text-lg font-medium">
-      {searchTerm ? `No doctors found matching "${searchTerm}"` : "No doctors available"}
+      {searchTerm
+        ? `No doctors found matching "${searchTerm}"`
+        : "No doctors available"}
     </p>
-    {!searchTerm && <p className="text-sm mt-2">Click "Add Doctor" to create your first doctor profile</p>}
+    {!searchTerm && (
+      <p className="text-sm mt-2">
+        Click "Add Doctor" to create your first doctor profile
+      </p>
+    )}
   </div>
 );
 
-const DoctorLimitReachedModal = ({ isOpen, onClose, currentCount, maxLimit }) => (
+const DoctorLimitReachedModal = ({
+  isOpen,
+  onClose,
+  currentCount,
+  maxLimit,
+}) => (
   <Modal open={isOpen} onClose={onClose} title="Doctor Limit Reached" size="md">
     <div className="p-6 text-center">
       <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-amber-100 mb-4">
-        <svg className="h-8 w-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg
+          className="h-8 w-8 text-amber-600"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -104,13 +133,17 @@ const DoctorLimitReachedModal = ({ isOpen, onClose, currentCount, maxLimit }) =>
           />
         </svg>
       </div>
-      <h3 className="text-lg font-medium text-gray-900 mb-2">Cannot Add More Doctors</h3>
+      <h3 className="text-lg font-medium text-gray-900 mb-2">
+        Cannot Add More Doctors
+      </h3>
       <p className="text-sm text-gray-600 mb-4">
-        You have reached the maximum limit of <strong>{maxLimit} doctors</strong>. You currently have{" "}
+        You have reached the maximum limit of{" "}
+        <strong>{maxLimit} doctors</strong>. You currently have{" "}
         <strong>{currentCount} doctors</strong> registered.
       </p>
       <p className="text-sm text-gray-700 mb-6">
-        To add more doctors, please contact our support team to upgrade your plan.
+        To add more doctors, please contact our support team to upgrade your
+        plan.
       </p>
       <div className="flex justify-center gap-4">
         <Button varient="secondary" onClick={onClose}>
@@ -119,8 +152,10 @@ const DoctorLimitReachedModal = ({ isOpen, onClose, currentCount, maxLimit }) =>
         <Button
           varient="primary"
           onClick={() => {
-            window.location.href = "mailto:Protop2010@gmail.com?subject=Request to Add More Doctors";
-          }}>
+            window.location.href =
+              "mailto:Protop2010@gmail.com?subject=Request to Add More Doctors";
+          }}
+        >
           Contact Support
         </Button>
       </div>
@@ -128,11 +163,21 @@ const DoctorLimitReachedModal = ({ isOpen, onClose, currentCount, maxLimit }) =>
   </Modal>
 );
 
-const DeleteConfirmationModal = ({ isOpen, onClose, selectedCount, onConfirm }) => (
+const DeleteConfirmationModal = ({
+  isOpen,
+  onClose,
+  selectedCount,
+  onConfirm,
+}) => (
   <Modal open={isOpen} onClose={onClose} title="Delete Doctors" size="md">
     <div className="p-6 text-center">
       <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-4">
-        <svg className="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg
+          className="h-8 w-8 text-red-600"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -145,8 +190,9 @@ const DeleteConfirmationModal = ({ isOpen, onClose, selectedCount, onConfirm }) 
         Delete {selectedCount} Doctor{selectedCount > 1 ? "s" : ""}
       </h3>
       <p className="text-sm text-gray-500 mb-6">
-        You are about to delete {selectedCount} doctor{selectedCount > 1 ? "s" : ""}. Their data will need to be
-        reassigned to another doctor before deletion.
+        You are about to delete {selectedCount} doctor
+        {selectedCount > 1 ? "s" : ""}. Their data will need to be reassigned to
+        another doctor before deletion.
       </p>
       <div className="flex justify-center gap-4">
         <Button varient="secondary" onClick={onClose}>
@@ -186,6 +232,7 @@ const AddDoctorForm = ({
         register={register}
         error={errors.name}
         placeholder="Enter first name"
+        disabled={isLoading}
       />
       <TextInput
         label="Last Name"
@@ -193,6 +240,7 @@ const AddDoctorForm = ({
         register={register}
         error={errors.lastname}
         placeholder="Enter last name"
+        disabled={isLoading}
       />
     </div>
 
@@ -202,6 +250,7 @@ const AddDoctorForm = ({
       register={register}
       error={errors.social_security_number}
       placeholder="10 digits"
+      disabled={isLoading}
     />
 
     <TextInput
@@ -210,6 +259,7 @@ const AddDoctorForm = ({
       register={register}
       error={errors.specialization}
       placeholder="e.g., Cardiologist"
+      disabled={isLoading}
     />
 
     <TextInput
@@ -218,6 +268,7 @@ const AddDoctorForm = ({
       register={register}
       error={errors.phone_number_office}
       placeholder="09123456789"
+      disabled={isLoading}
     />
 
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -227,6 +278,7 @@ const AddDoctorForm = ({
         register={register}
         error={errors.username}
         placeholder="Choose username"
+        disabled={isLoading}
       />
       <TextInput
         type="password"
@@ -235,22 +287,32 @@ const AddDoctorForm = ({
         register={register}
         error={errors.password}
         placeholder="Min 8 characters"
+        disabled={isLoading}
       />
     </div>
 
     <div className="flex justify-end gap-3 pt-4 border-t sticky bottom-0 bg-white">
-      <Button type="button" varient="secondary" onClick={onCancel} disabled={isLoading}>
+      <Button
+        type="button"
+        varient="secondary"
+        onClick={onCancel}
+        disabled={isLoading}
+      >
         Cancel
       </Button>
-      <Button type="submit" varient="primary" disabled={isLoading || isImageUploading}>
+      <Button
+        type="submit"
+        varient="primary"
+        disabled={isLoading || isImageUploading}
+      >
         {isLoading ? (
-  <div className="flex items-center gap-2">
-    <LoadingSpinner variant="spinner" size="xs" color="white" />
-    <span>Adding...</span>
-  </div>
-) : (
-  "Add Doctor"
-)}
+          <div className="flex items-center gap-2">
+            <LoadingSpinner variant="spinner" size="xs" color="white" />
+            <span>Adding...</span>
+          </div>
+        ) : (
+          "Add Doctor"
+        )}
       </Button>
     </div>
   </form>
@@ -297,6 +359,16 @@ export default function Doctors() {
     setValue,
   } = useForm({
     resolver: yupResolver(DOCTOR_SCHEMA),
+    defaultValues: {
+      name: "",
+      lastname: "",
+      social_security_number: "",
+      specialization: "",
+      phone_number_office: "",
+      username: "",
+      password: "",
+      profile_photo: "",
+    },
   });
 
   // ====================== EFFECTS ======================
@@ -324,11 +396,17 @@ export default function Doctors() {
       .filter((doc) => {
         if (!searchLower) return true;
 
-        const fullName = `${doc.name || ""} ${doc.lastname || ""}`.toLowerCase();
+        const fullName = `${doc.name || ""} ${
+          doc.lastname || ""
+        }`.toLowerCase();
         const ssn = doc.social_security_number || "";
         const phone = doc.phone_number_office || "";
 
-        return fullName.includes(searchLower) || ssn.includes(searchTerm) || phone.includes(searchTerm);
+        return (
+          fullName.includes(searchLower) ||
+          ssn.includes(searchTerm) ||
+          phone.includes(searchTerm)
+        );
       })
       .slice(0, limitCount);
   }, [doctors, searchTerm, limitCount]);
@@ -344,12 +422,17 @@ export default function Doctors() {
       setLimitReachedModal(true);
       return;
     }
+    reset();
+    setProfileImage("");
+    setIsImageUploading(false);
     setAddDoctorModal(true);
-  }, [isDoctorLimitReached]);
+  }, [isDoctorLimitReached, reset]);
 
   const handleDoctorCheck = useCallback((doctorId) => {
     setSelectedDoctorIds((prev) =>
-      prev.includes(doctorId) ? prev.filter((id) => id !== doctorId) : [...prev, doctorId]
+      prev.includes(doctorId)
+        ? prev.filter((id) => id !== doctorId)
+        : [...prev, doctorId]
     );
   }, []);
 
@@ -375,8 +458,9 @@ export default function Doctors() {
       }
 
       try {
-        await dispatch(reassignAndDeleteDoctors({ doctor_ids, reassign_to_id })).unwrap();
-        toast.success(`${doctor_ids.length} doctor${doctor_ids.length > 1 ? "s" : ""} deleted successfully!`);
+        await dispatch(
+          reassignAndDeleteDoctors({ doctor_ids, reassign_to_id })
+        ).unwrap();
         setSelectedDoctorIds([]);
         setReassignmentModal(false);
         dispatch(fetchAllDoctors());
@@ -413,40 +497,100 @@ export default function Doctors() {
         return;
       }
 
+      if (isImageUploading) {
+        toast.warning("Please wait for image upload to complete");
+        return;
+      }
+
       setIsAddingDoctor(true);
+
       try {
-        await dispatch(addDoctor({ ...data, profile_photo: profileImage })).unwrap();
+        // Build doctor data object with empty profile_photo by default
+        const doctorData = {
+          name: data.name.trim(),
+          lastname: data.lastname.trim(),
+          social_security_number: data.social_security_number.trim(),
+          specialization: data.specialization.trim(),
+          phone_number_office: data.phone_number_office.trim(),
+          username: data.username.trim(),
+          password: data.password,
+          profile_photo: "",
+        };
+
+        // Override with actual image if provided
+        if (data.profile_photo && data.profile_photo.trim() !== "") {
+          doctorData.profile_photo = data.profile_photo.startsWith("data:")
+            ? data.profile_photo.split(",")[1]
+            : data.profile_photo;
+        }
+
+        await dispatch(addDoctor(doctorData)).unwrap();
+
+        toast.success("Doctor added successfully!");
+
         reset();
         setProfileImage("");
         setIsImageUploading(false);
         setAddDoctorModal(false);
+
+        // Refresh doctor list
         dispatch(fetchAllDoctors());
-      } catch (err) {
-        toast.error(err?.message || "Failed to add doctor.");
+      } catch (error) {
+        console.error("Add doctor error:", error);
+
+        let errorMessage = "Failed to add doctor. Please try again.";
+
+        // Error is already a formatted string from thunk
+        if (typeof error === "string") {
+          errorMessage = error;
+        }
+        // Error is an object with message
+        else if (error && typeof error === "object") {
+          if (error.message) {
+            errorMessage = error.message;
+          } else {
+            errorMessage = "Failed to add doctor. Please check all fields.";
+          }
+        }
+
+        toast.error(errorMessage);
       } finally {
         setIsAddingDoctor(false);
       }
     },
-    [dispatch, profileImage, reset, doctors.length]
+    [dispatch, reset, doctors.length, isImageUploading]
   );
 
   const handleModalClose = useCallback(() => {
-    setAddDoctorModal(false);
+    if (isAddingDoctor || isImageUploading) {
+      toast.warning("Please wait for the current operation to complete");
+      return;
+    }
     reset();
     setProfileImage("");
     setIsImageUploading(false);
-  }, [reset]);
+    setAddDoctorModal(false);
+  }, [reset, isAddingDoctor, isImageUploading]);
 
   const handleOpenDeleteModal = useCallback(() => {
+    if (selectedDoctorIds.length === 0) {
+      toast.warning("Please select at least one doctor to delete");
+      return;
+    }
     setDeleteConfirmModal(true);
-  }, []);
+  }, [selectedDoctorIds.length]);
 
   // ====================== PERMISSION CHECK ======================
   if (role !== "admin") {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg
+            className="w-16 h-16 mx-auto mb-4 text-gray-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -455,7 +599,9 @@ export default function Doctors() {
             />
           </svg>
           <p className="text-gray-500 text-lg font-medium">Access Denied</p>
-          <p className="text-gray-400 text-sm mt-2">You do not have permission to view this page.</p>
+          <p className="text-gray-400 text-sm mt-2">
+            You do not have permission to view this page.
+          </p>
         </div>
       </div>
     );
@@ -463,11 +609,24 @@ export default function Doctors() {
 
   // ====================== RENDER ======================
   return (
-    <section className="px-8 h-full flex flex-col overflow-hidden" style={{ height: "calc(100vh - 80px)" }}>
+    <section
+      className="px-8 h-full flex flex-col overflow-hidden"
+      style={{ height: "calc(100vh - 80px)" }}
+    >
       {/* Header - Add Doctor Button */}
       <div className="flex justify-end mb-2">
-        <Button varient="primary" className="flex items-center gap-2" onClick={handleAddDoctorClick}>
-          <svg width="16" height="16" viewBox="0 0 25 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <Button
+          varient="primary"
+          className="flex items-center gap-2"
+          onClick={handleAddDoctorClick}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 25 26"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
             <path
               d="M8.19336 13H16.3867"
               stroke="white"
@@ -504,7 +663,12 @@ export default function Doctors() {
       />
 
       {/* Add Doctor Modal */}
-      <Modal open={addDoctorModal} onClose={handleModalClose} title="Add New Doctor" size="lg">
+      <Modal
+        open={addDoctorModal}
+        onClose={handleModalClose}
+        title="Add New Doctor"
+        size="lg"
+      >
         <AddDoctorForm
           onSubmit={handleSubmit(handleAddDoctor)}
           onCancel={handleModalClose}
@@ -561,7 +725,9 @@ export default function Doctors() {
           <ErrorState message={error} />
         ) : filteredAndLimitedDoctors.length > 0 ? (
           filteredAndLimitedDoctors.map((doc) => {
-            const doctorDevices = devices.filter((d) => doc.device_ids?.includes(d.id));
+            const doctorDevices = devices.filter((d) =>
+              doc.device_ids?.includes(d.id)
+            );
             return (
               <Doctor
                 key={doc.doctor_id}
@@ -570,13 +736,22 @@ export default function Doctors() {
                 profile={fixProfilePhoto(doc.profile_photo)}
                 devices={doctorDevices}
                 patient={doc.patients_count || 0}
-                usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
+                usage={
+                  doc.allocated_minutes > 0
+                    ? (
+                        (doc.used_minutes / doc.allocated_minutes) *
+                        100
+                      ).toFixed(1)
+                    : 0
+                }
                 canceledPatient={doc.canceledPatients || 0}
                 isChecked={selectedDoctorIds.includes(doc.doctor_id)}
                 handleCheck={handleDoctorCheck}
                 docUrl={`/doctors/${doc.doctor_id}`}
                 onDelete={handleIndividualDelete}
-                isLoadingDelete={isDeleting && selectedDoctorIds.includes(doc.doctor_id)}
+                isLoadingDelete={
+                  isDeleting && selectedDoctorIds.includes(doc.doctor_id)
+                }
               />
             );
           })

@@ -17,13 +17,8 @@ import {
 
 // Hooks
 import { useDoctorPage } from "../hooks/useLocationPage";
+import fixProfilePhoto from "../utils/fixProfilePhoto";
 
-// ====================== UTILS ======================
-const getProfileSrc = (profile) => {
-  if (!profile) return "/assets/doctorProfile.jpg";
-  if (profile.startsWith("data:") || profile.startsWith("http")) return profile;
-  return `data:image/jpeg;base64,${profile}`;
-};
 
 // ====================== SUB COMPONENTS ======================
 const DeviceIcon = ({ className = "w-5 h-5" }) => (
@@ -198,7 +193,7 @@ export default function Doctor({
   const buttonRef = useRef(null);
 
   // ====================== COMPUTED VALUES ======================
-  const profileSrc = useMemo(() => getProfileSrc(profile), [profile]);
+  const profileSrc = useMemo(() => fixProfilePhoto(profile), [profile]);
 
   const { assignedDevices, availableDevices } = useMemo(() => {
     if (!allDevices.length) return { assignedDevices: [], availableDevices: [] };

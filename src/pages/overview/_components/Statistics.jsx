@@ -31,32 +31,9 @@ const selectOptions = [
   },
 ];
 
-const deviceUsageOptions = [
-  {
-    value: "today",
-    label: "Today",
-  },
-  {
-    value: "this_week",
-    label: "This Week",
-  },
-  {
-    value: "last_month",
-    label: "Last Month",
-  },
-  {
-    value: "this_year",
-    label: "This Year",
-  },
-];
-
 const validationSchema = yup.object({
   time: yup.string().oneOf(["week", "month", "year"]).optional(),
   selection: yup.string().oneOf(["week", "month", "year"]).optional(),
-  deviceUsageTime: yup
-    .string()
-    .oneOf(["today", "this_week", "last_month", "this_year"])
-    .optional(),
 });
 
 // ====================== HELPER FUNCTIONS ======================
@@ -139,6 +116,118 @@ const formatMinutes = (minutes) => {
   return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
 };
 
+// ====================== DOCTOR USAGE BAR CHART COMPONENT ======================
+const DoctorUsageBarChart = ({ doctors }) => {
+  if (!doctors || doctors.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-20 bg-white rounded-lg border border-secondary">
+        <div className="text-center">
+          <p className="text-sm text-black">No doctors data available</p>
+          <p className="text-xs text-black opacity-60 mt-1">
+            Doctors will appear here once added
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Calculate max value for scaling
+  const maxMinutes = Math.max(
+    ...doctors.map((d) => d.allocated_minutes || 0),
+    1
+  );
+
+  // Show only first 8 doctors
+  const displayDoctors = doctors.slice(0, 8);
+
+  return (
+    <div className="relative bg-white rounded-lg p-4">
+      {/* Chart */}
+      <div className="flex items-end justify-between gap-3 h-40 mb-4">
+        {displayDoctors.map((doctor, index) => {
+          const allocatedMinutes = doctor.allocated_minutes || 0;
+          const usedMinutes = doctor.used_minutes || 0;
+
+          const totalHeight =
+            allocatedMinutes > 0 ? (allocatedMinutes / maxMinutes) * 100 : 5;
+
+          const usedHeightPercent =
+            allocatedMinutes > 0 ? (usedMinutes / allocatedMinutes) * 100 : 0;
+
+          return (
+            <div
+              key={doctor.doctor_id || index}
+              className="flex-1 flex flex-col items-center gap-2"
+            >
+              {/* Bar Container */}
+              <div
+                className="w-full flex flex-col-reverse justify-start relative"
+                style={{ height: "100px" }}
+              >
+                <div
+                  className="w-full rounded-t-lg shadow-md relative overflow-hidden"
+                  style={{
+                    height: `${Math.max(totalHeight, 10)}%`,
+                    minHeight: "20px",
+                  }}
+                >
+                  {/* Used portion (bottom) */}
+                  <div
+                    className="absolute bottom-0 left-0 right-0 bg-primary"
+                    style={{ height: `${usedHeightPercent}%` }}
+                  />
+
+                  {/* Remaining portion (top) */}
+                  <div
+                    className="absolute top-0 left-0 right-0 bg-secondary rounded-t-lg"
+                    style={{ height: `${100 - usedHeightPercent}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Doctor Info */}
+              <div className="text-center w-full">
+                <div
+                  className="text-xs font-semibold text-black truncate"
+                  title={`${doctor.name} ${doctor.lastname}`}
+                >
+                  {doctor.name}
+                </div>
+                <div className="text-xs text-black opacity-70 truncate">
+                  {doctor.lastname}
+                </div>
+                <div className="text-xs text-primary mt-1">
+                  {formatMinutes(usedMinutes)} /{" "}
+                  {formatMinutes(allocatedMinutes)}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Legend */}
+      <div className="flex items-center justify-center gap-6 text-xs border-t border-secondary pt-3">
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 bg-primary rounded"></div>
+          <span className="text-black">Used</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 bg-secondary rounded"></div>
+          <span className="text-black">Remaining</span>
+        </div>
+      </div>
+
+      {/* Show count if more than 8 */}
+      {doctors.length > 8 && (
+        <div className="text-xs text-black opacity-60 text-center mt-2">
+          Showing top 8 of {doctors.length} doctors
+        </div>
+      )}
+    </div>
+  );
+};
+
 // ====================== MAIN COMPONENT ======================
 export default function Statistics() {
   const dispatch = useDispatch();
@@ -153,7 +242,6 @@ export default function Statistics() {
   // Local state
   const [doctorTimeRange, setDoctorTimeRange] = useState("week");
   const [patientTimeRange, setPatientTimeRange] = useState("week");
-  const [deviceUsageTimeRange, setDeviceUsageTimeRange] = useState("this_week");
   const [hasInitialized, setHasInitialized] = useState(false);
 
   const { register, watch } = useForm({
@@ -161,14 +249,12 @@ export default function Statistics() {
     defaultValues: {
       time: "week",
       selection: "week",
-      deviceUsageTime: "this_week",
     },
   });
 
   // Watch form values
   const watchedTime = watch("time");
   const watchedSelection = watch("selection");
-  const watchedDeviceUsageTime = watch("deviceUsageTime");
 
   // Update time ranges when form values change
   useEffect(() => {
@@ -183,16 +269,7 @@ export default function Statistics() {
     }
   }, [watchedSelection, patientTimeRange]);
 
-  useEffect(() => {
-    if (
-      watchedDeviceUsageTime &&
-      watchedDeviceUsageTime !== deviceUsageTimeRange
-    ) {
-      setDeviceUsageTimeRange(watchedDeviceUsageTime);
-    }
-  }, [watchedDeviceUsageTime, deviceUsageTimeRange]);
-
-  // Fetch data on component mount 
+  // Fetch data on component mount - ONLY ONCE
   useEffect(() => {
     if (hasInitialized) return;
 
@@ -207,11 +284,11 @@ export default function Statistics() {
       if (patients.length === 0) {
         dispatch(fetchAllPatients());
       }
-      // Fetch device usage
       dispatch(fetchDeviceUsage());
     }
 
     setHasInitialized(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ====================== ADMIN STATISTICS ======================
@@ -219,34 +296,41 @@ export default function Statistics() {
     if (role !== "admin" || !doctors.length) {
       return {
         total: 0,
-        growth: 0,
-        genderStats: calculateGenderStats([]),
+        totalAllocated: 0,
+        totalUsed: 0,
+        averageUsage: 0,
+        doctors: [],
       };
     }
 
-    const filteredDoctors = filterDataByTimeRange(doctors, doctorTimeRange);
-    const previousTimeRange =
-      doctorTimeRange === "week"
-        ? "month"
-        : doctorTimeRange === "month"
-        ? "year"
-        : null;
-    const previousDoctors = previousTimeRange
-      ? filterDataByTimeRange(doctors, previousTimeRange)
-      : doctors;
-
-    const growth = calculateGrowth(
-      filteredDoctors.length,
-      previousDoctors.length
+    const totalAllocated = doctors.reduce(
+      (sum, doc) => sum + (doc.allocated_minutes || 0),
+      0
     );
-    const genderStats = calculateGenderStats(doctors);
+    const totalUsed = doctors.reduce(
+      (sum, doc) => sum + (doc.used_minutes || 0),
+      0
+    );
+    const averageUsage =
+      totalAllocated > 0 ? Math.round((totalUsed / totalAllocated) * 100) : 0;
+
+    // Sort doctors by usage percentage (highest first)
+    const sortedDoctors = [...doctors].sort((a, b) => {
+      const usageA =
+        a.allocated_minutes > 0 ? a.used_minutes / a.allocated_minutes : 0;
+      const usageB =
+        b.allocated_minutes > 0 ? b.used_minutes / b.allocated_minutes : 0;
+      return usageB - usageA;
+    });
 
     return {
       total: doctors.length,
-      growth,
-      genderStats,
+      totalAllocated,
+      totalUsed,
+      averageUsage,
+      doctors: sortedDoctors,
     };
-  }, [role, doctors, doctorTimeRange]);
+  }, [role, doctors]);
 
   // ====================== SUBSCRIPTION STATISTICS (ADMIN) ======================
   const subscriptionStats = useMemo(() => {
@@ -338,99 +422,85 @@ export default function Statistics() {
     };
   }, [role, patients, patientTimeRange]);
 
-  // ====================== DEVICE USAGE STATISTICS (DOCTOR) ======================
-  const deviceUsageStats = useMemo(() => {
+  // ====================== DEVICE USAGE STATISTICS (DOCTOR) - TODAY ONLY ======================
+  const todayUsageStats = useMemo(() => {
     if (role !== "doctor" || !deviceUsage) {
       return {
         runs: 0,
         minutes: 0,
-        label: "This Week",
         hasData: false,
       };
     }
 
-    const timeRangeLabels = {
-      today: "Today",
-      this_week: "This Week",
-      last_month: "Last Month",
-      this_year: "This Year",
-    };
-
-    const selectedData = deviceUsage[deviceUsageTimeRange] || {
-      runs: 0,
-      minutes: 0,
-    };
+    const todayData = deviceUsage.today || { runs: 0, minutes: 0 };
 
     return {
-      runs: selectedData.runs || 0,
-      minutes: selectedData.minutes || 0,
-      label: timeRangeLabels[deviceUsageTimeRange],
+      runs: todayData.runs || 0,
+      minutes: todayData.minutes || 0,
       hasData: true,
     };
-  }, [role, deviceUsage, deviceUsageTimeRange]);
+  }, [role, deviceUsage]);
 
   // ====================== RENDER ======================
   return (
     <div className="w-full">
       <div className="px-2">
-        <h2 className="lg:text-xl font-bold mb-24">Overview</h2>
+        <h2 className="lg:text-xl font-bold mb-2 text-black">Overview</h2>
 
         {/* ADMIN VIEW */}
         {role === "admin" && (
           <div>
             {/* Doctor Statistics */}
             <div>
-              <div className="flex flex-col">
-                <p className="text-sm">Doctor Statistic</p>
-                <SelectInput
-                  label={"Time Zone Selection"}
-                  name={"time"}
-                  register={register}
-                  options={selectOptions}
-                  className="font-light text-xs lg:text-sm my-1"
-                />
+              <div className="flex flex-col mb-4">
+                <p className="text-sm font-semibold text-black">
+                  Doctor Device Usage
+                </p>
               </div>
-              <p className="font-light text-[#165BAA]">
-                <span className="text-xl">{doctorStats.total}</span> Doctor
-                {doctorStats.total !== 1 ? "s" : ""}
-              </p>
-              <p className="text-gray-500 text-sm mb-4">
-                {doctorStats.growth > 0 ? "+" : ""}
-                {doctorStats.growth} Doctor
-                {Math.abs(doctorStats.growth) !== 1 ? "s" : ""}{" "}
-                {doctorStats.growth >= 0 ? "more" : "less"} than last{" "}
-                {doctorTimeRange}
-              </p>
 
-              {/* Gender Ring */}
-              <div className="flex flex-col xl:flex-row items-end gap-4 mt-12">
-                <div className="lg:w-32">
-                  <CircularProgressBar
-                    value1={doctorStats.genderStats.malePercentage}
-                    value2={doctorStats.genderStats.femalePercentage}
-                    color1="#2B7FFF"
-                    color2="#F6339A"
-                    strokeWidth={15}
-                  />
-                </div>
-                <div className="text-sm">
-                  <p>
-                    <span className="text-[#2B7FFF]">●</span> Male
+              {/* Summary Stats */}
+              <div className="my-4 grid grid-cols-3 gap-3">
+                <div className="bg-white border border-secondary rounded-lg p-2">
+                  <p className="text-xs text-black opacity-70 mb-1">
+                    Total Doctors
                   </p>
-                  <p>
-                    <span className="text-[#F6339A]">●</span> Female
+                  <p className="text-xl font-bold text-primary">
+                    {doctorStats.total}
                   </p>
                 </div>
+                <div className="bg-white border border-secondary rounded-lg p-2">
+                  <p className="text-xs text-black opacity-70 mb-1">
+                    Total Used
+                  </p>
+                  <p className="text-xl font-bold text-primary">
+                    {formatMinutes(doctorStats.totalUsed)}
+                  </p>
+                </div>
+                <div className="bg-white border border-secondary rounded-lg p-2">
+                  <p className="text-xs text-black opacity-70 mb-1">
+                    Avg Usage
+                  </p>
+                  <p className="text-xl font-bold text-primary">
+                    {doctorStats.averageUsage}%
+                  </p>
+                </div>
+              </div>
+
+              {/* Bar Chart */}
+              <div>
+                <DoctorUsageBarChart doctors={doctorStats.doctors} />
               </div>
             </div>
 
-            <DashedHr  className="my-4"/>
+            <DashedHr className="my-8" />
 
             {/* Subscription Usage Statistics */}
             <div>
               <div className="flex flex-col mb-4">
-                <p className="text-sm font-semibold">Device Capacity Usage</p>
-                <p className="text-xs text-gray-600 mt-1">
+                <p className="text-sm font-semibold text-black">
+                  Device Capacity Usage
+                </p>
+                <p className="text-xs text-black opacity-70 mt-1">
                   Plan:{" "}
                   <span className="font-medium">
                     {subscriptionStats.planName}
@@ -441,20 +511,22 @@ export default function Statistics() {
               {/* Capacity Info */}
               <div className="space-y-2 mb-6">
                 <div className="flex justify-between items-center">
-                  <p className="text-sm text-gray-600">Total Capacity</p>
-                  <p className="font-semibold text-[#165BAA]">
+                  <p className="text-sm text-black opacity-70">
+                    Total Capacity
+                  </p>
+                  <p className="font-semibold text-primary">
                     {formatMinutes(subscriptionStats.totalCapacity)}
                   </p>
                 </div>
                 <div className="flex justify-between items-center">
-                  <p className="text-sm text-gray-600">Used</p>
-                  <p className="font-semibold text-orange-500">
+                  <p className="text-sm text-black opacity-70">Used</p>
+                  <p className="font-semibold text-primary">
                     {formatMinutes(subscriptionStats.usedCapacity)}
                   </p>
                 </div>
                 <div className="flex justify-between items-center">
-                  <p className="text-sm text-gray-600">Remaining</p>
-                  <p className="font-semibold text-green-500">
+                  <p className="text-sm text-black opacity-70">Remaining</p>
+                  <p className="font-semibold text-secondary">
                     {formatMinutes(subscriptionStats.remaining)}
                   </p>
                 </div>
@@ -466,33 +538,34 @@ export default function Statistics() {
                   <CircularProgressBar
                     value1={subscriptionStats.remainingPercentage}
                     value2={subscriptionStats.usagePercentage}
-                    color1="#22C55E"
-                    color2="#F97316"
+                    color1="#C4C7FA"
+                    color2="#4279C3"
                     strokeWidth={15}
                   />
                 </div>
                 <div className="text-sm">
-                  <p>
-                    <span className="text-orange-500">●</span> Used{" "}
+                  <p className="text-black">
+                    <span className="text-primary">●</span> Used (
+                    {subscriptionStats.usagePercentage}%)
                   </p>
-                  <p>
-                    <span className="text-green-500">●</span> Remaining{" "}
+                  <p className="text-black">
+                    <span className="text-secondary">●</span> Remaining (
+                    {subscriptionStats.remainingPercentage}%)
                   </p>
                 </div>
               </div>
 
               {/* Status Badge */}
-              <div className="mt-4 space-y-3">
-                <p className="text-xs text-gray-500">Subscription status:</p>
-                <div
+              <div className="mt-4">
+                <span
                   className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
                     subscriptionStats.status === "active"
-                      ? "bg-green-100 text-green-700"
-                      : "bg-red-100 text-red-700"
+                      ? "bg-secondary text-primary"
+                      : "bg-black bg-opacity-10 text-black"
                   }`}
                 >
                   {subscriptionStats.status.toUpperCase()}
-                </div>
+                </span>
               </div>
             </div>
           </div>
@@ -504,7 +577,7 @@ export default function Statistics() {
             {/* Patient Statistics */}
             <div>
               <div className="flex flex-col">
-                <p className="text-sm">Patient Statistic</p>
+                <p className="text-sm text-black">Patient Statistic</p>
                 <SelectInput
                   label={"time"}
                   name={"selection"}
@@ -520,17 +593,17 @@ export default function Statistics() {
                   <CircularProgressBar
                     value1={patientStats.genderStats.malePercentage}
                     value2={patientStats.genderStats.femalePercentage}
-                    color1="#2B7FFF"
-                    color2="#F6339A"
+                    color1="#4279C3"
+                    color2="#C4C7FA"
                     strokeWidth={15}
                   />
                 </div>
                 <div className="text-sm">
-                  <p>
-                    <span className="text-[#2B7FFF]">●</span> Male
+                  <p className="text-black">
+                    <span className="text-primary">●</span> Male
                   </p>
-                  <p>
-                    <span className="text-[#F6339A]">●</span> Female
+                  <p className="text-black">
+                    <span className="text-secondary">●</span> Female
                   </p>
                 </div>
               </div>
@@ -538,45 +611,69 @@ export default function Statistics() {
 
             <DashedHr />
 
-            {/* Device Usage Statistics */}
+            {/* Today's Device Usage */}
             <div>
-              <div className="flex flex-col">
-                <p className="text-sm font-semibold">Device Usage</p>
-                <SelectInput
-                  label={"Time Period"}
-                  name={"deviceUsageTime"}
-                  register={register}
-                  options={deviceUsageOptions}
-                  className="font-light text-xs lg:text-sm my-1"
-                />
+              <div className="flex flex-col mb-4">
+                <p className="text-sm font-semibold text-black">
+                  Device Usage Today
+                </p>
               </div>
 
-              {deviceUsageStats.hasData ? (
-                <div className="mt-6 space-y-4">
-                  {/* Usage Summary */}
-                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4">
-                    <p className="text-xs text-gray-600 mb-2">
-                      {deviceUsageStats.label}
+              {todayUsageStats.hasData ? (
+                <div className="space-y-4">
+                  {/* Today's Usage Summary */}
+                  <div className="bg-white border border-secondary rounded-lg p-4">
+                    <p className="text-xs text-black opacity-70 mb-3">
+                      Today's Activity
                     </p>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-2xl font-bold text-[#165BAA]">
-                          {deviceUsageStats.runs}
+                        <p className="text-2xl font-bold text-primary">
+                          {todayUsageStats.runs}
                         </p>
-                        <p className="text-xs text-gray-600">Total Runs</p>
+                        <p className="text-xs text-black opacity-70">
+                          Total Runs
+                        </p>
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-[#165BAA]">
-                          {formatMinutes(deviceUsageStats.minutes)}
+                        <p className="text-2xl font-bold text-primary">
+                          {formatMinutes(todayUsageStats.minutes)}
                         </p>
-                        <p className="text-xs text-gray-600">Total Time</p>
+                        <p className="text-xs text-black opacity-70">
+                          Total Time
+                        </p>
                       </div>
                     </div>
                   </div>
+
+                  {/* Average per run */}
+                  {todayUsageStats.runs > 0 && (
+                    <div className="border border-secondary rounded-lg p-4 bg-white">
+                      <p className="text-xs text-black opacity-70 mb-1">
+                        Average per Run
+                      </p>
+                      <p className="text-lg font-semibold text-primary">
+                        {formatMinutes(
+                          Math.round(
+                            todayUsageStats.minutes / todayUsageStats.runs
+                          )
+                        )}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* No usage today message */}
+                  {todayUsageStats.runs === 0 && (
+                    <div className="bg-white border border-secondary rounded-lg p-4 text-center">
+                      <p className="text-sm text-black opacity-60">
+                        No device usage recorded today
+                      </p>
+                    </div>
+                  )}
                 </div>
               ) : (
-                <div className="mt-6 bg-gray-50 rounded-lg p-6 text-center">
-                  <p className="text-sm text-gray-500">
+                <div className="bg-white border border-secondary rounded-lg p-6 text-center">
+                  <p className="text-sm text-black opacity-60">
                     Loading device usage data...
                   </p>
                 </div>
