@@ -174,9 +174,9 @@ const StatCards = ({ patients }) => {
               {totalPatients}
             </p>
           </div>
-          <div className="bg-blue-100 rounded-full p-3">
+          <div className="bg-black/10 rounded-full p-3">
             <svg
-              className="w-6 h-6 text-blue-600"
+              className="w-6 h-6 text-black"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -200,9 +200,9 @@ const StatCards = ({ patients }) => {
               {totalReports}
             </p>
           </div>
-          <div className="bg-green-100 rounded-full p-3">
+          <div className="bg-black/10 rounded-full p-3">
             <svg
-              className="w-6 h-6 text-green-600"
+              className="w-6 h-6 text-black"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -226,9 +226,9 @@ const StatCards = ({ patients }) => {
               {doctorsWithPatients}
             </p>
           </div>
-          <div className="bg-purple-100 rounded-full p-3">
+          <div className="bg-black/10 rounded-full p-3">
             <svg
-              className="w-6 h-6 text-purple-600"
+              className="w-6 h-6 text-black"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -252,9 +252,9 @@ const StatCards = ({ patients }) => {
               {avgReportsPerPatient}
             </p>
           </div>
-          <div className="bg-orange-100 rounded-full p-3">
+          <div className="bg-black/10 rounded-full p-3">
             <svg
-              className="w-6 h-6 text-orange-600"
+              className="w-6 h-6 text-black"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
