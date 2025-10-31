@@ -5,26 +5,23 @@ import { useDispatch, useSelector } from "react-redux";
 import SkeletonLoader from "../UI/SkeletonLoader";
 import DashedHr from "../UI/DashedHr";
 
+
 // Redux
 import {
   fetchClinicPatients,
   fetchAllDoctors,
 } from "../redux/slices/adminSlice";
 
-// Utils
-import fixProfilePhoto from "../utils/fixProfilePhoto";
-
 // ====================== SUB COMPONENTS ======================
 
 const PatientRow = ({ patient }) => {
-  const profileSrc = fixProfilePhoto(patient.profile_image);
 
   return (
     <div className="w-full grid grid-cols-12 items-center gap-4 my-2 py-3 px-2 rounded-lg transition-colors bg-white text-black hover:bg-gray-50">
       {/* Profile & Name */}
       <div className="col-span-4 flex items-center gap-3">
         <img
-          src={profileSrc}
+          src={patient.profile_image || "/assets/patient.png"}
           alt={`${patient.name} ${patient.lastname}`}
           className="w-10 h-10 rounded-full object-cover"
         />

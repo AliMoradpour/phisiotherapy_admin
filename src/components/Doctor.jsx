@@ -163,7 +163,7 @@ const ManageDevicesModal = ({
 export default function Doctor({
   id,
   name,
-  profile,
+  profile = "/assets/patient.png",
   devices = [],
   patient,
   usage,

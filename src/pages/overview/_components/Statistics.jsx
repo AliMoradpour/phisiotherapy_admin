@@ -143,7 +143,7 @@ const DoctorUsageBarChart = ({ doctors }) => {
   return (
     <div className="relative bg-white rounded-lg p-4">
       {/* Chart */}
-      <div className="flex items-end justify-between gap-3 h-40 mb-4">
+      <div className="flex items-end justify-between gap-3 h-56 mb-4">
         {displayDoctors.map((doctor, index) => {
           const allocatedMinutes = doctor.allocated_minutes || 0;
           const usedMinutes = doctor.used_minutes || 0;
@@ -162,7 +162,7 @@ const DoctorUsageBarChart = ({ doctors }) => {
               {/* Bar Container */}
               <div
                 className="w-full flex flex-col-reverse justify-start relative"
-                style={{ height: "100px" }}
+                style={{ height: "150px" }}
               >
                 <div
                   className="w-full rounded-t-lg shadow-md relative overflow-hidden"
@@ -207,7 +207,7 @@ const DoctorUsageBarChart = ({ doctors }) => {
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-center gap-6 text-xs border-t border-secondary pt-3">
+      <div className="flex items-center justify-center gap-6 text-xs border-t border-primary pt-3">
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 bg-primary rounded"></div>
           <span className="text-black">Used</span>
@@ -458,34 +458,6 @@ export default function Statistics() {
                 </p>
               </div>
 
-              {/* Summary Stats */}
-              <div className="my-4 grid grid-cols-3 gap-3">
-                <div className="bg-white border border-secondary rounded-lg p-2">
-                  <p className="text-xs text-black opacity-70 mb-1">
-                    Total Doctors
-                  </p>
-                  <p className="text-xl font-bold text-primary">
-                    {doctorStats.total}
-                  </p>
-                </div>
-                <div className="bg-white border border-secondary rounded-lg p-2">
-                  <p className="text-xs text-black opacity-70 mb-1">
-                    Total Used
-                  </p>
-                  <p className="text-xl font-bold text-primary">
-                    {formatMinutes(doctorStats.totalUsed)}
-                  </p>
-                </div>
-                <div className="bg-white border border-secondary rounded-lg p-2">
-                  <p className="text-xs text-black opacity-70 mb-1">
-                    Avg Usage
-                  </p>
-                  <p className="text-xl font-bold text-primary">
-                    {doctorStats.averageUsage}%
-                  </p>
-                </div>
-              </div>
-
               {/* Bar Chart */}
               <div>
                 <DoctorUsageBarChart doctors={doctorStats.doctors} />
@@ -514,19 +486,19 @@ export default function Statistics() {
                   <p className="text-sm text-black opacity-70">
                     Total Capacity
                   </p>
-                  <p className="font-semibold text-primary">
+                  <p className="font-semibold text-black">
                     {formatMinutes(subscriptionStats.totalCapacity)}
                   </p>
                 </div>
                 <div className="flex justify-between items-center">
                   <p className="text-sm text-black opacity-70">Used</p>
-                  <p className="font-semibold text-primary">
+                  <p className="font-semibold text-black">
                     {formatMinutes(subscriptionStats.usedCapacity)}
                   </p>
                 </div>
                 <div className="flex justify-between items-center">
                   <p className="text-sm text-black opacity-70">Remaining</p>
-                  <p className="font-semibold text-secondary">
+                  <p className="font-semibold text-black">
                     {formatMinutes(subscriptionStats.remaining)}
                   </p>
                 </div>
@@ -538,34 +510,19 @@ export default function Statistics() {
                   <CircularProgressBar
                     value1={subscriptionStats.remainingPercentage}
                     value2={subscriptionStats.usagePercentage}
-                    color1="#C4C7FA"
-                    color2="#4279C3"
+                    color1="var(--color-secondary)"
+                    color2="var(--color-primary)"
                     strokeWidth={15}
                   />
                 </div>
                 <div className="text-sm">
                   <p className="text-black">
-                    <span className="text-primary">●</span> Used (
-                    {subscriptionStats.usagePercentage}%)
+                    <span className="text-primary">●</span> Used
                   </p>
                   <p className="text-black">
-                    <span className="text-secondary">●</span> Remaining (
-                    {subscriptionStats.remainingPercentage}%)
+                    <span className="text-secondary">●</span> Remaining
                   </p>
                 </div>
-              </div>
-
-              {/* Status Badge */}
-              <div className="mt-4">
-                <span
-                  className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                    subscriptionStats.status === "active"
-                      ? "bg-secondary text-primary"
-                      : "bg-black bg-opacity-10 text-black"
-                  }`}
-                >
-                  {subscriptionStats.status.toUpperCase()}
-                </span>
               </div>
             </div>
           </div>
@@ -593,8 +550,8 @@ export default function Statistics() {
                   <CircularProgressBar
                     value1={patientStats.genderStats.malePercentage}
                     value2={patientStats.genderStats.femalePercentage}
-                    color1="#4279C3"
-                    color2="#C4C7FA"
+                    color1="var(--color-primary)"
+                    color2="var(--color-tertiary)"
                     strokeWidth={15}
                   />
                 </div>
@@ -603,7 +560,7 @@ export default function Statistics() {
                     <span className="text-primary">●</span> Male
                   </p>
                   <p className="text-black">
-                    <span className="text-secondary">●</span> Female
+                    <span className="text-tertiary">●</span> Female
                   </p>
                 </div>
               </div>
@@ -622,13 +579,13 @@ export default function Statistics() {
               {todayUsageStats.hasData ? (
                 <div className="space-y-4">
                   {/* Today's Usage Summary */}
-                  <div className="bg-white border border-secondary rounded-lg p-4">
+                  <div className="bg-white rounded-lg p-4">
                     <p className="text-xs text-black opacity-70 mb-3">
                       Today's Activity
                     </p>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-2xl font-bold text-primary">
+                        <p className="text-2xl font-bold text-black">
                           {todayUsageStats.runs}
                         </p>
                         <p className="text-xs text-black opacity-70">
@@ -636,7 +593,7 @@ export default function Statistics() {
                         </p>
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-primary">
+                        <p className="text-2xl font-bold text-black">
                           {formatMinutes(todayUsageStats.minutes)}
                         </p>
                         <p className="text-xs text-black opacity-70">
@@ -648,11 +605,11 @@ export default function Statistics() {
 
                   {/* Average per run */}
                   {todayUsageStats.runs > 0 && (
-                    <div className="border border-secondary rounded-lg p-4 bg-white">
+                    <div className="rounded-lg p-4 bg-white">
                       <p className="text-xs text-black opacity-70 mb-1">
                         Average per Run
                       </p>
-                      <p className="text-lg font-semibold text-primary">
+                      <p className="text-lg font-semibold text-black">
                         {formatMinutes(
                           Math.round(
                             todayUsageStats.minutes / todayUsageStats.runs
@@ -664,7 +621,7 @@ export default function Statistics() {
 
                   {/* No usage today message */}
                   {todayUsageStats.runs === 0 && (
-                    <div className="bg-white border border-secondary rounded-lg p-4 text-center">
+                    <div className="bg-white rounded-lg p-4 text-center">
                       <p className="text-sm text-black opacity-60">
                         No device usage recorded today
                       </p>
@@ -672,7 +629,7 @@ export default function Statistics() {
                   )}
                 </div>
               ) : (
-                <div className="bg-white border border-secondary rounded-lg p-6 text-center">
+                <div className="bg-white rounded-lg p-6 text-center">
                   <p className="text-sm text-black opacity-60">
                     Loading device usage data...
                   </p>
