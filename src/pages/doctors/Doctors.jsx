@@ -27,9 +27,6 @@ import {
   clearError,
 } from "../../redux/slices/adminSlice";
 
-// Utils
-import fixProfilePhoto from "../../utils/fixProfilePhoto";
-
 // ====================== CONSTANTS ======================
 const DOCTOR_SCHEMA = yup.object({
   name: yup.string().required("First name is required").trim(),
@@ -733,7 +730,7 @@ export default function Doctors() {
                 key={doc.doctor_id}
                 id={doc.doctor_id}
                 name={`${doc.name} ${doc.lastname}`}
-                profile={fixProfilePhoto(doc.profile_photo)}
+                profile={doc.profile_photo}
                 devices={doctorDevices}
                 patient={doc.patients_count || 0}
                 usage={

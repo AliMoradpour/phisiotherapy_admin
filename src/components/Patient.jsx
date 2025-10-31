@@ -13,11 +13,12 @@ import { deletePatient } from "../redux/slices/doctorSlice";
 // Hooks
 import { usePatientPage } from "../hooks/useLocationPage";
 
+import fixProfilePhoto from "../utils/fixProfilePhoto"
+
 export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgSrc }) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const isPatientPage = usePatientPage();
-  const { role } = useSelector((state) => state.auth);
 
   // Modal and dropdown states
   const [deletePatientModal, setDeletePatientModal] = useState(false);
@@ -77,6 +78,8 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
     navigate(patUrl);
   }, [navigate, patUrl]);
 
+
+
   // ====================== RENDER ======================
   return (
     <>
@@ -99,7 +102,7 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
         {/* Patient Info - 10 columns */}
         <div className="col-span-10 flex items-center gap-3">
           <img
-            src={imgSrc}
+            src={fixProfilePhoto(imgSrc)}
             alt={`${name} profile`}
             className="w-10 h-10 rounded-full flex-shrink-0 object-cover border-2 border-gray-200"
           />

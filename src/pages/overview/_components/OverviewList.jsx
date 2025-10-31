@@ -2,7 +2,7 @@ import Doctor from "../../../components/Doctor";
 import Patient from "../../../components/Patient";
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { fetchAllDevices, fetchAllDoctors } from "../../../redux/slices/adminSlice";
+import { fetchAllDoctors } from "../../../redux/slices/adminSlice";
 import { fetchAllPatients } from "../../../redux/slices/doctorSlice";
 import fixProfilePhoto from "../../../utils/fixProfilePhoto";
 import SkeletonLoader from "../../../UI/SkeletonLoader";
@@ -76,7 +76,7 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
               <Doctor
                 key={doc.doctor_id}
                 name={doc.name + " " + doc.lastname}
-                profile={fixProfilePhoto(doc.profile_photo)}
+                profile={doc.profile_photo}
                 devices={doc.device_ids}
                 patient={doc.patients_count || 0}
                 usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
@@ -112,7 +112,7 @@ const DoctorList = ({ selectedIds, patients, loading, error, handleCheck }) => {
                 key={pat.patient_id}
                 id={pat.patient_id}
                 name={pat.name + " " + pat.lastname}
-                imgSrc={fixProfilePhoto(pat.profile_image)}
+                imgSrc={pat.profile_image}
                 isCanceled={pat.isCanceled}
                 lastApp={pat.lastAppoinment}
                 age={pat.age}

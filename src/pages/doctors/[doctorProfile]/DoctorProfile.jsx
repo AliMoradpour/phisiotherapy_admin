@@ -4,14 +4,13 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchDoctor, updateDoctor } from "../../../redux/slices/adminSlice";
 import Button from "../../../UI/Button";
 import TextInput from "../../../UI/TextInput";
+import ImageUpload from "../../../components/ImageUpload";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { toast } from "react-toastify";
-import fixProfilePhoto from "../../../utils/fixProfilePhoto";
 import SkeletonLoader from "../../../UI/SkeletonLoader";
 import DeviceUsageStats from "./DeviceUsageStats";
-
 
 // --- Validation schema ---
 const schema = yup.object({
@@ -31,9 +30,9 @@ export default function DoctorProfile() {
 
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [selectedFile, setSelectedFile] = useState(null); // Base64 string
-  const [previewUrl, setPreviewUrl] = useState("/assets/doctorProfile.jpg");
+  const [selectedFile, setSelectedFile] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isImageUploading, setIsImageUploading] = useState(false);
 
   const {
     register,
@@ -59,45 +58,27 @@ export default function DoctorProfile() {
         specialization: singleDoctor.specialization || "",
         phone_number_office: singleDoctor.phone_number_office || "",
         username: singleDoctor.username || "",
-        password: "", // always empty
+        password: "",
       });
 
-      const fixedProfilePhoto = fixProfilePhoto(singleDoctor.profile_photo);
-
-      setPreviewUrl(fixedProfilePhoto);
       setSelectedFile(null);
       setErrorMessage("");
     }
   }, [singleDoctor, reset]);
 
-  // --- Handle file input (convert to Base64) ---
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      if (!file.type.startsWith("image/")) {
-        alert("Please select an image file");
-        return;
-      }
-
-      if (file.size > 10 * 1024 * 1024) {
-        alert("Image size should be less than 10MB");
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        let base64 = reader.result;
-
-        if (base64 && !base64.startsWith("data:image/")) {
-          const imageType = file.type || "image/jpeg";
-          base64 = `data:${imageType};base64,${base64}`;
-        }
-
-        setPreviewUrl(base64);
-        setSelectedFile(base64);
-      };
-      reader.readAsDataURL(file);
+  // --- Handle image change from ImageUpload component ---
+  const handleImageChange = (base64String) => {
+    if (base64String) {
+      const base64Only = base64String.includes(",") ? base64String.split(",")[1] : base64String;
+      setSelectedFile(base64Only);
+    } else {
+      setSelectedFile(null);
     }
+  };
+
+  // --- Handle upload progress ---
+  const handleUploadProgress = (uploading) => {
+    setIsImageUploading(uploading);
   };
 
   // --- Cancel editing ---
@@ -105,9 +86,6 @@ export default function DoctorProfile() {
     setIsEditing(false);
     setSelectedFile(null);
     setErrorMessage("");
-
-    const fixedProfilePhoto = fixProfilePhoto(singleDoctor?.profile_photo);
-    setPreviewUrl(fixedProfilePhoto);
 
     reset({
       name: singleDoctor.name || "",
@@ -122,6 +100,11 @@ export default function DoctorProfile() {
 
   // --- Submit updated doctor ---
   const onSubmit = async (data) => {
+    if (isImageUploading) {
+      toast.warning("Please wait for the image to finish uploading");
+      return;
+    }
+
     try {
       setSaving(true);
       setErrorMessage("");
@@ -135,7 +118,6 @@ export default function DoctorProfile() {
       }
 
       await dispatch(updateDoctor({ doctorId, formData: payload })).unwrap();
-      toast.success("Doctor updated successfully!");
       setIsEditing(false);
       setSelectedFile(null);
 
@@ -155,62 +137,64 @@ export default function DoctorProfile() {
     }
   };
 
-  if (isLoading) return <SkeletonLoader variant="profile" className="mx-8" count={1}/>;
+  if (isLoading) return <SkeletonLoader variant="profile" className="mx-4 sm:mx-8" count={1} />;
 
-  // Use the local errorMessage state, or the error from the Redux state
   const displayError = errorMessage || (error ? error : null);
 
   if (!singleDoctor) {
     return (
-      <>
+      <div className="mx-4 sm:mx-8">
         {displayError && <p className="text-red-500">{displayError}</p>}
         <p>No doctor found</p>
-      </>
+      </div>
     );
   }
 
   return (
-    <section className="mx-8">
+    <section className="mx-4 sm:mx-8 pb-8">
       {displayError && <p className="text-red-500 mb-4">{displayError}</p>}
 
-      <div className="flex justify-end gap-2">
+      {/* Action Buttons */}
+      <div className="flex flex-col sm:flex-row justify-end gap-2 mb-6">
         {isEditing && (
-          <Button varient="secondary" onClick={handleCancel}>
+          <Button varient="secondary" onClick={handleCancel} className="w-full sm:w-auto">
             Cancel
           </Button>
         )}
         <Button
           varient="primary"
           onClick={isEditing ? handleSubmit(onSubmit) : () => setIsEditing(true)}
-          disabled={saving}>
+          disabled={saving || isImageUploading}
+          className="w-full sm:w-auto">
           {isEditing ? (saving ? "Saving..." : "Save Changes") : "Edit Doctor"}
         </Button>
       </div>
 
-      <div className="flex items-center gap-10 max-w-3xl mt-6">
-        <div className="relative">
-          <img src={previewUrl} alt="doctor profile" className="w-50 h-50 object-cover rounded-xl" />
-          {isEditing && (
-            <div className="mt-4">
-              <label className="block text-sm font-medium mb-2">Profile Photo</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="block w-full text-sm text-gray-500
-                  file:mr-4 file:py-2 file:px-4
-                  file:rounded-md file:border-0
-                  file:text-sm file:font-medium
-                  file:bg-blue-50 file:text-blue-700
-                  hover:file:bg-blue-100
-                  file:cursor-pointer cursor-pointer"
+      {/* Main Content */}
+      <div className="flex flex-col lg:flex-row items-start gap-6 lg:gap-10 max-w-5xl">
+        {/* Image Section */}
+        <div className="w-full lg:w-auto flex-shrink-0">
+          {isEditing ? (
+            <div className="w-full sm:w-80">
+              <ImageUpload
+                onImageChange={handleImageChange}
+                currentImage={singleDoctor.profile_photo}
+                onUploadProgress={handleUploadProgress}
               />
-              <p className="mt-1 text-sm text-gray-500">PNG, JPG up to 10MB</p>
+            </div>
+          ) : (
+            <div className="relative">
+              <img
+                src={singleDoctor.profile_photo}
+                alt="doctor profile"
+                className="w-48 h-48 sm:w-56 sm:h-56 lg:w-64 lg:h-64 object-cover rounded-xl shadow-lg"
+              />
             </div>
           )}
         </div>
 
-        <div className="w-1/2 space-y-6">
+        {/* Info Section */}
+        <div className="w-full flex-1 space-y-6">
           {isEditing ? (
             <>
               <TextInput label="First Name" name="name" register={register} error={errors.name?.message} />
@@ -243,53 +227,60 @@ export default function DoctorProfile() {
               />
             </>
           ) : (
-            <div className="space-y-2">
-              <h2 className="text-2xl font-black">
+            <div className="space-y-4">
+              <h2 className="text-xl sm:text-2xl font-black">
                 Dr. {singleDoctor.name} {singleDoctor.lastname}
               </h2>
-              <div className="flex gap-2">
+              
+              <div className="flex items-start gap-2">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
                   fill="currentColor"
-                  className="size-5 bg-black p-1 rounded-full fill-white">
+                  className="w-5 h-5 flex-shrink-0 bg-black p-1 rounded-full fill-white mt-0.5">
                   <path
                     fillRule="evenodd"
                     d="M3 2.25a.75.75 0 0 0 0 1.5v16.5h-.75a.75.75 0 0 0 0 1.5H15v-18a.75.75 0 0 0 0-1.5H3ZM6.75 19.5v-2.25a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-.75.75h-3a.75.75 0 0 1-.75-.75ZM6 6.75A.75.75 0 0 1 6.75 6h.75a.75.75 0 0 1 0 1.5h-.75A.75.75 0 0 1 6 6.75ZM6.75 9a.75.75 0 0 0 0 1.5h.75a.75.75 0 0 0 0-1.5h-.75ZM6 12.75a.75.75 0 0 1 .75-.75h.75a.75.75 0 0 1 0 1.5h-.75a.75.75 0 0 1-.75-.75ZM10.5 6a.75.75 0 0 0 0 1.5h.75a.75.75 0 0 0 0-1.5h-.75Zm-.75 3.75A.75.75 0 0 1 10.5 9h.75a.75.75 0 0 1 0 1.5h-.75a.75.75 0 0 1-.75-.75ZM10.5 12a.75.75 0 0 0 0 1.5h.75a.75.75 0 0 0 0-1.5h-.75ZM16.5 6.75v15h5.25a.75.75 0 0 0 0-1.5H21v-12a.75.75 0 0 0 0-1.5h-4.5Zm1.5 4.5a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Zm.75 2.25a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75v-.008a.75.75 0 0 0-.75-.75h-.008ZM18 17.25a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Z"
                     clipRule="evenodd"
                   />
                 </svg>
-                <p>Office Phone: {singleDoctor.phone_number_office}</p>
+                <p className="text-sm sm:text-base break-words">Office Phone: {singleDoctor.phone_number_office}</p>
               </div>
-              <div className="flex gap-2">
+
+              <div className="flex items-start gap-2">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
                   fill="currentColor"
-                  className="size-5 bg-black p-1 rounded-full fill-white">
+                  className="w-5 h-5 flex-shrink-0 bg-black p-1 rounded-full fill-white mt-0.5">
                   <path d="M4.5 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM14.25 8.625a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM1.5 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM17.25 19.128l-.001.144a2.25 2.25 0 0 1-.233.96 10.088 10.088 0 0 0 5.06-1.01.75.75 0 0 0 .42-.643 4.875 4.875 0 0 0-6.957-4.611 8.586 8.586 0 0 1 1.71 5.157v.003Z" />
                 </svg>
-                <p>Username: {singleDoctor.username}</p>
+                <p className="text-sm sm:text-base break-words">Username: {singleDoctor.username}</p>
               </div>
-              <div className="flex gap-2">
+
+              <div className="flex items-start gap-2">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
                   fill="currentColor"
-                  className="size-5 bg-black p-1 rounded-full fill-white">
+                  className="w-5 h-5 flex-shrink-0 bg-black p-1 rounded-full fill-white mt-0.5">
                   <path
                     fillRule="evenodd"
                     d="M11.097 1.515a.75.75 0 0 1 .589.882L10.666 7.5h4.47l1.079-5.397a.75.75 0 1 1 1.47.294L16.665 7.5h3.585a.75.75 0 0 1 0 1.5h-3.885l-1.2 6h3.585a.75.75 0 0 1 0 1.5h-3.885l-1.08 5.397a.75.75 0 1 1-1.47-.294l1.02-5.103h-4.47l-1.08 5.397a.75.75 0 1 1-1.47-.294l1.02-5.103H3.75a.75.75 0 0 1 0-1.5h3.885l1.2-6H5.25a.75.75 0 0 1 0-1.5h3.885l1.08-5.397a.75.75 0 0 1 .882-.588ZM10.365 9l-1.2 6h4.47l1.2-6h-4.47Z"
                     clipRule="evenodd"
                   />
                 </svg>
-                <p>Specialization: {singleDoctor.specialization}</p>
+                <p className="text-sm sm:text-base break-words">Specialization: {singleDoctor.specialization}</p>
               </div>
             </div>
           )}
         </div>
       </div>
-      <DeviceUsageStats doctorId={doctorId} />
+
+      {/* Device Usage Stats */}
+      <div className="mt-8">
+        <DeviceUsageStats doctorId={doctorId} />
+      </div>
     </section>
   );
 }

@@ -21,7 +21,6 @@ import SkeletonLoader from "../../UI/SkeletonLoader";
 import { fetchAllPatients, addPatient, deletePatient } from "../../redux/slices/doctorSlice";
 
 // Utils
-import fixProfilePhoto from "../../utils/fixProfilePhoto";
 
 // ====================== CONSTANTS ======================
 const PATIENT_SCHEMA = yup.object().shape({
@@ -612,7 +611,7 @@ export default function Patients() {
                   key={pat.patient_id || pat.id}
                   id={pat.patient_id || pat.id}
                   name={`${pat.name} ${pat.lastname}`}
-                  imgSrc={fixProfilePhoto(pat.profile_image)}
+                  imgSrc={pat.profile_image}
                   isCanceled={pat.isCanceled}
                   lastApp={pat.lastAppoinment}
                   age={pat.age}

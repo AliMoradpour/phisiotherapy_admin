@@ -90,7 +90,7 @@ const ManageDevicesModal = ({
   <Modal open={isOpen} onClose={onClose} title="Manage Device Permissions" size="lg">
     {/* Doctor Header */}
     <div className="flex items-center gap-3 mb-4">
-      <img src={profileSrc} alt={`${doctorName} profile`} className="w-10 h-10 rounded-full object-cover" />
+      <img src={fixProfilePhoto(profileSrc)} alt={`${doctorName} profile`} className="w-10 h-10 rounded-full object-cover" />
       <div>
         <h4 className="font-semibold text-base">Dr. {doctorName}</h4>
         <p className="text-xs text-gray-500">ID: {doctorId}</p>
@@ -163,7 +163,7 @@ const ManageDevicesModal = ({
 export default function Doctor({
   id,
   name,
-  profile = "/assets/doctorProfile.jpg",
+  profile,
   devices = [],
   patient,
   usage,
@@ -178,6 +178,7 @@ export default function Doctor({
   const navigate = useNavigate();
   const isDoctorPage = useDoctorPage();
 
+
   // Redux state
   const allDevices = useSelector((state) => state.admin?.devices || []);
 
@@ -191,9 +192,6 @@ export default function Doctor({
   // Refs for click outside
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
-
-  // ====================== COMPUTED VALUES ======================
-  const profileSrc = useMemo(() => fixProfilePhoto(profile), [profile]);
 
   const { assignedDevices, availableDevices } = useMemo(() => {
     if (!allDevices.length) return { assignedDevices: [], availableDevices: [] };
@@ -336,7 +334,7 @@ export default function Doctor({
 
         {/* Doctor Profile & Name */}
         <div className="col-span-4 flex items-center gap-3">
-          <img src={profileSrc} alt={`Dr. ${name}`} className="w-10 h-10 rounded-full object-cover" />
+          <img src={profile} alt={`Dr. ${name}`} className="w-10 h-10 rounded-full object-cover" />
           <p className="text-sm font-bold truncate">
             <span className="text-xs font-light mr-1">Dr.</span>
             {name}
@@ -624,7 +622,7 @@ export default function Doctor({
         }}
         doctorId={id}
         doctorName={name}
-        profileSrc={profileSrc}
+        profileSrc={fixProfilePhoto(profile)}
         assignedDevices={assignedDevices}
         availableDevices={availableDevices}
         onGrantDevice={handleGrantDevice}
