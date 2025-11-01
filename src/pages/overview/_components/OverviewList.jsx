@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchAllDoctors } from "../../../redux/slices/adminSlice";
 import { fetchAllPatients } from "../../../redux/slices/doctorSlice";
-import fixProfilePhoto from "../../../utils/fixProfilePhoto";
 import SkeletonLoader from "../../../UI/SkeletonLoader";
 
 export default function OverviewList() {

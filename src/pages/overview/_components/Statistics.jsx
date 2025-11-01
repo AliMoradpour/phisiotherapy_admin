@@ -9,11 +9,13 @@ import SelectInput from "../../../UI/SelectInput";
 import {
   fetchAllDoctors,
   fetchSubscription,
+  fetchAllDevices,
 } from "../../../redux/slices/adminSlice";
 import {
   fetchAllPatients,
   fetchDeviceUsage,
 } from "../../../redux/slices/doctorSlice";
+import { ChartPie, MonitorCloudIcon, ScanHeartIcon, SquareActivityIcon } from "lucide-react";
 
 // ====================== CONSTANTS ======================
 const selectOptions = [
@@ -143,7 +145,7 @@ const DoctorUsageBarChart = ({ doctors }) => {
   return (
     <div className="relative bg-white rounded-lg p-4">
       {/* Chart */}
-      <div className="flex items-end justify-between gap-3 h-56 mb-4">
+      <div className="flex items-end justify-between gap-3 h-40 mb-4">
         {displayDoctors.map((doctor, index) => {
           const allocatedMinutes = doctor.allocated_minutes || 0;
           const usedMinutes = doctor.used_minutes || 0;
@@ -162,7 +164,7 @@ const DoctorUsageBarChart = ({ doctors }) => {
               {/* Bar Container */}
               <div
                 className="w-full flex flex-col-reverse justify-start relative"
-                style={{ height: "150px" }}
+                style={{ height: "100px" }}
               >
                 <div
                   className="w-full rounded-t-lg shadow-md relative overflow-hidden"
@@ -235,6 +237,7 @@ export default function Statistics() {
 
   // Redux state
   const doctors = useSelector((state) => state.admin?.doctors || []);
+  const devices = useSelector((state) => state.admin?.devices || []);
   const patients = useSelector((state) => state.doctor?.patients || []);
   const subscriptions = useSelector((state) => state.admin?.subscription);
   const deviceUsage = useSelector((state) => state.doctor?.deviceUsage);
@@ -279,6 +282,9 @@ export default function Statistics() {
       }
       if (!subscriptions) {
         dispatch(fetchSubscription());
+      }
+      if (devices.length === 0) {
+        dispatch(fetchAllDevices());
       }
     } else if (role === "doctor") {
       if (patients.length === 0) {
@@ -450,14 +456,78 @@ export default function Statistics() {
         {/* ADMIN VIEW */}
         {role === "admin" && (
           <div>
-            {/* Doctor Statistics */}
+            {/* Statistics Cards */}
+            <div className="grid grid-cols-2 gap-3 mb-6">
+              {/* Total Devices */}
+              <div className="bg-white rounded-lg p-4 border border-gray-100">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-black opacity-70 mb-1">
+                      Total Devices
+                    </p>
+                    <p className="text-2xl font-bold text-black">
+                      {devices.length}
+                    </p>
+                  </div>
+                  <SquareActivityIcon className="opacity-40" />
+                </div>
+              </div>
+
+              {/* Total Online Devices */}
+              <div className="bg-white rounded-lg p-4 border border-gray-100">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-black opacity-70 mb-1">
+                      Online Devices
+                    </p>
+                    <p className="text-2xl font-bold text-black">
+                      {devices.filter((d) => d.is_online).length}
+                    </p>
+                  </div>
+                  <MonitorCloudIcon className="opacity-40" />
+                </div>
+              </div>
+
+              {/* Today Subscription Usage */}
+              <div className="bg-white rounded-lg p-4 border border-gray-100">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-black opacity-70 mb-1">
+                      Used Today
+                    </p>
+                    <p className="text-xl font-bold text-black">
+                      {formatMinutes(subscriptionStats.usedCapacity)}
+                    </p>
+                  </div>
+                  <ScanHeartIcon className="opacity-40" />
+                </div>
+              </div>
+
+              {/* Total Capacity */}
+              <div className="bg-white rounded-lg p-4 border border-gray-100">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-black opacity-70 mb-1">
+                      Total Capacity
+                    </p>
+                    <p className="text-xl font-bold text-black">
+                      {formatMinutes(subscriptionStats.totalCapacity)}
+                    </p>
+                  </div>
+                  <ChartPie className="opacity-40" />
+                </div>
+              </div>
+            </div>
+
+            <DashedHr className="my-6" />
+
+            {/* Doctor Device Usage */}
             <div>
               <div className="flex flex-col mb-4">
                 <p className="text-sm font-semibold text-black">
                   Doctor Device Usage
                 </p>
               </div>
-
               {/* Bar Chart */}
               <div>
                 <DoctorUsageBarChart doctors={doctorStats.doctors} />
@@ -468,41 +538,12 @@ export default function Statistics() {
 
             {/* Subscription Usage Statistics */}
             <div>
-              <div className="flex flex-col mb-4">
-                <p className="text-sm font-semibold text-black">
-                  Device Capacity Usage
-                </p>
-                <p className="text-xs text-black opacity-70 mt-1">
-                  Plan:{" "}
-                  <span className="font-medium">
-                    {subscriptionStats.planName}
-                  </span>
-                </p>
-              </div>
-
-              {/* Capacity Info */}
-              <div className="space-y-2 mb-6">
-                <div className="flex justify-between items-center">
-                  <p className="text-sm text-black opacity-70">
-                    Total Capacity
-                  </p>
-                  <p className="font-semibold text-black">
-                    {formatMinutes(subscriptionStats.totalCapacity)}
-                  </p>
-                </div>
-                <div className="flex justify-between items-center">
-                  <p className="text-sm text-black opacity-70">Used</p>
-                  <p className="font-semibold text-black">
-                    {formatMinutes(subscriptionStats.usedCapacity)}
-                  </p>
-                </div>
-                <div className="flex justify-between items-center">
-                  <p className="text-sm text-black opacity-70">Remaining</p>
-                  <p className="font-semibold text-black">
-                    {formatMinutes(subscriptionStats.remaining)}
-                  </p>
-                </div>
-              </div>
+              <p className="text-sm font-semibold text-black mb-4">
+                Device Capacity Usage
+                <span className="text-xs mx-2 font-normal">
+                  {subscriptionStats.planName}
+                </span>
+              </p>
 
               {/* Capacity Ring */}
               <div className="flex flex-col xl:flex-row items-end gap-4 mt-8">

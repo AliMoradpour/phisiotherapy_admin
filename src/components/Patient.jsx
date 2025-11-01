@@ -13,7 +13,7 @@ import { deletePatient } from "../redux/slices/doctorSlice";
 // Hooks
 import { usePatientPage } from "../hooks/useLocationPage";
 
-import fixProfilePhoto from "../utils/fixProfilePhoto"
+import fixProfilePhoto from "../utils/fixProfilePhoto";
 
 export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgSrc }) {
   const navigate = useNavigate();
@@ -78,28 +78,19 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
     navigate(patUrl);
   }, [navigate, patUrl]);
 
-
-
   // ====================== RENDER ======================
   return (
     <>
       <div
         onClick={handleRowClick}
         className={`w-full grid grid-cols-12 items-center gap-4 my-2 py-3 px-2 rounded-lg transition-all cursor-pointer ${
-          isChecked ? "text-white bg-black" : "bg-white text-black hover:bg-gray-50"
-        }`}>
-        {/* Checkbox - 1 column */}
-        <div className="col-span-1 flex justify-center" onClick={(e) => e.stopPropagation()}>
-          <input
-            type="checkbox"
-            className="w-3.5 cursor-pointer accent-gray-400"
-            checked={isChecked}
-            onChange={handleCheckboxChange}
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
+          isChecked ? "text-white bg-black" : "bg-white text-black hover:bg-gray-100"
+        }`}
+      >
+        {/* Checkbox Column - ALWAYS col-span-1 (empty space for patients) */}
+        <div className="col-span-1"></div>
 
-        {/* Patient Info - 10 columns */}
+        {/* Patient Info - ALWAYS col-span-10 */}
         <div className="col-span-10 flex items-center gap-3">
           <img
             src={fixProfilePhoto(imgSrc)}
@@ -109,7 +100,7 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
           <p className="text-sm font-semibold truncate">{name}</p>
         </div>
 
-        {/* Action Button - 1 column */}
+        {/* Action Button - ALWAYS col-span-1 */}
         <div className="col-span-1 flex justify-center relative" onClick={(e) => e.stopPropagation()}>
           {isPatientPage ? (
             <>
@@ -121,7 +112,8 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
                   isChecked ? "text-white hover:bg-gray-700" : "text-gray-700 hover:bg-gray-200"
                 }`}
                 aria-label="More options"
-                aria-expanded={showDropdown}>
+                aria-expanded={showDropdown}
+              >
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path
                     d="M12 22.75C6.07 22.75 1.25 17.93 1.25 12C1.25 6.07 6.07 1.25 12 1.25C17.93 1.25 22.75 6.07 22.75 12C22.75 17.93 17.93 22.75 12 22.75ZM12 2.75C6.9 2.75 2.75 6.9 2.75 12C2.75 17.1 6.9 21.25 12 21.25C17.1 21.25 21.25 17.1 21.25 12C21.25 6.9 17.1 2.75 12 2.75Z"
@@ -147,12 +139,14 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
                 <div
                   ref={dropdownRef}
                   className="absolute right-10 top-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg px-1 py-2 z-50 min-w-[200px]"
-                  role="menu">
+                  role="menu"
+                >
                   <div className="flex flex-col gap-1">
                     <Button
                       className="flex items-center gap-2 text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 justify-start"
                       onClick={handleNavigateToDetails}
-                      role="menuitem">
+                      role="menuitem"
+                    >
                       <svg width="18" height="18" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M10 7.27539V11.3004" stroke="#171717" strokeLinecap="round" strokeLinejoin="round" />
                         <path
@@ -177,7 +171,8 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
                         setDeletePatientModal(true);
                         setShowDropdown(false);
                       }}
-                      role="menuitem">
+                      role="menuitem"
+                    >
                       <svg width="18" height="18" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                           d="M1.66675 11.3753V13.0003C1.66675 17.167 3.33341 18.8337 7.50008 18.8337H12.5001C16.6667 18.8337 18.3334 17.167 18.3334 13.0003V8.00033C18.3334 3.83366 16.6667 2.16699 12.5001 2.16699H7.50008C3.33341 2.16699 1.66675 3.83366 1.66675 8.00033"
@@ -220,7 +215,8 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
               className={`rounded-full p-1.5 cursor-pointer transition-colors ${
                 isChecked ? "bg-gray-600 hover:bg-gray-700" : "bg-gray-200 hover:bg-gray-300"
               }`}
-              aria-label="View patient details">
+              aria-label="View patient details"
+            >
               <svg width="20" height="20" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
                   opacity="0.4"
@@ -264,7 +260,8 @@ export default function Patient({ id, name, isChecked, handleCheck, patUrl, imgS
             <Button
               varient="danger"
               className="bg-red-600 hover:bg-red-700 text-white !px-6 !py-2.5"
-              onClick={handleDeleteClick}>
+              onClick={handleDeleteClick}
+            >
               Delete Patient
             </Button>
           </div>

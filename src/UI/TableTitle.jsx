@@ -38,7 +38,7 @@ export default function TableTitle() {
           {/* Usage - 2 columns (4 when not on doctors page) */}
           <div
             className={`${
-              isDoctorPage ? "col-span-2" : "col-span-4"
+              isDoctorPage ? "col-span-2" : "col-span-5"
             } flex justify-center`}
           >
             <p>Usage %</p>
@@ -55,9 +55,19 @@ export default function TableTitle() {
       )}
 
       {/* Action - 1 column */}
-      <div className="col-span-1 flex justify-center">
-        <p>Action</p>
-      </div>
+      {role === "admin" ? (
+        <>
+          {isDoctorPage && (
+            <div className="col-span-1 flex justify-center">
+              <p>Action</p>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="col-span-1 flex justify-center">
+          <p>Action</p>
+        </div>
+      )}
     </div>
   );
 }
