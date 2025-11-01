@@ -157,16 +157,42 @@ const DetailRow = ({ label, value }) => (
 const TermsContent = () => (
   <div className="bg-gray-50 rounded-lg p-4 max-h-64 overflow-y-auto">
     <div className="space-y-3 text-gray-700 text-sm leading-relaxed">
-      <p className="font-semibold">
-        By purchasing a subscription plan, you agree to:
+      <p className="font-semibold text-gray-900">
+        Subscription Terms and Conditions
       </p>
       <ul className="list-disc list-inside space-y-1 ml-2 text-xs">
-        <li>Subscription activated immediately upon payment</li>
-        <li>Features based on selected plan</li>
-        <li>Usage monitored per plan restrictions</li>
-        <li>Secure payment processing via Sizpay</li>
-        <li>Cancellation allowed anytime</li>
-        <li>Refunds subject to policy</li>
+        <li>
+          By purchasing a subscription, you agree that your plan will begin
+          immediately after successful payment confirmation.
+        </li>
+        <li>
+          Subscription fees are billed in advance and are non-refundable, except
+          where required by law.
+        </li>
+        <li>
+          Your plan will remain active until the end of the paid period, even if
+          you cancel before expiration.
+        </li>
+        <li>
+          Renewals are not automatic — you must manually renew your plan to
+          continue access after expiration.
+        </li>
+        <li>
+          Features, limits, and benefits depend on the selected plan tier and
+          may change with future updates.
+        </li>
+        <li>
+          Misuse, account sharing, or attempts to circumvent plan restrictions
+          may result in immediate suspension without refund.
+        </li>
+        <li>
+          Payment processing is securely handled by authorized providers; we do
+          not store your card or banking details.
+        </li>
+        <li>
+          By completing your payment, you acknowledge that you have read and
+          agree to these terms and our general privacy policy.
+        </li>
       </ul>
     </div>
   </div>
