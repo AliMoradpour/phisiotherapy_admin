@@ -124,7 +124,7 @@ const ManageDevicesModal = ({
       placeholder="Search devices by name, model, or serial number..."
       value={searchTerm}
       onChange={(e) => setSearchTerm(e.target.value)}
-      className="w-full border rounded-md px-3 py-2 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+      className="w-full border rounded-md px-3 py-2 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
     />
 
     {/* Assigned Devices */}

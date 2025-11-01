@@ -121,7 +121,7 @@ export default function Device({
     <div
       className={`grid grid-cols-12 gap-4 items-center rounded-lg p-4 my-2 transition-all ${
         isDoctorPage ? "bg-gray-100" : "bg-white"
-      } ${isRunning ? "ring-2 ring-blue-400 bg-blue-50" : ""} ${
+      } ${isRunning ? "ring-2 ring-primary bg-blue-50" : ""} ${
         !isOnline && isToggled ? "opacity-70" : ""
       }`}
     >
