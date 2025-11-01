@@ -362,7 +362,7 @@ export default function Doctor({
           {isDoctorPage && (
             <input
               type="checkbox"
-              className="w-3.5 cursor-pointer accent-gray-400"
+              className="size-4 cursor-pointer accent-gray-400"
               checked={isChecked}
               onChange={handleCheckboxChange}
               onClick={(e) => e.stopPropagation()}
