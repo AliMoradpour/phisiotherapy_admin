@@ -21,7 +21,7 @@ import Setting from "./pages/setting/Setting.jsx";
 import PaymentResult from "./pages/subscription/_components/PaymentResult.jsx";
 import Register from "./pages/auth/Register.jsx";
 import Recovery from "./pages/auth/Recovery.jsx";
-import AdminPatients from "./components/ClinicPatients.jsx";
+import ClinicPatients from "./pages/clinicPatients/ClinicPatients.jsx";
 
 const router = createBrowserRouter([
   {
@@ -44,7 +44,7 @@ const router = createBrowserRouter([
       { path: "setting", element: <Setting /> },
       {
         path: "/clinic/patients",
-        element: <AdminPatients />,
+        element: <ClinicPatients />,
       },
     ],
   },
