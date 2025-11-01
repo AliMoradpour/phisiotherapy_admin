@@ -23,7 +23,6 @@ export default function Device({
   doctorIds,
   isOnline = false,
   isRunning = false,
-  busyReportId = null,
   remainingSeconds = null,
 }) {
   const dispatch = useDispatch();
@@ -503,6 +502,30 @@ export default function Device({
         />
       </div>
 
+      {/* Device Usage - 2 columns */}
+      {!isDoctorPage ? (
+        <div className="col-span-2 flex flex-col items-center">
+          <span className="text-sm font-medium text-gray-700">{usage}%</span>
+          <div className="w-12 h-1 bg-gray-400 rounded-full mt-1">
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${
+                usage > 80
+                  ? "bg-red-500"
+                  : usage > 60
+                  ? "bg-yellow-500"
+                  : "bg-green-500"
+              }`}
+              style={{ width: `${usage}%` }}
+            ></div>
+          </div>
+        </div>
+      ) : (
+        <div className="col-span-2"></div>
+      )}
+
+      {/* Empty State - 2 columns */}
+      <div className="col-span-2"></div>
+
       {/* Doctor Using - 2 columns */}
       {!isDoctorPage ? (
         <div className="col-span-2 flex justify-center">
@@ -536,38 +559,14 @@ export default function Device({
         <div className="col-span-2"></div>
       )}
 
-      {/* Empty State - 2 columns */}
-      <div className="col-span-2"></div>
-
-      {/* Device Usage - 2 columns */}
-      {!isDoctorPage ? (
-        <div className="col-span-2 flex flex-col items-center">
-          <span className="text-sm font-medium text-gray-700">{usage}%</span>
-          <div className="w-12 h-1 bg-gray-400 rounded-full mt-1">
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                usage > 80
-                  ? "bg-red-500"
-                  : usage > 60
-                  ? "bg-yellow-500"
-                  : "bg-green-500"
-              }`}
-              style={{ width: `${usage}%` }}
-            ></div>
-          </div>
-        </div>
-      ) : (
-        <div className="col-span-2"></div>
-      )}
-
       {/* Toggle Button - 1 column */}
       <div className="col-span-1 flex justify-center">
         <button
           onClick={handleToggleDevice}
           disabled={isTogglingDevice}
-          className={`transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 rounded-full p-1 ${
-            isToggled ? "text-gray-800" : "text-gray-400"
-          } ${isTogglingDevice ? "opacity-50 cursor-not-allowed" : ""}`}
+          className={`px-1 ${isToggled ? "text-gray-800" : "text-gray-400"} ${
+            isTogglingDevice ? "opacity-50 cursor-not-allowed" : ""
+          }`}
           aria-label={`Toggle device ${isToggled ? "off" : "on"}`}
           title={`Turn device ${isToggled ? "off" : "on"}`}
         >
@@ -575,12 +574,10 @@ export default function Device({
             <LoadingSpinner variant="spinner" size="sm" color="gray" />
           ) : isToggled ? (
             <svg
-              width="28"
-              height="28"
               viewBox="0 0 30 31"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="transition-colors duration-300 size-9"
+              className="transition-colors duration-300 size-10"
             >
               <path
                 d="M17.325 5.3252H12.675C7.0625 5.3252 2.5 9.8877 2.5 15.5002C2.5 21.1127 7.0625 25.6752 12.675 25.6752H17.325C22.9375 25.6752 27.5 21.1127 27.5 15.5002C27.5 9.8877 22.9375 5.3252 17.325 5.3252ZM17.325 21.0252C14.275 21.0252 11.8 18.5502 11.8 15.5002C11.8 12.4502 14.275 9.9752 17.325 9.9752C20.375 9.9752 22.85 12.4502 22.85 15.5002C22.85 18.5502 20.375 21.0252 17.325 21.0252Z"
@@ -589,12 +586,10 @@ export default function Device({
             </svg>
           ) : (
             <svg
-              width="28"
-              height="28"
               viewBox="0 0 30 31"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="transition-colors duration-300 size-9"
+              className="transition-colors duration-300 size-10"
             >
               <path
                 d="M12.5 5.5H17.5C23.025 5.5 27.5 9.975 27.5 15.5C27.5 21.025 23.025 25.5 17.5 25.5H12.5C6.975 25.5 2.5 21.025 2.5 15.5C2.5 9.975 6.975 5.5 12.5 5.5Z"

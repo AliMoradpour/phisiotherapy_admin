@@ -14,21 +14,22 @@ export default function DeviceTitle() {
         <p>Device Name</p>
       </div>
 
-      {/* Doctor Using - 2 columns (conditional) */}
-      {!isDoctorPage ? (
-        <div className="col-span-2 flex justify-center">
-          <p>Doctors Using</p>
-        </div>
-      ) : (
-        <div className="col-span-2"></div>
-      )}
-      {/* Serial Number - 2 columns */}
-      <div className="col-span-2 text-center"></div>
-
       {/* Usage - 2 columns (conditional) */}
       {!isDoctorPage ? (
         <div className="col-span-2 flex justify-center">
           <p>Usage</p>
+        </div>
+      ) : (
+        <div className="col-span-2"></div>
+      )}
+
+      {/* Serial Number - 2 columns */}
+      <div className="col-span-2 text-center"></div>
+
+      {/* Doctor Using - 2 columns (conditional) */}
+      {!isDoctorPage ? (
+        <div className="col-span-2 flex justify-center">
+          <p>Doctors Using</p>
         </div>
       ) : (
         <div className="col-span-2"></div>

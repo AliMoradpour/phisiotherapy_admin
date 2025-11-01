@@ -25,7 +25,6 @@ const SELECT_OPTIONS = [
 // ====================== MAIN COMPONENT ======================
 export default function TopMenu({
   selectedCount = 0,
-  selectedItems = [],
   searchTerm = "",
   setSearchTerm,
   onDeleteClick,
