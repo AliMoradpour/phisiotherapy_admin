@@ -17,7 +17,7 @@ import Auth from "./pages/auth/Auth.jsx";
 import Patients from "./pages/patients/Patients.jsx";
 import { Bounce, ToastContainer } from "react-toastify";
 import PatientProfile from "./pages/patients/[patientId]/PatientProfile.jsx";
-import Setting from "./pages/setting/Setting.jsx";
+import Account from "./pages/account/Account.jsx";
 import PaymentResult from "./pages/subscription/_components/PaymentResult.jsx";
 import Register from "./pages/auth/Register.jsx";
 import Recovery from "./pages/auth/Recovery.jsx";
@@ -41,7 +41,7 @@ const router = createBrowserRouter([
       { path: "subscription", element: <Subscription /> },
       { path: "/payment/result", element: <PaymentResult /> },
       { path: "about-us", element: <AboutUs /> },
-      { path: "setting", element: <Setting /> },
+      { path: "account", element: <Account /> },
       {
         path: "/clinic/patients",
         element: <ClinicPatients />,

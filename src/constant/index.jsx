@@ -4,7 +4,7 @@ export const pageTitle = {
   "/devices": "Devices",
   "/subscription": "Subscription",
   "/about-us": "About Us",
-  "/setting": "Setting",
+  "/account": "Account",
   "/clinic/patients": "Clinic Patients",
 };
 
@@ -239,7 +239,7 @@ export const sidebarTabs = [
     },
     {
       id: 8,
-      name: "Setting",
+      name: "Account",
       roles: ["doctor"],
       icon: (
         <svg
@@ -268,7 +268,7 @@ export const sidebarTabs = [
           />
         </svg>
       ),
-      url: "/setting",
+      url: "/account",
     },
   ],
   // Group 3: Logout
