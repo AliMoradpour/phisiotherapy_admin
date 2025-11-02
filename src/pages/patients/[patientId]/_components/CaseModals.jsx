@@ -7,7 +7,6 @@ import * as yup from "yup";
 import {
   Loader2,
   Plus,
-  Trash2,
   CheckSquare,
   FolderOpen,
   Clock,
@@ -905,22 +904,30 @@ function CaseModal() {
     ? activeTreatment?.reportId || executionStatus?.execution?.report_id
     : null;
 
-  const isNewReportButtonDisabled =
-    !selectedCase ||
-    !hasDeviceAccess ||
-    patientHasActiveTreatment ||
-    !executionStatus?.can_add_report;
+  const isNewReportButtonDisabled = useMemo(() => {
+    // Disable if no case selected
+    if (!selectedCase) return true;
 
-  // Debug information to show why button is disabled
-  const buttonDisabledReasons = [];
-  if (!selectedCase) buttonDisabledReasons.push("No selected case");
-  if (!hasDeviceAccess) buttonDisabledReasons.push("No device access");
-  if (patientHasActiveTreatment)
-    buttonDisabledReasons.push("Patient has active treatment");
-  if (!executionStatus?.can_add_report)
-    buttonDisabledReasons.push("Backend says can_add_report is false");
-  if (isCheckingExecutionStatus)
-    buttonDisabledReasons.push("Checking execution status");
+    // Disable if no device access
+    if (!hasDeviceAccess) return true;
+
+    // Disable if patient has active treatment anywhere
+    if (patientHasActiveTreatment) return true;
+
+    // Disable if still checking execution status OR no status loaded yet
+    if (isCheckingExecutionStatus || !executionStatus) return true;
+
+    // CRITICAL - Disable if backend says can't add report
+    if (executionStatus.can_add_report === false) return true;
+
+    return false;
+  }, [
+    selectedCase,
+    hasDeviceAccess,
+    patientHasActiveTreatment,
+    isCheckingExecutionStatus,
+    executionStatus,
+  ]);
 
   useEffect(() => {
     if (executionStatus?.execution?.remaining_seconds) {
@@ -965,33 +972,19 @@ function CaseModal() {
         setIsCheckingExecutionStatus(true);
         setLastExecutionCheck(now);
 
-        // Only check execution status for cases that don't already have it
-        const casesToCheck = cases.filter(
-          (caseItem) => !executionStatusByCase[caseItem.case_id]
+        // Check execution status for ALL cases (not just ones without status)
+        // This ensures fresh data on modal open
+        const promises = cases.map((caseItem) =>
+          dispatch(checkExecutionStatus(caseItem.case_id))
         );
 
-        if (casesToCheck.length > 0) {
-          const promises = casesToCheck.map((caseItem) =>
-            dispatch(checkExecutionStatus(caseItem.case_id))
-          );
-
-          // Wait for all execution status checks to complete
-          Promise.allSettled(promises).then(() => {
-            setIsCheckingExecutionStatus(false);
-          });
-        } else {
-          // All cases already have execution status, no need to check
+        // Wait for all execution status checks to complete
+        Promise.allSettled(promises).then(() => {
           setIsCheckingExecutionStatus(false);
-        }
+        });
       }
     }
-  }, [
-    cases,
-    dispatch,
-    executionStatusByCase,
-    isCheckingExecutionStatus,
-    lastExecutionCheck,
-  ]);
+  }, [cases, dispatch, isCheckingExecutionStatus, lastExecutionCheck]);
 
   useEffect(() => {
     if (!patientId || cases.length === 0) return;
@@ -1046,12 +1039,21 @@ function CaseModal() {
     dispatch(setReportDetailsModalOpen(true));
   };
 
+  useEffect(() => {
+    // When the case modal opens, check execution status for the current case
+    if (currentCaseId && !executionStatusByCase[currentCaseId]) {
+      dispatch(checkExecutionStatus(currentCaseId));
+    }
+  }, [currentCaseId, dispatch, executionStatusByCase]);
+
   const handleStartNewReport = () => {
+    // Check 1: Device access
     if (!hasDeviceAccess) {
       setNoDeviceModalOpen(true);
       return;
     }
 
+    // Check 2: Patient has active treatment across all cases
     if (patientHasActiveTreatment) {
       toast.warning(
         "This patient has an active treatment running in another case. Please wait for it to complete before starting a new report."
@@ -1059,6 +1061,30 @@ function CaseModal() {
       return;
     }
 
+    // Check 3: Execution status is still loading
+    if (isCheckingExecutionStatus) {
+      toast.info("Checking treatment status, please wait...");
+      return;
+    }
+
+    // Check 4: No execution status loaded yet - trigger check and wait
+    if (!executionStatus) {
+      toast.info("Loading treatment status...");
+      if (currentCaseId) {
+        dispatch(checkExecutionStatus(currentCaseId));
+      }
+      return;
+    }
+
+    // Check 5: CRITICAL - Check can_add_report from backend
+    if (executionStatus.can_add_report === false) {
+      toast.error(
+        "Cannot add new report at this time. There is an active treatment process that must complete first."
+      );
+      return;
+    }
+
+    // All checks passed - safe to open the modal
     dispatch(setNewReportModalOpen(true));
   };
 
@@ -1110,6 +1136,28 @@ function CaseModal() {
     return `${minutes}m ${seconds}s`;
   };
 
+  const getButtonTitle = () => {
+    if (isCheckingExecutionStatus) {
+      return "Checking treatment status...";
+    }
+    if (!selectedCase) {
+      return "No case selected";
+    }
+    if (!hasDeviceAccess) {
+      return "No device access - Contact your administrator";
+    }
+    if (patientHasActiveTreatment) {
+      return "Patient has active treatment in another case";
+    }
+    if (!executionStatus) {
+      return "Loading treatment status...";
+    }
+    if (executionStatus.can_add_report === false) {
+      return "Cannot add report - Active treatment in progress";
+    }
+    return "Create new report";
+  };
+
   return (
     <div className="p-4 sm:p-6 h-full flex flex-col">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b pb-4 gap-3">
@@ -1126,21 +1174,13 @@ function CaseModal() {
           <Button
             varient="primary"
             className={`flex items-center text-sm ${
-              isNewReportButtonDisabled || isCheckingExecutionStatus
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-green-500 hover:bg-green-600"
+              isNewReportButtonDisabled
+                ? "cursor-not-allowed"
+                : "bg-secondary hover:bg-secondary/60"
             }`}
             onClick={handleStartNewReport}
-            disabled={isNewReportButtonDisabled || isCheckingExecutionStatus}
-            title={
-              isCheckingExecutionStatus
-                ? "Checking treatment status..."
-                : !hasDeviceAccess
-                ? "No device access"
-                : patientHasActiveTreatment
-                ? "This patient has an active treatment running in another case"
-                : "Create new report"
-            }
+            disabled={isNewReportButtonDisabled}
+            title={getButtonTitle()}
           >
             {isCheckingExecutionStatus ? (
               <>
@@ -1169,83 +1209,29 @@ function CaseModal() {
         </div>
       </div>
 
-      {/* ============= Debug Information - Remove this in production ============= */}
-      {isNewReportButtonDisabled && (
-        <div className="mb-4 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-lg">
-          <div className="flex items-start">
-            <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5 mr-3" />
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-blue-800">
-                Debug: New Report Button Disabled
-              </p>
-              <p className="text-sm text-blue-700 mt-1">
-                Reasons: {buttonDisabledReasons.join(", ")}
-              </p>
-              <div className="mt-2 text-xs text-blue-600">
-                <p>
-                  <strong>Debug Info:</strong>
+      {executionStatus &&
+        executionStatus.can_add_report === false &&
+        !patientHasActiveTreatment && (
+          <div className="mb-4 p-4 bg-red-50 border-l-4 border-red-400 rounded-lg">
+            <div className="flex items-start">
+              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5 mr-3" />
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-red-800">
+                  Cannot Add New Report
                 </p>
-                <p>
-                  • Selected Case:{" "}
-                  {selectedCase ? `Yes (ID: ${selectedCase.case_id})` : "No"}
+                <p className="text-sm text-red-700 mt-1">
+                  This case has an active treatment process running. New reports
+                  cannot be created until the current treatment completes.
                 </p>
-                <p>
-                  • Has Device Access: {hasDeviceAccess ? "Yes" : "No"}{" "}
-                  (Devices: {devices?.length || 0})
-                </p>
-                <p>
-                  • Patient Has Active Treatment:{" "}
-                  {patientHasActiveTreatment ? "Yes" : "No"}
-                </p>
-                <p>
-                  • Can Add Report:{" "}
-                  {executionStatus?.can_add_report ? "Yes" : "No"}
-                </p>
-                <p>
-                  • Is Checking Status:{" "}
-                  {isCheckingExecutionStatus ? "Yes" : "No"}
-                </p>
-                <p>• Cases Count: {cases.length}</p>
-                <p>
-                  • Execution Status:{" "}
-                  {executionStatus ? "Loaded" : "Not loaded"}
-                </p>
-                <p>• Current Case ID: {currentCaseId || "None"}</p>
-                <p>• Patient ID: {patientId}</p>
-                {executionStatus && (
-                  <div className="mt-1 p-2 bg-blue-100 rounded">
-                    <p>
-                      <strong>Execution Status Details:</strong>
-                    </p>
-                    <p>
-                      • Can Add Report:{" "}
-                      {executionStatus.can_add_report ? "true" : "false"}
-                    </p>
-                    {executionStatus.execution && (
-                      <>
-                        <p>
-                          • Report ID:{" "}
-                          {executionStatus.execution.report_id || "None"}
-                        </p>
-                        <p>
-                          • Is Executed:{" "}
-                          {executionStatus.execution.is_executed
-                            ? "true"
-                            : "false"}
-                        </p>
-                        <p>
-                          • Started At:{" "}
-                          {executionStatus.execution.started_at || "None"}
-                        </p>
-                      </>
-                    )}
-                  </div>
+                {executionStatus?.execution?.report_id && (
+                  <p className="text-xs text-red-600 mt-2">
+                    Active Report ID: #{executionStatus.execution.report_id}
+                  </p>
                 )}
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
       {patientHasActiveTreatment && (
         <div className="mb-4 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-lg">
