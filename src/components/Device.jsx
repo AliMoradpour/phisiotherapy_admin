@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Button from "../UI/Button";
 import Modal from "../UI/Modal";
-import DeviceStatusBadge from "./DeviceStatusBadge";
+import DeviceStatusBadge from "../pages/devices/_components/DeviceStatusBadge";
 import LoadingSpinner from "../UI/LoadingSpinner";
 import { useDoctorPage } from "../hooks/useLocationPage";
 import {

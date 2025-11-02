@@ -6,6 +6,8 @@ import * as yup from "yup";
 import CircularProgressBar from "./CircularProgressBar";
 import DashedHr from "../../../UI/DashedHr";
 import SelectInput from "../../../UI/SelectInput";
+import LoadingSpinner from "../../../UI/LoadingSpinner";
+import SkeletonLoader from "../../../UI/SkeletonLoader";
 import {
   fetchAllDoctors,
   fetchSubscription,
@@ -124,7 +126,15 @@ const formatMinutes = (minutes) => {
 };
 
 // ====================== DOCTOR USAGE BAR CHART COMPONENT ======================
-const DoctorUsageBarChart = ({ doctors }) => {
+const DoctorUsageBarChart = ({ doctors, isLoading }) => {
+  if (isLoading) {
+    return (
+      <div className="bg-white rounded-lg p-4">
+        <SkeletonLoader variant="rectangle" count={1} className="h-64" />
+      </div>
+    );
+  }
+
   if (!doctors || doctors.length === 0) {
     return (
       <div className="flex items-center justify-center h-20 bg-white rounded-lg border border-secondary">
@@ -247,10 +257,15 @@ export default function Statistics() {
   const subscriptions = useSelector((state) => state.admin?.subscription);
   const deviceUsage = useSelector((state) => state.doctor?.deviceUsage);
 
+  // Loading states
+  const adminLoading = useSelector((state) => state.admin?.isLoading);
+  const doctorLoading = useSelector((state) => state.doctor?.isLoading);
+
   // Local state
   const [doctorTimeRange, setDoctorTimeRange] = useState("week");
   const [patientTimeRange, setPatientTimeRange] = useState("week");
   const [hasInitialized, setHasInitialized] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
 
   const { register, watch } = useForm({
     resolver: yupResolver(validationSchema),
@@ -281,24 +296,29 @@ export default function Statistics() {
   useEffect(() => {
     if (hasInitialized) return;
 
-    if (role === "admin") {
-      if (doctors.length === 0) {
-        dispatch(fetchAllDoctors());
+    const fetchData = async () => {
+      if (role === "admin") {
+        if (doctors.length === 0) {
+          await dispatch(fetchAllDoctors());
+        }
+        if (!subscriptions) {
+          await dispatch(fetchSubscription());
+        }
+        if (devices.length === 0) {
+          await dispatch(fetchAllDevices());
+        }
+      } else if (role === "doctor") {
+        if (patients.length === 0) {
+          await dispatch(fetchAllPatients());
+        }
+        await dispatch(fetchDeviceUsage());
       }
-      if (!subscriptions) {
-        dispatch(fetchSubscription());
-      }
-      if (devices.length === 0) {
-        dispatch(fetchAllDevices());
-      }
-    } else if (role === "doctor") {
-      if (patients.length === 0) {
-        dispatch(fetchAllPatients());
-      }
-      dispatch(fetchDeviceUsage());
-    }
+      
+      setIsInitialLoad(false);
+      setHasInitialized(true);
+    };
 
-    setHasInitialized(true);
+    fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -452,9 +472,37 @@ export default function Statistics() {
     };
   }, [role, deviceUsage]);
 
+  // ====================== LOADING STATES ======================
+  // Initial loading - show skeleton
+  if (isInitialLoad && (adminLoading || doctorLoading)) {
+    return (
+      <div className="w-full">
+        <div className="px-2">
+          <SkeletonLoader variant="text" count={1} className="w-48 h-8 mb-4" />
+          <div className="grid grid-cols-2 gap-3 mb-6">
+            <SkeletonLoader variant="card" count={4} />
+          </div>
+          <SkeletonLoader variant="rectangle" count={1} className="h-64" />
+        </div>
+      </div>
+    );
+  }
+
   // ====================== RENDER ======================
   return (
-    <div className="w-full">
+    <div className="w-full relative">
+      {/* Overlay Loading Spinner for Updates */}
+      {!isInitialLoad && (adminLoading || doctorLoading) && (
+        <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex items-center justify-center z-10 rounded-lg">
+          <LoadingSpinner 
+            variant="ring" 
+            size="lg" 
+            color="primary" 
+            text="Updating..." 
+          />
+        </div>
+      )}
+
       <div className="px-2">
         <h2 className="lg:text-xl font-bold mb-2 text-black">Overview</h2>
 
@@ -535,7 +583,10 @@ export default function Statistics() {
               </div>
               {/* Bar Chart */}
               <div>
-                <DoctorUsageBarChart doctors={doctorStats.doctors} />
+                <DoctorUsageBarChart 
+                  doctors={doctorStats.doctors} 
+                  isLoading={adminLoading && !hasInitialized}
+                />
               </div>
             </div>
 
@@ -551,25 +602,29 @@ export default function Statistics() {
               </p>
 
               {/* Capacity Ring */}
-              <div className="flex flex-col xl:flex-row items-end gap-4 mt-8">
-                <div className="lg:w-32">
-                  <CircularProgressBar
-                    value1={subscriptionStats.remainingPercentage}
-                    value2={subscriptionStats.usagePercentage}
-                    color1="var(--color-secondary)"
-                    color2="var(--color-primary)"
-                    strokeWidth={15}
-                  />
+              {adminLoading && !hasInitialized ? (
+                <SkeletonLoader variant="circle" count={1} className="w-32 h-32" />
+              ) : (
+                <div className="flex flex-col xl:flex-row items-end gap-4 mt-8">
+                  <div className="lg:w-32">
+                    <CircularProgressBar
+                      value1={subscriptionStats.remainingPercentage}
+                      value2={subscriptionStats.usagePercentage}
+                      color1="var(--color-secondary)"
+                      color2="var(--color-primary)"
+                      strokeWidth={15}
+                    />
+                  </div>
+                  <div className="text-sm">
+                    <p className="text-black">
+                      <span className="text-primary">●</span> Used
+                    </p>
+                    <p className="text-black">
+                      <span className="text-secondary">●</span> Remaining
+                    </p>
+                  </div>
                 </div>
-                <div className="text-sm">
-                  <p className="text-black">
-                    <span className="text-primary">●</span> Used
-                  </p>
-                  <p className="text-black">
-                    <span className="text-secondary">●</span> Remaining
-                  </p>
-                </div>
-              </div>
+              )}
             </div>
           </div>
         )}
@@ -585,7 +640,11 @@ export default function Statistics() {
                 </p>
               </div>
 
-              {todayUsageStats.hasData ? (
+              {doctorLoading && !hasInitialized ? (
+                <div className="space-y-4">
+                  <SkeletonLoader variant="card" count={2} />
+                </div>
+              ) : todayUsageStats.hasData ? (
                 <div className="space-y-4">
                   {/* Today's Usage Summary */}
                   <div className="bg-white rounded-lg p-4">
@@ -639,7 +698,8 @@ export default function Statistics() {
                 </div>
               ) : (
                 <div className="bg-white rounded-lg p-6 text-center">
-                  <p className="text-sm text-black opacity-60">
+                  <LoadingSpinner variant="dots" size="md" color="primary" />
+                  <p className="text-sm text-black opacity-60 mt-3">
                     Loading device usage data...
                   </p>
                 </div>
@@ -647,6 +707,7 @@ export default function Statistics() {
             </div>
 
             <DashedHr />
+
             {/* Patient Statistics */}
             <div>
               <div className="flex flex-col">
@@ -661,25 +722,31 @@ export default function Statistics() {
               </div>
 
               {/* Gender Ring */}
-              <div className="flex flex-col xl:flex-row items-end gap-4 mt-12">
-                <div className="lg:w-32">
-                  <CircularProgressBar
-                    value1={patientStats.genderStats.malePercentage}
-                    value2={patientStats.genderStats.femalePercentage}
-                    color1="var(--color-primary)"
-                    color2="var(--color-tertiary)"
-                    strokeWidth={15}
-                  />
+              {doctorLoading && !hasInitialized ? (
+                <div className="mt-12">
+                  <SkeletonLoader variant="circle" count={1} className="w-32 h-32" />
                 </div>
-                <div className="text-sm">
-                  <p className="text-black">
-                    <span className="text-primary">●</span> Male
-                  </p>
-                  <p className="text-black">
-                    <span className="text-tertiary">●</span> Female
-                  </p>
+              ) : (
+                <div className="flex flex-col xl:flex-row items-end gap-4 mt-12">
+                  <div className="lg:w-32">
+                    <CircularProgressBar
+                      value1={patientStats.genderStats.malePercentage}
+                      value2={patientStats.genderStats.femalePercentage}
+                      color1="var(--color-primary)"
+                      color2="var(--color-tertiary)"
+                      strokeWidth={15}
+                    />
+                  </div>
+                  <div className="text-sm">
+                    <p className="text-black">
+                      <span className="text-primary">●</span> Male
+                    </p>
+                    <p className="text-black">
+                      <span className="text-tertiary">●</span> Female
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         )}
