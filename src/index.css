@@ -6,10 +6,10 @@
 
   --color-black: #161616;
   --color-white: #fff;
-  --color-primary: #4081BF;
-  --color-secondary: #2CFF85;
-  --color-tertiary: #DDDBA3;
-  
+  --color-primary: #4081bf;
+  --color-secondary: #2cff85;
+  --color-tertiary: #dddba3;
+
   /* custom animations */
   --animate-shimmer: shimmer 3s ease-in-out infinite;
   --animate-dash-move: dashMove 3s linear infinite;

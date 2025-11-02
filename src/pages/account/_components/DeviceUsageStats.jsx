@@ -40,7 +40,7 @@ export default function DeviceUsageStats() {
     return (
       <div className="text-center py-12">
         <svg
-          className="mx-auto w-16 h-16 text-gray-300 mb-4"
+          className="mx-auto w-16 h-16 text-black/20 mb-4"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -52,7 +52,7 @@ export default function DeviceUsageStats() {
             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
           />
         </svg>
-        <p className="text-gray-500">No usage data available</p>
+        <p className="text-black/50">No usage data available</p>
       </div>
     );
   }
@@ -75,7 +75,7 @@ export default function DeviceUsageStats() {
           title="Today"
           runs={today.runs}
           minutes={today.minutes}
-          color="blue"
+          color="primary"
           icon={
             <svg
               className="w-6 h-6"
@@ -97,7 +97,7 @@ export default function DeviceUsageStats() {
           title="This Week"
           runs={this_week.runs}
           minutes={this_week.minutes}
-          color="green"
+          color="secondary"
           icon={
             <svg
               className="w-6 h-6"
@@ -119,7 +119,7 @@ export default function DeviceUsageStats() {
           title="Last Month"
           runs={last_month.runs}
           minutes={last_month.minutes}
-          color="purple"
+          color="tertiary"
           icon={
             <svg
               className="w-6 h-6"
@@ -141,7 +141,7 @@ export default function DeviceUsageStats() {
           title="This Year"
           runs={this_year.runs}
           minutes={this_year.minutes}
-          color="orange"
+          color="primary-dark"
           icon={
             <svg
               className="w-6 h-6"
@@ -161,13 +161,13 @@ export default function DeviceUsageStats() {
       </div>
 
       {/* Monthly Breakdown */}
-      <div className="bg-gray-50 rounded-xl p-6 border border-gray-200">
+      <div className="bg-white rounded-xl p-6 border-2 border-black/10">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-gray-900">
+          <h3 className="text-lg font-semibold text-black">
             Monthly Breakdown
           </h3>
           {!hasData && (
-            <span className="text-xs text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+            <span className="text-xs text-tertiary bg-tertiary/10 px-3 py-1 rounded-full border border-tertiary/30">
               No activity recorded yet
             </span>
           )}
@@ -187,13 +187,13 @@ export default function DeviceUsageStats() {
                     key={monthData.month}
                     className="flex items-center gap-3"
                   >
-                    <span className="text-sm font-medium text-gray-700 w-8">
+                    <span className="text-sm font-medium text-black/70 w-8">
                       {MONTH_NAMES[monthData.month - 1]}
                     </span>
-                    <div className="flex-1 bg-gray-200 rounded-full h-10 relative overflow-hidden">
+                    <div className="flex-1 bg-black/5 rounded-full h-10 relative overflow-hidden">
                       {hasActivity && (
                         <div
-                          className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all duration-500"
+                          className="h-full bg-gradient-to-r from-primary to-primary/80 rounded-full transition-all duration-500"
                           style={{ width: `${percentage}%` }}
                         />
                       )}
@@ -203,7 +203,7 @@ export default function DeviceUsageStats() {
                             className={
                               monthData.minutes > maxMinutes * 0.3
                                 ? "text-white"
-                                : "text-gray-700"
+                                : "text-black/70"
                             }
                           >
                             {monthData.runs} runs • {monthData.minutes} min
@@ -211,7 +211,7 @@ export default function DeviceUsageStats() {
                         )}
                       </div>
                     </div>
-                    <span className="text-sm text-gray-600 w-20 text-right">
+                    <span className="text-sm text-black/60 w-20 text-right">
                       {monthData.minutes} min
                     </span>
                   </div>
@@ -220,23 +220,23 @@ export default function DeviceUsageStats() {
             </div>
 
             {/* Summary */}
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-300">
-              <div className="text-center bg-white rounded-lg p-4 shadow-sm">
-                <p className="text-3xl font-bold text-blue-600">{totalRuns}</p>
-                <p className="text-sm text-gray-600 mt-1">Total Runs</p>
+            <div className="grid grid-cols-2 gap-4 pt-4 border-t-2 border-black/10">
+              <div className="text-center bg-primary/5 rounded-lg p-4 border border-primary/20">
+                <p className="text-3xl font-bold text-primary">{totalRuns}</p>
+                <p className="text-sm text-black/60 mt-1">Total Runs</p>
               </div>
-              <div className="text-center bg-white rounded-lg p-4 shadow-sm">
-                <p className="text-3xl font-bold text-blue-600">
+              <div className="text-center bg-primary/5 rounded-lg p-4 border border-primary/20">
+                <p className="text-3xl font-bold text-primary">
                   {totalMinutes}
                 </p>
-                <p className="text-sm text-gray-600 mt-1">Total Minutes</p>
+                <p className="text-sm text-black/60 mt-1">Total Minutes</p>
               </div>
             </div>
           </>
         ) : (
           <div className="text-center py-12">
             <svg
-              className="mx-auto w-20 h-20 text-gray-300 mb-4"
+              className="mx-auto w-20 h-20 text-black/20 mb-4"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -248,10 +248,10 @@ export default function DeviceUsageStats() {
                 d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
               />
             </svg>
-            <p className="text-gray-700 text-lg font-medium mb-2">
+            <p className="text-black text-lg font-medium mb-2">
               No Device Usage Yet
             </p>
-            <p className="text-gray-500 text-sm max-w-md mx-auto">
+            <p className="text-black/50 text-sm max-w-md mx-auto">
               Start using your devices to see usage statistics and insights
               here.
             </p>
@@ -341,10 +341,10 @@ export default function DeviceUsageStats() {
 // Stat Card Component
 function StatCard({ title, runs, minutes, color, icon }) {
   const colorClasses = {
-    blue: "from-blue-500 to-blue-600 border-blue-200",
-    green: "from-green-500 to-green-600 border-green-200",
-    purple: "from-purple-500 to-purple-600 border-purple-200",
-    orange: "from-orange-500 to-orange-600 border-orange-200",
+    primary: "from-primary/90 to-primary border-primary/30",
+    secondary: "from-secondary/90 to-secondary border-secondary/30",
+    tertiary: "from-tertiary/90 to-tertiary border-tertiary/30",
+    "primary-dark": "from-primary to-primary/70 border-primary/40",
   };
 
   const isEmpty = runs === 0 && minutes === 0;
@@ -377,13 +377,13 @@ function StatCard({ title, runs, minutes, color, icon }) {
 // Insight Card Component
 function InsightCard({ title, value, subtitle, icon }) {
   return (
-    <div className="bg-white rounded-lg p-4 border-2 border-gray-200 hover:border-blue-300 transition-all">
+    <div className="bg-white rounded-lg p-4 border-2 border-black/10 hover:border-primary/40 transition-all">
       <div className="flex items-center gap-2 mb-2">
-        <div className="p-2 rounded-lg bg-blue-50 text-blue-600">{icon}</div>
-        <p className="text-sm font-medium text-gray-600">{title}</p>
+        <div className="p-2 rounded-lg bg-primary/10 text-primary">{icon}</div>
+        <p className="text-sm font-medium text-black/60">{title}</p>
       </div>
-      <p className="text-2xl font-bold text-gray-900 mb-1">{value}</p>
-      <p className="text-xs text-gray-500">{subtitle}</p>
+      <p className="text-2xl font-bold text-black mb-1">{value}</p>
+      <p className="text-xs text-black/50">{subtitle}</p>
     </div>
   );
 }
