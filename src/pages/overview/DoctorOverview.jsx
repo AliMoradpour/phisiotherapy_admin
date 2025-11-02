@@ -202,9 +202,9 @@ export default function DoctorOverview() {
           <UserInfo />
         </div>
 
-
         {/* Patient Section */}
-        <section className="flex-1 flex flex-col overflow-hidden mb-4"
+        <section
+          className="flex-1 flex flex-col overflow-hidden mb-4"
           style={{ minHeight: 0 }}
         >
           <div className="flex justify-between flex-shrink-0 my-4">
@@ -220,7 +220,6 @@ export default function DoctorOverview() {
             </div>
           </div>
         </section>
-
 
         <div className="flex-shrink-0">
           <DashedHr />

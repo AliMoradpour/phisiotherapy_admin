@@ -11,7 +11,11 @@ export default function OverviewList() {
   const { role } = useSelector((state) => state.auth);
 
   const { doctors, isLoading, error } = useSelector((state) => state.admin);
-  const { patients, isLoading: patientsLoading, error: patientsError } = useSelector((state) => state.doctor);
+  const {
+    patients,
+    isLoading: patientsLoading,
+    error: patientsError,
+  } = useSelector((state) => state.doctor);
 
   const [selectedIds, setSelectedIds] = useState([]);
 
@@ -24,7 +28,9 @@ export default function OverviewList() {
   }, [dispatch, role]);
 
   const handleCheck = (id) => {
-    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
   };
 
   if (role === "admin") {
@@ -59,7 +65,6 @@ export default function OverviewList() {
 }
 
 const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
-  
   return (
     <div className="flex-1 overflow-y-auto bg-black/3 rounded-lg">
       <div className="space-y-2 p-4">
@@ -68,7 +73,9 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
             <SkeletonLoader variant="list" count={doctors.length} />
           </div>
         ) : error ? (
-          <p className="text-center text-red-500">Error: {error.message || "An unknown error occurred"}</p>
+          <p className="text-center text-red-500">
+            Error: {error.message || "An unknown error occurred"}
+          </p>
         ) : doctors && doctors.length > 0 ? (
           doctors.map((doc) => {
             return (
@@ -78,7 +85,14 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
                 profile={doc.profile_photo}
                 devices={doc.device_ids}
                 patient={doc.patients_count || 0}
-                usage={doc.allocated_minutes > 0 ? ((doc.used_minutes / doc.allocated_minutes) * 100).toFixed(1) : 0}
+                usage={
+                  doc.allocated_minutes > 0
+                    ? (
+                        (doc.used_minutes / doc.allocated_minutes) *
+                        100
+                      ).toFixed(1)
+                    : 0
+                }
                 canceledPatient={doc.canceledPatient || 0}
                 isChecked={selectedIds.includes(doc.doctor_id)}
                 handleCheck={() => handleCheck(doc.doctor_id)}
@@ -103,7 +117,9 @@ const DoctorList = ({ selectedIds, patients, loading, error, handleCheck }) => {
             <SkeletonLoader variant="list" count={patients.length} />
           </div>
         ) : error ? (
-          <p className="text-center text-red-500">Error: {error.message || "An unknown error occurred"}</p>
+          <p className="text-center text-red-500">
+            Error: {error.message || "An unknown error occurred"}
+          </p>
         ) : patients && patients.length > 0 ? (
           patients.map((pat) => {
             return (
