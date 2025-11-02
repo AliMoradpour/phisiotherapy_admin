@@ -15,7 +15,12 @@ import {
   fetchAllPatients,
   fetchDeviceUsage,
 } from "../../../redux/slices/doctorSlice";
-import { ChartPie, MonitorCloudIcon, ScanHeartIcon, SquareActivityIcon } from "lucide-react";
+import {
+  ChartPie,
+  MonitorCloudIcon,
+  ScanHeartIcon,
+  SquareActivityIcon,
+} from "lucide-react";
 
 // ====================== CONSTANTS ======================
 const selectOptions = [
@@ -572,43 +577,6 @@ export default function Statistics() {
         {/* DOCTOR VIEW */}
         {role === "doctor" && (
           <div className="space-y-8">
-            {/* Patient Statistics */}
-            <div>
-              <div className="flex flex-col">
-                <p className="text-sm text-black">Patient Statistic</p>
-                <SelectInput
-                  label={"time"}
-                  name={"selection"}
-                  register={register}
-                  options={selectOptions}
-                  className="font-light text-xs lg:text-sm my-1"
-                />
-              </div>
-
-              {/* Gender Ring */}
-              <div className="flex flex-col xl:flex-row items-end gap-4 mt-12">
-                <div className="lg:w-32">
-                  <CircularProgressBar
-                    value1={patientStats.genderStats.malePercentage}
-                    value2={patientStats.genderStats.femalePercentage}
-                    color1="var(--color-primary)"
-                    color2="var(--color-tertiary)"
-                    strokeWidth={15}
-                  />
-                </div>
-                <div className="text-sm">
-                  <p className="text-black">
-                    <span className="text-primary">●</span> Male
-                  </p>
-                  <p className="text-black">
-                    <span className="text-tertiary">●</span> Female
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <DashedHr />
-
             {/* Today's Device Usage */}
             <div>
               <div className="flex flex-col mb-4">
@@ -676,6 +644,42 @@ export default function Statistics() {
                   </p>
                 </div>
               )}
+            </div>
+
+            <DashedHr />
+            {/* Patient Statistics */}
+            <div>
+              <div className="flex flex-col">
+                <p className="text-sm text-black">Patient Statistic</p>
+                <SelectInput
+                  label={"time"}
+                  name={"selection"}
+                  register={register}
+                  options={selectOptions}
+                  className="font-light text-xs lg:text-sm my-1"
+                />
+              </div>
+
+              {/* Gender Ring */}
+              <div className="flex flex-col xl:flex-row items-end gap-4 mt-12">
+                <div className="lg:w-32">
+                  <CircularProgressBar
+                    value1={patientStats.genderStats.malePercentage}
+                    value2={patientStats.genderStats.femalePercentage}
+                    color1="var(--color-primary)"
+                    color2="var(--color-tertiary)"
+                    strokeWidth={15}
+                  />
+                </div>
+                <div className="text-sm">
+                  <p className="text-black">
+                    <span className="text-primary">●</span> Male
+                  </p>
+                  <p className="text-black">
+                    <span className="text-tertiary">●</span> Female
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         )}
