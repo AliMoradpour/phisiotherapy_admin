@@ -590,7 +590,7 @@ export default function Statistics() {
               </div>
             </div>
 
-            <DashedHr className="my-8" />
+            <DashedHr className="my-6" />
 
             {/* Subscription Usage Statistics */}
             <div>
@@ -609,7 +609,7 @@ export default function Statistics() {
                   className="w-32 h-32"
                 />
               ) : (
-                <div className="flex flex-col xl:flex-row items-end gap-4 mt-8">
+                <div className="flex flex-col xl:flex-row items-end gap-4">
                   <div className="lg:w-32">
                     <CircularProgressBar
                       value1={subscriptionStats.remainingPercentage}

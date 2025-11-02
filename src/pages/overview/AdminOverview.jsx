@@ -18,6 +18,55 @@ import SkeletonLoader from "../../UI/SkeletonLoader";
 
 const MINUTES_PER_PATIENT = 30;
 
+// ============ CALCULATE SUBSCRIPTION TIME REMAINING ============
+const calculateSubscriptionTimeRemaining = (endDate) => {
+  if (!endDate) return "No subscription data";
+
+  const today = new Date();
+  const end = new Date(endDate);
+
+  // Check if expired
+  if (end < today) {
+    return "Subscription expired";
+  }
+
+  // Calculate difference in milliseconds
+  const diffTime = end - today;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  // Calculate years, months, and days
+  const years = Math.floor(diffDays / 365);
+  const remainingAfterYears = diffDays % 365;
+  const months = Math.floor(remainingAfterYears / 30);
+  const days = remainingAfterYears % 30;
+
+  // Build the display string
+  const parts = [];
+  if (years > 0) parts.push(`${years} year${years > 1 ? "s" : ""}`);
+  if (months > 0) parts.push(`${months} month${months > 1 ? "s" : ""}`);
+  if (days > 0) parts.push(`${days} day${days > 1 ? "s" : ""}`);
+
+  return parts.length > 0
+    ? parts.join(" and ") + " left"
+    : "Less than 1 day left";
+};
+
+// ============ CALCULATE REMAINING USAGE HOURS ============
+const calculateRemainingUsageHours = (remainingMinutes) => {
+  if (!remainingMinutes || remainingMinutes <= 0) {
+    return "No usage hours left";
+  }
+
+  const hours = Math.floor(remainingMinutes / 60);
+  const minutes = remainingMinutes % 60;
+
+  const parts = [];
+  if (hours > 0) parts.push(`${hours} hour${hours > 1 ? "s" : ""}`);
+  if (minutes > 0) parts.push(`${minutes} minute${minutes > 1 ? "s" : ""}`);
+
+  return parts.length > 0 ? parts.join(" and ") : "Less than 1 minute";
+};
+
 export default function AdminOverview() {
   const dispatch = useDispatch();
   const { subscription, subscriptionLoading, subscriptionError } = useSelector(
@@ -96,7 +145,7 @@ export default function AdminOverview() {
   // Safe access to subscription properties with defaults
   const totalCapacityMinutes =
     Number(subscriptionData?.total_capacity_minutes) || 0;
-  const remainingCapacityMinutes = Number(subscriptionData?.remaining) || 0;
+  const remainingCapacityMinutes = Number(subscriptionData?.remaining) || 0; // Direct from backend
 
   // Calculate patient capacity
   const totalPatientCapacity = Math.floor(
@@ -117,31 +166,13 @@ export default function AdminOverview() {
       ? Math.round((remainingPatientCapacity / totalPatientCapacity) * 100)
       : 0;
 
-  // ============ CONVERT REMAINING MINUTES TO DAYS AND HOURS ============
-  const MINUTES_PER_DAY = 24 * 60; // 1440 minutes in a day
-  const MINUTES_PER_HOUR = 60;
-
-  const remainingDays = Math.floor(remainingCapacityMinutes / MINUTES_PER_DAY);
-  const remainingMinutesAfterDays = remainingCapacityMinutes % MINUTES_PER_DAY;
-  const remainingHours = Math.floor(
-    remainingMinutesAfterDays / MINUTES_PER_HOUR
+  // ============ CALCULATE SUBSCRIPTION TIME REMAINING (BASED ON end_date) ============
+  const subscriptionTimeLeft = calculateSubscriptionTimeRemaining(
+    subscriptionData?.end_date
   );
-  const remainingMinutes = remainingMinutesAfterDays % MINUTES_PER_HOUR;
 
-  // Format the display string
-  const timeLeftText = (() => {
-    const parts = [];
-    if (remainingDays > 0)
-      parts.push(`${remainingDays} day${remainingDays > 1 ? "s" : ""}`);
-    if (remainingHours > 0)
-      parts.push(`${remainingHours} hour${remainingHours > 1 ? "s" : ""}`);
-    if (remainingMinutes > 0 && remainingDays === 0) {
-      parts.push(
-        `${remainingMinutes} minute${remainingMinutes > 1 ? "s" : ""}`
-      );
-    }
-    return parts.length > 0 ? parts.join(" and ") + " left" : "No time left";
-  })();
+  // ============ CALCULATE REMAINING USAGE HOURS (from backend's 'remaining' field) ============
+  const usageHoursLeft = calculateRemainingUsageHours(remainingCapacityMinutes);
 
   return (
     <div className="grid grid-cols-12 h-screen overflow-hidden">
@@ -154,9 +185,16 @@ export default function AdminOverview() {
           <UserInfo />
         </div>
 
-        <div className="flex items-end gap-2 flex-shrink-0">
-          <h2 className="text-xl font-bold">Subscription</h2>
-          <p className="text-sm text-gray-600">{timeLeftText}</p>
+        {/* Subscription Header with Time & Usage Info */}
+        <div className="flex flex-col gap-1 flex-shrink-0 mb-4">
+          <div className="flex items-end gap-2">
+            <h2 className="text-xl font-bold">Subscription</h2>
+            <p className="text-sm text-black/60">{subscriptionTimeLeft}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-black/60">Usage remaining:</span>
+            <p className="text-xs font-medium text-primary">{usageHoursLeft}</p>
+          </div>
         </div>
 
         <div className="flex items-center justify-around flex-shrink-0">
