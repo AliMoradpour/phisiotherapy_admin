@@ -8,18 +8,28 @@ import Button from "../UI/Button";
 import DashedHr from "../UI/DashedHr";
 import TextInput from "../UI/TextInput";
 import { pageTitle } from "../constant";
-import { fetchQuestions as fetchAdminQuestions, updateQuestions, checkCurrentSubscription } from "../redux/slices/adminSlice";
-import { fetchDoctorQuestions } from "../redux/slices/doctorSlice";
+import {
+  fetchQuestions as fetchAdminQuestions,
+  updateQuestions,
+  checkCurrentSubscription,
+} from "../redux/slices/adminSlice";
+import {
+  fetchDoctorProfile,
+  fetchDoctorQuestions,
+} from "../redux/slices/doctorSlice";
+import fixProfilePhoto from "../utils/fixProfilePhoto";
 
 // Questions Modal Component
 const QuestionsModal = ({ open, onClose }) => {
   const dispatch = useDispatch();
   const { role } = useSelector((state) => state.auth);
-  
+
   // Get questions from appropriate slice based on role
-  const { questions: adminQuestions, questionsLoading: adminLoading } = useSelector((state) => state.admin);
-  const { questions: doctorQuestions, questionsLoading: doctorLoading } = useSelector((state) => state.doctor);
-  
+  const { questions: adminQuestions, questionsLoading: adminLoading } =
+    useSelector((state) => state.admin);
+  const { questions: doctorQuestions, questionsLoading: doctorLoading } =
+    useSelector((state) => state.doctor);
+
   const questions = role === "doctor" ? doctorQuestions : adminQuestions;
   const questionsLoading = role === "doctor" ? doctorLoading : adminLoading;
   const isReadOnly = role === "doctor";
@@ -86,7 +96,11 @@ const QuestionsModal = ({ open, onClose }) => {
 
   const handleClose = () => {
     if (isEditing && !isReadOnly) {
-      if (window.confirm("You have unsaved changes. Are you sure you want to close?")) {
+      if (
+        window.confirm(
+          "You have unsaved changes. Are you sure you want to close?"
+        )
+      ) {
         handleCancel();
         onClose();
       }
@@ -96,7 +110,12 @@ const QuestionsModal = ({ open, onClose }) => {
   };
 
   return (
-    <Modal open={open} onClose={handleClose} title="Doctor Treatment Questions" size="full">
+    <Modal
+      open={open}
+      onClose={handleClose}
+      title="Doctor Treatment Questions"
+      size="full"
+    >
       <div className="max-h-[70vh] overflow-y-auto -m-6 p-6">
         {questionsLoading ? (
           <div className="flex flex-col justify-center items-center py-12">
@@ -109,8 +128,13 @@ const QuestionsModal = ({ open, onClose }) => {
             {!isReadOnly && (
               <>
                 <div className="pb-6 space-y-3">
-                  <h4 className="font-semibold text-gray-900 flex items-center gap-2">Add New Question</h4>
-                  <form onSubmit={handleSubmit(handleAddQuestion)} className="flex gap-2">
+                  <h4 className="font-semibold text-gray-900 flex items-center gap-2">
+                    Add New Question
+                  </h4>
+                  <form
+                    onSubmit={handleSubmit(handleAddQuestion)}
+                    className="flex gap-2"
+                  >
                     <div className="flex-1">
                       <TextInput
                         label="Treatment Question"
@@ -121,15 +145,24 @@ const QuestionsModal = ({ open, onClose }) => {
                         placeholder="Enter your question here..."
                       />
                     </div>
-                    <Button type="submit" varient="primary" className="flex items-center gap-2 self-end mb-5">
+                    <Button
+                      type="submit"
+                      varient="primary"
+                      className="flex items-center gap-2 self-end mb-5"
+                    >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
                         strokeWidth={2}
                         stroke="currentColor"
-                        className="w-4 h-4">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        className="w-4 h-4"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M12 4.5v15m7.5-7.5h-15"
+                        />
                       </svg>
                       Add
                     </Button>
@@ -141,29 +174,41 @@ const QuestionsModal = ({ open, onClose }) => {
                   <div className="flex gap-3 mt-6 pt-6 border-t border-gray-200">
                     <Button
                       onClick={handleSave}
-                      className="flex-1 bg-green-500 text-white px-6 py-3 rounded-lg hover:bg-green-600 transition-all font-medium shadow-sm hover:shadow-md flex items-center justify-center gap-2">
+                      className="flex-1 bg-green-500 text-white px-6 py-3 rounded-lg hover:bg-green-600 transition-all font-medium shadow-sm hover:shadow-md flex items-center justify-center gap-2"
+                    >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
                         strokeWidth={2}
                         stroke="currentColor"
-                        className="w-5 h-5">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                        className="w-5 h-5"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M4.5 12.75l6 6 9-13.5"
+                        />
                       </svg>
                       Save Changes
                     </Button>
                     <Button
                       onClick={handleCancel}
-                      className="flex-1 bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-all font-medium shadow-sm hover:shadow-md flex items-center justify-center gap-2">
+                      className="flex-1 bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-all font-medium shadow-sm hover:shadow-md flex items-center justify-center gap-2"
+                    >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
                         strokeWidth={2}
                         stroke="currentColor"
-                        className="w-5 h-5">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        className="w-5 h-5"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M6 18L18 6M6 6l12 12"
+                        />
                       </svg>
                       Cancel
                     </Button>
@@ -184,39 +229,51 @@ const QuestionsModal = ({ open, onClose }) => {
                     viewBox="0 0 24 24"
                     strokeWidth={1.5}
                     stroke="currentColor"
-                    className="w-12 h-12 mx-auto text-gray-400 mb-3">
+                    className="w-12 h-12 mx-auto text-gray-400 mb-3"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"
                     />
                   </svg>
-                  <p className="text-gray-500 font-medium">No questions available yet</p>
-                  {!isReadOnly && <p className="text-sm text-gray-400 mt-1">Add your first question above</p>}
+                  <p className="text-gray-500 font-medium">
+                    No questions available yet
+                  </p>
+                  {!isReadOnly && (
+                    <p className="text-sm text-gray-400 mt-1">
+                      Add your first question above
+                    </p>
+                  )}
                 </div>
               ) : (
                 localQuestions.map((question, index) => (
                   <div
                     key={index}
-                    className="group flex items-start justify-between gap-4 border border-gray-200 rounded-lg p-4 bg-white">
+                    className="group flex items-start justify-between gap-4 border border-gray-200 rounded-lg p-4 bg-white"
+                  >
                     <div className="flex gap-3 flex-1">
                       <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center bg-blue-100 text-blue-600 rounded-full text-sm font-semibold">
                         {index + 1}
                       </span>
-                      <p className="text-gray-800 flex-1 leading-relaxed">{question}</p>
+                      <p className="text-gray-800 flex-1 leading-relaxed">
+                        {question}
+                      </p>
                     </div>
                     {!isReadOnly && (
                       <Button
                         onClick={() => handleDeleteQuestion(index)}
                         className="opacity-0 group-hover:opacity-100 flex-shrink-0 text-red-500 hover:text-red-700 transition-all p-1.5 hover:bg-red-50 rounded-lg"
-                        title="Delete question">
+                        title="Delete question"
+                      >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           fill="none"
                           viewBox="0 0 24 24"
                           strokeWidth={1.5}
                           stroke="currentColor"
-                          className="w-5 h-5">
+                          className="w-5 h-5"
+                        >
                           <path
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -240,8 +297,11 @@ const QuestionsModal = ({ open, onClose }) => {
 const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
-  const { username, role, clinicId, doctorId } = useSelector((state) => state.auth);
+  const { username, role, clinicId, doctorId } = useSelector(
+    (state) => state.auth
+  );
   const { currentSubscription } = useSelector((state) => state.admin);
+  const { profile } = useSelector((state) => state.doctor);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -262,7 +322,11 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
   };
 
   const getRoleBadgeColor = () => {
@@ -281,28 +345,46 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
   return (
     <div
       ref={dropdownRef}
-      className="absolute right-0 top-full mt-2 w-96 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 overflow-hidden animate-slideDown">
+      className="absolute right-0 top-full mt-2 w-96 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 overflow-hidden animate-slideDown"
+    >
       {/* User Profile Section */}
       <div className="p-5 bg-gray-200">
         <div className="flex items-start gap-4">
           <div className="relative">
-            <img src="/assets/admin.jpg" alt="Profile" className="w-16 h-16 rounded-full border-2 border-white" />
+            <img
+              src={
+                role === "doctor"
+                  ? fixProfilePhoto(profile.profile_photo)
+                  : "/assets/admin.jpg"
+              }
+              alt="Profile"
+              className="w-16 h-16 rounded-full border-2 border-white"
+            />
             <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 border-2 border-white rounded-full"></div>
           </div>
           <div className="flex-1 min-w-0">
             <h4 className="font-bold text-lg text-gray-900 truncate">
-              {role === "doctor" && <span className="text-sm font-normal text-gray-500">Dr. </span>}
+              {role === "doctor" && (
+                <span className="text-sm font-normal text-gray-500">Dr. </span>
+              )}
               {username}
             </h4>
             <div className="flex items-center gap-2 mt-1">
-              <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${getRoleBadgeColor()}`}>
+              <span
+                className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${getRoleBadgeColor()}`}
+              >
                 {role?.toUpperCase()}
               </span>
             </div>
             <div className="mt-2 space-y-1">
               {clinicId && (
                 <p className="text-xs text-gray-600 flex items-center gap-1.5">
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg
+                    className="w-3.5 h-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -310,12 +392,18 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
                       d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
                     />
                   </svg>
-                  Clinic ID: <span className="font-medium text-gray-800">{clinicId}</span>
+                  Clinic ID:{" "}
+                  <span className="font-medium text-gray-800">{clinicId}</span>
                 </p>
               )}
               {doctorId && (
                 <p className="text-xs text-gray-600 flex items-center gap-1.5">
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg
+                    className="w-3.5 h-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -323,7 +411,8 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
                       d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                     />
                   </svg>
-                  Doctor ID: <span className="font-medium text-gray-800">{doctorId}</span>
+                  Doctor ID:{" "}
+                  <span className="font-medium text-gray-800">{doctorId}</span>
                 </p>
               )}
             </div>
@@ -341,7 +430,8 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
               viewBox="0 0 24 24"
               strokeWidth={1.5}
               stroke="currentColor"
-              className="w-4 h-4 text-blue-500">
+              className="w-4 h-4 text-blue-500"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -355,22 +445,29 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
               <>
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-sm text-gray-600">Plan:</span>
-                  <span className="font-bold text-blue-600 text-sm">{currentSubscription.plan_name || "Premium"}</span>
+                  <span className="font-bold text-blue-600 text-sm">
+                    {currentSubscription.plan_name || "Premium"}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-gray-600">Valid until:</span>
-                  <span className="text-sm font-semibold text-gray-900">{formatDate(currentSubscription.end_date)}</span>
+                  <span className="text-sm font-semibold text-gray-900">
+                    {formatDate(currentSubscription.end_date)}
+                  </span>
                 </div>
               </>
             ) : (
               <div className="text-center">
-                <p className="text-sm text-gray-600 mb-2">No active subscription</p>
+                <p className="text-sm text-gray-600 mb-2">
+                  No active subscription
+                </p>
                 <button
                   className="text-xs text-blue-600 hover:underline font-medium"
                   onClick={() => {
                     navigate("/subscription");
                     onClose();
-                  }}>
+                  }}
+                >
                   View Plans →
                 </button>
               </div>
@@ -386,7 +483,8 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
             onOpenQuestions();
             onClose();
           }}
-          className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 text-gray-700 transition-colors group">
+          className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 text-gray-700 transition-colors group"
+        >
           <div className="p-2 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -394,7 +492,8 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
               viewBox="0 0 24 24"
               strokeWidth={1.5}
               stroke="currentColor"
-              className="w-5 h-5 text-blue-600">
+              className="w-5 h-5 text-blue-600"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -415,12 +514,14 @@ export const UserInfo = () => {
   const { username, role } = useSelector((state) => state.auth);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isQuestionsModalOpen, setIsQuestionsModalOpen] = useState(false);
+  const { profile, isLoading } = useSelector((state) => state.doctor);
 
   // Fetch current subscription on mount - Only for non-doctors
   useEffect(() => {
     if (role !== "doctor") {
       dispatch(checkCurrentSubscription());
     }
+    dispatch(fetchDoctorProfile());
   }, [dispatch, role]);
 
   return (
@@ -434,8 +535,13 @@ export const UserInfo = () => {
             viewBox="0 0 24 24"
             strokeWidth="1.5"
             stroke="currentColor"
-            className="w-5 h-5 text-gray-600">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            className="w-5 h-5 text-gray-600"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+            />
           </svg>
           <p className="text-sm font-medium text-gray-700" dir="rtl">
             {new Date().toLocaleDateString()}
@@ -445,10 +551,13 @@ export const UserInfo = () => {
         {/* User Avatar & Dropdown Trigger */}
         <div
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-          className="flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg hover:bg-gray-50 transition-all duration-200 border border-transparent group">
+          className="flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg hover:bg-gray-50 transition-all duration-200 border border-transparent group"
+        >
           <div className="text-right">
             <p className="font-semibold text-sm text-gray-900">
-              {role === "doctor" && <span className="text-xs font-normal text-gray-500">Dr. </span>}
+              {role === "doctor" && (
+                <span className="text-xs font-normal text-gray-500">Dr. </span>
+              )}
               {username}
             </p>
             <p className="text-xs text-gray-500 capitalize">{role}</p>
@@ -459,10 +568,25 @@ export const UserInfo = () => {
             viewBox="0 0 24 24"
             strokeWidth={2}
             stroke="currentColor"
-            className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+            className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${
+              isDropdownOpen ? "rotate-180" : ""
+            }`}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="m19.5 8.25-7.5 7.5-7.5-7.5"
+            />
           </svg>
-          <img src="/assets/admin.jpg" alt="User avatar" className="w-10 h-10 rounded-full border-2 border-gray-200" />
+          <img
+            src={
+              role === "doctor"
+                ? fixProfilePhoto(profile.profile_photo)
+                : "/assets/admin.jpg"
+            }
+            alt="User avatar"
+            className="w-10 h-10 rounded-full border-2 border-gray-200"
+          />
         </div>
       </div>
 
@@ -472,7 +596,10 @@ export const UserInfo = () => {
         onOpenQuestions={() => setIsQuestionsModalOpen(true)}
       />
 
-      <QuestionsModal open={isQuestionsModalOpen} onClose={() => setIsQuestionsModalOpen(false)} />
+      <QuestionsModal
+        open={isQuestionsModalOpen}
+        onClose={() => setIsQuestionsModalOpen(false)}
+      />
     </div>
   );
 };
