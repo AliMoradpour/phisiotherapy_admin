@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import Button from "../../../UI/Button";
@@ -82,7 +80,7 @@ const WeeklyAppointmentScheduler = ({
   return (
     <div className="mb-8" onMouseMove={handleMouseMove}>
       {/* Week Grid */}
-      <div className="grid grid-cols-7 divide-x divide-black/10">
+      <div className="grid grid-cols-7 gap-0 divide-x divide-black/10">
         {weekDates.map((date, dayIndex) => {
           const dayAppointments = getAppointmentsForDate(date);
           const isToday = formatDate(date) === formatDate(today);
@@ -90,23 +88,23 @@ const WeeklyAppointmentScheduler = ({
           return (
             <div
               key={dayIndex}
-              className="min-h-[250px] flex flex-col"
+              className="min-h-[220px] lg:min-h-[250px] xl:min-h-[280px] 2xl:min-h-[300px] flex flex-col"
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => handleDrop(date)}
             >
-              {/* Day Header */}
+              {/* Day Header - Responsive padding and font sizes */}
               <div
-                className={`p-3 text-center border-b border-gray-100 ${
+                className={`p-2 lg:p-3 xl:p-4 text-center border-b border-gray-100 ${
                   isToday ? "bg-blue-50" : "bg-gray-50"
                 }`}
               >
-                <div className="text-xs font-medium text-gray-600 uppercase">
+                <div className="text-[10px] lg:text-xs font-medium text-gray-600 uppercase">
                   {date.toLocaleDateString("en-US", { weekday: "short" })}
                 </div>
                 <div
-                  className={`text-lg font-semibold mt-1 ${
+                  className={`text-base lg:text-lg xl:text-xl font-semibold mt-1 ${
                     isToday
-                      ? "bg-primary text-white rounded-full w-8 h-8 flex items-center justify-center mx-auto"
+                      ? "bg-primary text-white rounded-full w-7 h-7 lg:w-8 lg:h-8 xl:w-9 xl:h-9 flex items-center justify-center mx-auto"
                       : "text-black"
                   }`}
                 >
@@ -115,9 +113,9 @@ const WeeklyAppointmentScheduler = ({
               </div>
 
               {/* Appointments */}
-              <div className="p-2 flex-1 space-y-2">
+              <div className="p-1.5 lg:p-2 xl:p-2.5 flex-1 space-y-1.5 lg:space-y-2">
                 {dayAppointments.length === 0 ? (
-                  <div className="text-center py-6 text-black/30 text-sm italic">
+                  <div className="text-center py-4 lg:py-6 xl:py-8 text-black/30 text-xs lg:text-sm italic">
                     No appointments
                   </div>
                 ) : (
@@ -126,7 +124,7 @@ const WeeklyAppointmentScheduler = ({
                       key={appointment.id}
                       draggable
                       onDragStart={() => handleDragStart(appointment)}
-                      className={`p-3 rounded-md cursor-pointer transition group ${
+                      className={`p-2 lg:p-2.5 xl:p-3 rounded-md cursor-pointer transition group ${
                         statusColors[appointment.status] ||
                         statusColors.scheduled
                       }`}
@@ -136,24 +134,24 @@ const WeeklyAppointmentScheduler = ({
                     >
                       <div className="relative">
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-black truncate">
+                          <p className="text-[10px] lg:text-xs xl:text-sm font-medium text-black truncate">
                             {appointment.patient_name}{" "}
                             {appointment.patient_lastname}
                           </p>
                           <div>
-                            <span className="inline-flex mt-2 px-2 py-1 rounded-full text-xs font-extralight capitalize bg-white">
+                            <span className="inline-flex mt-1 lg:mt-2 px-1.5 lg:px-2 py-0.5 lg:py-1 rounded-full text-[9px] lg:text-xs font-extralight capitalize bg-white">
                               {appointment.status}
                             </span>
-                            <div className="absolute -top-5 -right-5">
+                            <div className="absolute -top-3 -right-3 lg:-top-4 lg:-right-4 xl:-top-5 xl:-right-5">
                               <Button
                                 varient="primary"
-                                className="hover:bg-red-600 !rounded-full !p-1.5 transition-opacity opacity-0 group-hover:opacity-100"
+                                className="hover:bg-red-600 !rounded-full !p-1 lg:!p-1.5 transition-opacity opacity-0 group-hover:opacity-100"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   onAppointmentDelete(appointment.id);
                                 }}
                               >
-                                <Trash2 className="size-4" />
+                                <Trash2 className="size-3 lg:size-4" />
                               </Button>
                             </div>
                           </div>
@@ -168,28 +166,28 @@ const WeeklyAppointmentScheduler = ({
         })}
       </div>
 
-      {/* Tooltip */}
+      {/* Tooltip*/}
       {hoveredAppointment && (
         <div
-          className="fixed z-50 bg-white border border-black/20 rounded-lg p-3 max-w-xs pointer-events-none"
+          className="fixed z-50 bg-white border border-black/20 rounded-lg p-3 lg:p-4 max-w-xs lg:max-w-sm pointer-events-none shadow-lg"
           style={safePosition}
         >
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-semibold">
+            <div className="w-8 h-8 lg:w-10 lg:h-10 bg-primary rounded-full flex items-center justify-center text-white text-sm lg:text-base font-semibold">
               {hoveredAppointment.patient_name[0]}
               {hoveredAppointment.patient_lastname[0]}
             </div>
             <div>
-              <p className="font-semibold text-gray-800">
+              <p className="font-semibold text-gray-800 text-sm lg:text-base">
                 {hoveredAppointment.patient_name}{" "}
                 {hoveredAppointment.patient_lastname}
               </p>
-              <p className="text-xs text-gray-600">
+              <p className="text-xs lg:text-sm text-gray-600">
                 ID: {hoveredAppointment.patient_id}
               </p>
             </div>
           </div>
-          <div className="space-y-1 text-sm">
+          <div className="space-y-1 text-sm lg:text-base">
             <p>
               <span className="font-medium">Status:</span>{" "}
               <span className="capitalize">{hoveredAppointment.status}</span>
@@ -197,7 +195,7 @@ const WeeklyAppointmentScheduler = ({
             <p>
               <span className="font-medium">Description:</span>
             </p>
-            <p className="text-gray-700 text-xs">
+            <p className="text-gray-700 text-xs lg:text-sm">
               {hoveredAppointment.description}
             </p>
           </div>

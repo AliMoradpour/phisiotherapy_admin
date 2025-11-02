@@ -5,7 +5,6 @@ import { UserInfo } from "../../components/Header";
 import DashedHr from "../../UI/DashedHr";
 import WeeklyAppointmentScheduler from "./_components/WeeklyAppointmentScheduler";
 import OverviewList from "./_components/OverviewList";
-import TableTitle from "../../UI/TableTitle";
 import { Link } from "react-router-dom";
 import Statistics from "./_components/Statistics";
 import Button from "../../UI/Button";
@@ -202,9 +201,9 @@ export default function DoctorOverview() {
           <UserInfo />
         </div>
 
+
         {/* Patient Section */}
-        <section
-          className="flex-1 flex flex-col overflow-hidden mb-4"
+        <section className="flex-1 flex flex-col overflow-hidden mb-4"
           style={{ minHeight: 0 }}
         >
           <div className="flex justify-between flex-shrink-0 my-4">
@@ -220,6 +219,7 @@ export default function DoctorOverview() {
             </div>
           </div>
         </section>
+
 
         <div className="flex-shrink-0">
           <DashedHr />

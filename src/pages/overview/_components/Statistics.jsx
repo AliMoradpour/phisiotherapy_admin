@@ -129,7 +129,7 @@ const formatMinutes = (minutes) => {
 const DoctorUsageBarChart = ({ doctors, isLoading }) => {
   if (isLoading) {
     return (
-      <div className="bg-white rounded-lg p-4">
+      <div className="bg-white rounded-lg p-3 lg:p-4">
         <SkeletonLoader variant="rectangle" count={1} className="h-64" />
       </div>
     );
@@ -158,9 +158,9 @@ const DoctorUsageBarChart = ({ doctors, isLoading }) => {
   const displayDoctors = doctors.slice(0, 8);
 
   return (
-    <div className="relative bg-white rounded-lg p-4">
-      {/* Chart */}
-      <div className="flex items-end justify-between gap-3 h-40 mb-4">
+    <div className="relative bg-white rounded-lg p-3 lg:p-4 xl:p-5">
+      {/* Chart*/}
+      <div className="flex items-end justify-between gap-2 lg:gap-3 xl:gap-4 h-32 lg:h-40 xl:h-48 mb-4">
         {displayDoctors.map((doctor, index) => {
           const allocatedMinutes = doctor.allocated_minutes || 0;
           const usedMinutes = doctor.used_minutes || 0;
@@ -174,7 +174,7 @@ const DoctorUsageBarChart = ({ doctors, isLoading }) => {
           return (
             <div
               key={doctor.doctor_id || index}
-              className="flex-1 flex flex-col items-center gap-2"
+              className="flex-1 flex flex-col items-center gap-1.5 lg:gap-2"
             >
               {/* Bar Container */}
               <div
@@ -202,18 +202,18 @@ const DoctorUsageBarChart = ({ doctors, isLoading }) => {
                 </div>
               </div>
 
-              {/* Doctor Info */}
+              {/* Doctor Info - Responsive text */}
               <div className="text-center w-full">
                 <div
-                  className="text-xs font-semibold text-black truncate"
+                  className="text-[9px] lg:text-[10px] xl:text-xs font-semibold text-black truncate"
                   title={`${doctor.name} ${doctor.lastname}`}
                 >
                   {doctor.name}
                 </div>
-                <div className="text-xs text-black opacity-70 truncate">
+                <div className="text-[8px] lg:text-[9px] xl:text-[10px] text-black opacity-70 truncate">
                   {doctor.lastname}
                 </div>
-                <div className="text-xs text-primary mt-1">
+                <div className="text-[9px] lg:text-[10px] xl:text-xs text-primary mt-0.5 lg:mt-1">
                   {formatMinutes(usedMinutes)} /{" "}
                   {formatMinutes(allocatedMinutes)}
                 </div>
@@ -224,20 +224,20 @@ const DoctorUsageBarChart = ({ doctors, isLoading }) => {
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-center gap-6 text-xs border-t border-primary pt-3">
+      <div className="flex items-center justify-center gap-4 lg:gap-6 text-[10px] lg:text-xs border-t border-primary pt-3">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-primary rounded"></div>
+          <div className="w-3 h-3 lg:w-4 lg:h-4 bg-primary rounded"></div>
           <span className="text-black">Used</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-secondary rounded"></div>
+          <div className="w-3 h-3 lg:w-4 lg:h-4 bg-secondary rounded"></div>
           <span className="text-black">Remaining</span>
         </div>
       </div>
 
       {/* Show count if more than 8 */}
       {doctors.length > 8 && (
-        <div className="text-xs text-black opacity-60 text-center mt-2">
+        <div className="text-[10px] lg:text-xs text-black opacity-60 text-center mt-2">
           Showing top 8 of {doctors.length} doctors
         </div>
       )}
@@ -313,7 +313,7 @@ export default function Statistics() {
         }
         await dispatch(fetchDeviceUsage());
       }
-      
+
       setIsInitialLoad(false);
       setHasInitialized(true);
     };
@@ -494,11 +494,11 @@ export default function Statistics() {
       {/* Overlay Loading Spinner for Updates */}
       {!isInitialLoad && (adminLoading || doctorLoading) && (
         <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex items-center justify-center z-10 rounded-lg">
-          <LoadingSpinner 
-            variant="ring" 
-            size="lg" 
-            color="primary" 
-            text="Updating..." 
+          <LoadingSpinner
+            variant="ring"
+            size="lg"
+            color="primary"
+            text="Updating..."
           />
         </div>
       )}
@@ -583,8 +583,8 @@ export default function Statistics() {
               </div>
               {/* Bar Chart */}
               <div>
-                <DoctorUsageBarChart 
-                  doctors={doctorStats.doctors} 
+                <DoctorUsageBarChart
+                  doctors={doctorStats.doctors}
                   isLoading={adminLoading && !hasInitialized}
                 />
               </div>
@@ -603,7 +603,11 @@ export default function Statistics() {
 
               {/* Capacity Ring */}
               {adminLoading && !hasInitialized ? (
-                <SkeletonLoader variant="circle" count={1} className="w-32 h-32" />
+                <SkeletonLoader
+                  variant="circle"
+                  count={1}
+                  className="w-32 h-32"
+                />
               ) : (
                 <div className="flex flex-col xl:flex-row items-end gap-4 mt-8">
                   <div className="lg:w-32">
@@ -724,7 +728,11 @@ export default function Statistics() {
               {/* Gender Ring */}
               {doctorLoading && !hasInitialized ? (
                 <div className="mt-12">
-                  <SkeletonLoader variant="circle" count={1} className="w-32 h-32" />
+                  <SkeletonLoader
+                    variant="circle"
+                    count={1}
+                    className="w-32 h-32"
+                  />
                 </div>
               ) : (
                 <div className="flex flex-col xl:flex-row items-end gap-4 mt-12">
