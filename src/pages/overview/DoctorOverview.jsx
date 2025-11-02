@@ -202,158 +202,159 @@ export default function DoctorOverview() {
           <UserInfo />
         </div>
 
-        <div className="flex items-center justify-between gap-2 flex-shrink-0 my-4">
-          <h2 className="text-xl font-bold">Today Schedule</h2>
-          <Button
-            varient="primary"
-            onClick={() => setShowAddModal(true)}
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <span className="flex items-center gap-2">
-                <LoadingSpinner variant="spinner" size="xs" color="white" />
-                Adding...
-              </span>
-            ) : (
-              <div className="flex items-center gap-2">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 25 26"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M8.19336 13H16.3867"
-                    stroke="white"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M12.29 17.0967V8.90332"
-                    stroke="white"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M9.21751 23.2416H15.3625C20.4833 23.2416 22.5317 21.1933 22.5317 16.0725V9.92747C22.5317 4.80663 20.4833 2.7583 15.3625 2.7583H9.21751C4.09667 2.7583 2.04834 4.80663 2.04834 9.92747V16.0725C2.04834 21.1933 4.09667 23.2416 9.21751 23.2416Z"
-                    stroke="white"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                Add Appointment
-              </div>
-            )}
-          </Button>
-        </div>
 
-        {/* Week Navigation and Status Filter */}
-        <div className="flex items-center justify-between mb-4 flex-shrink-0">
-          <div className="flex items-center space-x-3">
-            <Button
-              varient="primary"
-              className="bg-white !text-black"
-              onClick={() => navigateWeek(-1)}
-              disabled={isLoading}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="size-5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M6.75 15.75 3 12m0 0 3.75-3.75M3 12h18"
-                />
-              </svg>
-            </Button>
-
-            <span className="text-sm font-medium text-gray-700">
-              Week of
-              {new Date(selectedWeek).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </span>
-
-            <Button
-              varient="primary"
-              className="bg-white !text-black"
-              onClick={() => navigateWeek(1)}
-              disabled={isLoading}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="size-5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3"
-                />
-              </svg>
-            </Button>
+        {/* Patient Section */}
+        <section className="flex-1 flex flex-col overflow-hidden mb-4"
+          style={{ minHeight: 0 }}
+        >
+          <div className="flex justify-between flex-shrink-0 my-4">
+            <h2 className="text-xl font-bold">Patients</h2>
+            <Link to="/patients" className="flex items-center text-xs pr-4">
+              View All →
+            </Link>
           </div>
-        </div>
 
-        {/* Loading State */}
-        {isLoading ? (
-          <div className="flex items-center justify-around py-8 flex-shrink-0">
-            <SkeletonLoader variant="card" count={1} />
-            <SkeletonLoader variant="card" count={1} />
-            <SkeletonLoader variant="card" count={1} />
-            <SkeletonLoader variant="card" count={1} />
-            <SkeletonLoader variant="card" count={1} />
-            <SkeletonLoader variant="card" count={1} />
-            <SkeletonLoader variant="card" count={1} />
+          <div className="flex-1 overflow-y-auto">
+            <div className="py-8">
+              <OverviewList />
+            </div>
           </div>
-        ) : (
-          <WeeklyAppointmentScheduler
-            appointments={appointments}
-            onAppointmentClick={handleAppointmentClick}
-            onAppointmentDelete={handleDeleteAppointment}
-            selectedWeek={selectedWeek}
-            onWeekChange={navigateWeek}
-          />
-        )}
+        </section>
+
 
         <div className="flex-shrink-0">
           <DashedHr />
         </div>
 
-        <section
-          className="flex-1 flex flex-col overflow-hidden mt-4"
-          style={{ minHeight: 0 }}
-        >
-          <div className="flex justify-between flex-shrink-0 mb-4">
-            <h2 className="text-xl font-bold">Patient</h2>
-            <Link to="/patients" className="flex items-center text-xs">
-              View All →
-            </Link>
+        {/* Appointments Section */}
+        <section>
+          <div className="flex items-center justify-between gap-2 flex-shrink-0 my-4">
+            <h2 className="text-xl font-bold">Today Schedule</h2>
+            <Button
+              varient="primary"
+              onClick={() => setShowAddModal(true)}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <span className="flex items-center gap-2">
+                  <LoadingSpinner variant="spinner" size="xs" color="white" />
+                  Adding...
+                </span>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 25 26"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M8.19336 13H16.3867"
+                      stroke="white"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M12.29 17.0967V8.90332"
+                      stroke="white"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M9.21751 23.2416H15.3625C20.4833 23.2416 22.5317 21.1933 22.5317 16.0725V9.92747C22.5317 4.80663 20.4833 2.7583 15.3625 2.7583H9.21751C4.09667 2.7583 2.04834 4.80663 2.04834 9.92747V16.0725C2.04834 21.1933 4.09667 23.2416 9.21751 23.2416Z"
+                      stroke="white"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  Add Appointment
+                </div>
+              )}
+            </Button>
           </div>
 
-          <div className="flex-shrink-0">
-            <TableTitle />
-          </div>
+          {/* Week Navigation and Status Filter */}
+          <div className="flex items-center justify-between mb-4 flex-shrink-0">
+            <div className="flex items-center space-x-3">
+              <Button
+                varient="primary"
+                className="bg-white !text-black"
+                onClick={() => navigateWeek(-1)}
+                disabled={isLoading}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                  stroke="currentColor"
+                  className="size-5"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6.75 15.75 3 12m0 0 3.75-3.75M3 12h18"
+                  />
+                </svg>
+              </Button>
 
-          <div className="flex-1 overflow-y-auto" style={{ minHeight: 0 }}>
-            <div className="pb-8">
-              <OverviewList />
+              <span className="text-sm font-medium text-gray-700">
+                Week of
+                {new Date(selectedWeek).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </span>
+
+              <Button
+                varient="primary"
+                className="bg-white !text-black"
+                onClick={() => navigateWeek(1)}
+                disabled={isLoading}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                  stroke="currentColor"
+                  className="size-5"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3"
+                  />
+                </svg>
+              </Button>
             </div>
           </div>
+
+          {/* Loading State */}
+          {isLoading ? (
+            <div className="flex items-center justify-around py-8 flex-shrink-0">
+              <SkeletonLoader variant="card" count={1} />
+              <SkeletonLoader variant="card" count={1} />
+              <SkeletonLoader variant="card" count={1} />
+              <SkeletonLoader variant="card" count={1} />
+              <SkeletonLoader variant="card" count={1} />
+              <SkeletonLoader variant="card" count={1} />
+              <SkeletonLoader variant="card" count={1} />
+            </div>
+          ) : (
+            <WeeklyAppointmentScheduler
+              appointments={appointments}
+              onAppointmentClick={handleAppointmentClick}
+              onAppointmentDelete={handleDeleteAppointment}
+              selectedWeek={selectedWeek}
+              onWeekChange={navigateWeek}
+            />
+          )}
         </section>
       </div>
 

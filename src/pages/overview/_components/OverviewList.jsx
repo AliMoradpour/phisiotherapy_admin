@@ -61,8 +61,8 @@ export default function OverviewList() {
 const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
   
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
-      <div className="space-y-2 p-4 pb-20">
+    <div className="flex-1 overflow-y-auto bg-black/3 rounded-lg">
+      <div className="space-y-2 p-4">
         {loading ? (
           <div className="py-8">
             <SkeletonLoader variant="list" count={doctors.length} />
@@ -96,8 +96,8 @@ const AdminList = ({ selectedIds, doctors, loading, error, handleCheck }) => {
 
 const DoctorList = ({ selectedIds, patients, loading, error, handleCheck }) => {
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg">
-      <div className="space-y-2 p-4 pb-20">
+    <div className="flex-1 overflow-y-auto bg-black/3 rounded-lg">
+      <div className="space-y-2 p-4">
         {loading ? (
           <div>
             <SkeletonLoader variant="list" count={patients.length} />

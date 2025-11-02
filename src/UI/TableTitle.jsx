@@ -48,14 +48,13 @@ export default function TableTitle() {
         <>
           {/* Patient Info - 10 columns */}
           <div className="col-span-10 flex items-center gap-3">
-            <div className="w-10 h-10 flex-shrink-0"></div>
             <p>Patient Info</p>
           </div>
         </>
       )}
 
       {/* Action - 1 column */}
-      {role === "admin" ? (
+      {role === "admin" && (
         <>
           {isDoctorPage && (
             <div className="col-span-1 flex justify-center">
@@ -63,10 +62,6 @@ export default function TableTitle() {
             </div>
           )}
         </>
-      ) : (
-        <div className="col-span-1 flex justify-center">
-          <p>Action</p>
-        </div>
       )}
     </div>
   );
