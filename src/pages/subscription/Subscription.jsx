@@ -157,10 +157,7 @@ const DetailRow = ({ label, value }) => (
 const TermsContent = () => (
   <div className="bg-gray-50 rounded-lg p-4 max-h-64 overflow-y-auto">
     <div className="space-y-3 text-gray-700 text-sm leading-relaxed">
-      <p className="font-semibold text-gray-900">
-        Subscription Terms and Conditions
-      </p>
-      <ul className="list-disc list-inside space-y-1 ml-2 text-xs">
+      <ul className="list-disc list-inside space-y-4 ml-2 text-xs">
         <li>
           By purchasing a subscription, you agree that your plan will begin
           immediately after successful payment confirmation.
@@ -494,7 +491,7 @@ export default function Subscription() {
         open={termsOpen}
         onClose={handleTermsClose}
         title="Terms and Conditions"
-        size="lg"
+        size="xl"
       >
         <TermsContent />
         <div className="flex justify-end mt-4 gap-3">

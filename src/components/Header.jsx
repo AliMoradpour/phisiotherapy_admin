@@ -1,5 +1,5 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useForm } from "react-hook-form";
 import MoveBack from "../UI/MoveBack";
@@ -44,6 +44,7 @@ const QuestionsModal = ({ open, onClose }) => {
     formState: { errors },
   } = useForm();
 
+  // Fetch questions when modal opens
   useEffect(() => {
     if (open) {
       if (role === "doctor") {
@@ -54,45 +55,43 @@ const QuestionsModal = ({ open, onClose }) => {
     }
   }, [open, dispatch, role]);
 
-  useEffect(() => {
-    if (questions) {
-      if (Array.isArray(questions)) {
-        setLocalQuestions(questions);
-      } else if (questions.questions && Array.isArray(questions.questions)) {
-        setLocalQuestions(questions.questions);
-      }
-    }
+  // Normalize questions array
+  const questionsArray = useMemo(() => {
+    if (!questions) return [];
+    return Array.isArray(questions) ? questions : questions.questions || [];
   }, [questions]);
 
-  const handleAddQuestion = (data) => {
-    if (data.question?.trim()) {
-      setLocalQuestions([...localQuestions, data.question.trim()]);
-      reset();
-      setIsEditing(true);
-    }
-  };
+  // Update local questions when data changes
+  useEffect(() => {
+    setLocalQuestions(questionsArray);
+  }, [questionsArray]);
 
-  const handleDeleteQuestion = (index) => {
-    setLocalQuestions(localQuestions.filter((_, i) => i !== index));
+  const handleAddQuestion = useCallback(
+    (data) => {
+      if (data.question?.trim()) {
+        setLocalQuestions((prev) => [...prev, data.question.trim()]);
+        reset();
+        setIsEditing(true);
+      }
+    },
+    [reset]
+  );
+
+  const handleDeleteQuestion = useCallback((index) => {
+    setLocalQuestions((prev) => prev.filter((_, i) => i !== index));
     setIsEditing(true);
-  };
+  }, []);
 
   const handleSave = async () => {
     await dispatch(updateQuestions(localQuestions));
     setIsEditing(false);
   };
 
-  const handleCancel = () => {
-    if (questions) {
-      if (Array.isArray(questions)) {
-        setLocalQuestions(questions);
-      } else if (questions.questions && Array.isArray(questions.questions)) {
-        setLocalQuestions(questions.questions);
-      }
-    }
+  const handleCancel = useCallback(() => {
+    setLocalQuestions(questionsArray);
     reset();
     setIsEditing(false);
-  };
+  }, [questionsArray, reset]);
 
   const handleClose = () => {
     if (isEditing && !isReadOnly) {
@@ -250,7 +249,7 @@ const QuestionsModal = ({ open, onClose }) => {
                 localQuestions.map((question, index) => (
                   <div
                     key={index}
-                    className="group flex items-start justify-between gap-4 border border-gray-200 rounded-lg p-4 bg-white"
+                    className="group flex items-start justify-between gap-4 border border-gray-200 rounded-lg p-4 bg-white hover:shadow-sm transition-shadow"
                   >
                     <div className="flex gap-3 flex-1">
                       <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center bg-blue-100 text-blue-600 rounded-full text-sm font-semibold">
@@ -263,6 +262,7 @@ const QuestionsModal = ({ open, onClose }) => {
                     {!isReadOnly && (
                       <Button
                         onClick={() => handleDeleteQuestion(index)}
+                        aria-label={`Delete question: ${question}`}
                         className="opacity-0 group-hover:opacity-100 flex-shrink-0 text-red-500 hover:text-red-700 transition-all p-1.5 hover:bg-red-50 rounded-lg"
                         title="Delete question"
                       >
@@ -293,7 +293,7 @@ const QuestionsModal = ({ open, onClose }) => {
   );
 };
 
-// User Dropdown Component
+// Updated UserDropdown component - add this to check subscription data
 const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
@@ -303,6 +303,7 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
   const { currentSubscription } = useSelector((state) => state.admin);
   const { profile } = useSelector((state) => state.doctor);
 
+  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -310,23 +311,33 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
       }
     };
 
+    const handleEscape = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+
     if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleEscape);
     }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
     };
   }, [isOpen, onClose]);
 
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
+    try {
+      const date = new Date(dateString);
+      return new Intl.DateTimeFormat(navigator.language || "en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      }).format(date);
+    } catch {
+      return "N/A";
+    }
   };
 
   const getRoleBadgeColor = () => {
@@ -340,6 +351,19 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
     }
   };
 
+  // Subscription status checks - FIXED to match actual data structure
+  // Data structure: { plan, active, end_date, start_date, used_minutes, total_minutes, remaining_minutes }
+  const hasSubscriptionData =
+    currentSubscription !== null && currentSubscription !== undefined;
+  const isSubscriptionActive = currentSubscription?.active === true;
+  const isSubscriptionExpired = hasSubscriptionData && !isSubscriptionActive;
+
+  // Safe avatar source
+  const avatarSrc =
+    role === "doctor"
+      ? fixProfilePhoto(profile?.profile_photo)
+      : "/assets/admin.jpg";
+
   if (!isOpen) return null;
 
   return (
@@ -348,17 +372,16 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
       className="absolute right-0 top-full mt-2 w-96 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 overflow-hidden animate-slideDown"
     >
       {/* User Profile Section */}
-      <div className="p-5 bg-gray-200">
+      <div className="p-5 bg-gradient-to-r from-gray-50 to-gray-100">
         <div className="flex items-start gap-4">
           <div className="relative">
             <img
-              src={
-                role === "doctor"
-                  ? fixProfilePhoto(profile.profile_photo)
-                  : "/assets/admin.jpg"
-              }
+              src={avatarSrc}
               alt="Profile"
-              className="w-16 h-16 rounded-full border-2 border-white"
+              className="w-16 h-16 rounded-full border-2 border-white object-cover"
+              onError={(e) => {
+                e.target.src = "/assets/admin.jpg";
+              }}
             />
             <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 border-2 border-white rounded-full"></div>
           </div>
@@ -420,8 +443,8 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
         </div>
       </div>
 
-      {/* Subscription Info - Only for Admin */}
-      {role !== "doctor" && (
+      {/* Subscription Info - Only for Admin - CORRECTED DATA STRUCTURE */}
+      {role === "admin" && (
         <div className="p-4 border-b border-gray-200">
           <h4 className="font-semibold text-sm mb-3 text-gray-700 flex items-center gap-2">
             <svg
@@ -440,23 +463,10 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
             </svg>
             Subscription Status
           </h4>
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3.5 border border-blue-100">
-            {currentSubscription ? (
-              <>
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm text-gray-600">Plan:</span>
-                  <span className="font-bold text-blue-600 text-sm">
-                    {currentSubscription.plan_name || "Premium"}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Valid until:</span>
-                  <span className="text-sm font-semibold text-gray-900">
-                    {formatDate(currentSubscription.end_date)}
-                  </span>
-                </div>
-              </>
-            ) : (
+
+          {!hasSubscriptionData ? (
+            // No Subscription Data
+            <div className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg p-3.5 border border-gray-200">
               <div className="text-center">
                 <p className="text-sm text-gray-600 mb-2">
                   No active subscription
@@ -471,8 +481,100 @@ const UserDropdown = ({ isOpen, onClose, onOpenQuestions }) => {
                   View Plans →
                 </button>
               </div>
-            )}
-          </div>
+            </div>
+          ) : isSubscriptionExpired ? (
+            // Expired Subscription Warning
+            <div className="bg-gradient-to-r from-red-50 to-orange-50 rounded-lg p-3.5 border-2 border-red-200">
+              <div className="flex items-start gap-2 mb-3">
+                <svg
+                  className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
+                </svg>
+                <div className="flex-1">
+                  <p className="font-bold text-red-900 text-sm mb-1">
+                    Subscription Expired
+                  </p>
+                  <p className="text-xs text-red-700 leading-relaxed">
+                    Your plan expired on{" "}
+                    <span className="font-semibold">
+                      {formatDate(currentSubscription.end_date)}
+                    </span>
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  navigate("/subscription");
+                  onClose();
+                }}
+                className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors text-sm flex items-center justify-center gap-2"
+              >
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
+                </svg>
+                Renew Now
+              </button>
+            </div>
+          ) : isSubscriptionActive ? (
+            // Active Subscription Info - Using correct field names
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3.5 border border-blue-100">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-sm text-gray-600">Plan:</span>
+                <span className="font-bold text-blue-600 text-sm">
+                  {currentSubscription.plan || "Premium"}
+                </span>
+              </div>
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-sm text-gray-600">Valid until:</span>
+                <span className="text-sm font-semibold text-gray-900">
+                  {formatDate(currentSubscription.end_date)}
+                </span>
+              </div>
+              <div className="pt-2 border-t border-blue-200 space-y-1">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs text-gray-600">Total Minutes:</span>
+                  <span className="text-xs font-medium text-gray-700">
+                    {currentSubscription.total_minutes?.toLocaleString() || 0}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-xs text-gray-600">Used:</span>
+                  <span className="text-xs font-medium text-orange-600">
+                    {currentSubscription.used_minutes?.toLocaleString() || 0}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center pt-1 border-t border-blue-100">
+                  <span className="text-sm text-gray-600 font-medium">
+                    Remaining:
+                  </span>
+                  <span className="text-sm font-bold text-green-600">
+                    {currentSubscription.remaining_minutes?.toLocaleString() ||
+                      0}{" "}
+                    mins
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
       )}
 
@@ -516,13 +618,22 @@ export const UserInfo = () => {
   const [isQuestionsModalOpen, setIsQuestionsModalOpen] = useState(false);
   const { profile, isLoading } = useSelector((state) => state.doctor);
 
-  // Fetch current subscription on mount - Only for non-doctors
+  // Fetch data based on role
   useEffect(() => {
-    if (role !== "doctor") {
+    if (role === "admin") {
+      // Only fetch subscription for admins
       dispatch(checkCurrentSubscription());
+    } else if (role === "doctor") {
+      // Only fetch profile for doctors
+      dispatch(fetchDoctorProfile());
     }
-    dispatch(fetchDoctorProfile());
   }, [dispatch, role]);
+
+  // Determine which avatar to show
+  const avatarSrc =
+    role === "doctor"
+      ? fixProfilePhoto(profile?.profile_photo)
+      : "/assets/admin.jpg";
 
   return (
     <div className="relative">
@@ -551,6 +662,16 @@ export const UserInfo = () => {
         {/* User Avatar & Dropdown Trigger */}
         <div
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          role="button"
+          tabIndex={0}
+          aria-expanded={isDropdownOpen}
+          aria-haspopup="true"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setIsDropdownOpen(!isDropdownOpen);
+            }
+          }}
           className="flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg hover:bg-gray-50 transition-all duration-200 border border-transparent group"
         >
           <div className="text-right">
@@ -578,15 +699,20 @@ export const UserInfo = () => {
               d="m19.5 8.25-7.5 7.5-7.5-7.5"
             />
           </svg>
-          <img
-            src={
-              role === "doctor"
-                ? fixProfilePhoto(profile.profile_photo)
-                : "/assets/admin.jpg"
-            }
-            alt="User avatar"
-            className="w-10 h-10 rounded-full border-2 border-gray-200"
-          />
+
+          {/* Show loading spinner or avatar */}
+          {isLoading && role === "doctor" ? (
+            <div className="w-10 h-10 rounded-full border-2 border-gray-200 bg-gray-100 animate-pulse"></div>
+          ) : (
+            <img
+              src={avatarSrc}
+              alt="User avatar"
+              className="w-10 h-10 rounded-full border-2 border-gray-200 object-cover"
+              onError={(e) => {
+                e.target.src = "/assets/admin.jpg";
+              }}
+            />
+          )}
         </div>
       </div>
 
@@ -607,8 +733,7 @@ export const UserInfo = () => {
 // Main Header Component
 export default function Header() {
   const { pathname } = useLocation();
-  const { doctorId } = useParams();
-  const { patientId } = useParams();
+  const { doctorId, patientId } = useParams();
 
   let title = pageTitle[pathname];
 

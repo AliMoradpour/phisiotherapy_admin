@@ -750,6 +750,7 @@ const adminSlice = createSlice({
       .addCase(checkCurrentSubscription.fulfilled, (state, action) => {
         state.currentSubscriptionLoading = false;
         state.currentSubscription = action.payload; // null if no subscription
+        state.currentSubscriptionError = null;
       })
       .addCase(checkCurrentSubscription.rejected, (state, action) => {
         state.currentSubscriptionLoading = false;

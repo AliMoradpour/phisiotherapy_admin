@@ -12,35 +12,30 @@ import SubscriptionOverview from "./_components/SubscriptionOverview";
 import Statistics from "./_components/Statistics";
 import OverviewList from "./_components/OverviewList";
 import TableTitle from "../../UI/TableTitle";
-
 import LoadingSpinner from "../../UI/LoadingSpinner";
 import SkeletonLoader from "../../UI/SkeletonLoader";
+import ExpiredSubscriptionNotice from "../../UI/ExpiredSubscriptionNotice";
 
 const MINUTES_PER_PATIENT = 30;
 
-// ============ CALCULATE SUBSCRIPTION TIME REMAINING ============
 const calculateSubscriptionTimeRemaining = (endDate) => {
   if (!endDate) return "No subscription data";
 
   const today = new Date();
   const end = new Date(endDate);
 
-  // Check if expired
   if (end < today) {
     return "Subscription expired";
   }
 
-  // Calculate difference in milliseconds
   const diffTime = end - today;
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-  // Calculate years, months, and days
   const years = Math.floor(diffDays / 365);
   const remainingAfterYears = diffDays % 365;
   const months = Math.floor(remainingAfterYears / 30);
   const days = remainingAfterYears % 30;
 
-  // Build the display string
   const parts = [];
   if (years > 0) parts.push(`${years} year${years > 1 ? "s" : ""}`);
   if (months > 0) parts.push(`${months} month${months > 1 ? "s" : ""}`);
@@ -51,7 +46,6 @@ const calculateSubscriptionTimeRemaining = (endDate) => {
     : "Less than 1 day left";
 };
 
-// ============ CALCULATE REMAINING USAGE HOURS ============
 const calculateRemainingUsageHours = (remainingMinutes) => {
   if (!remainingMinutes || remainingMinutes <= 0) {
     return "No usage hours left";
@@ -88,26 +82,21 @@ export default function AdminOverview() {
         <div className="col-span-3 bg-[#EFEFEF] py-10 px-4">
           <SkeletonLoader variant="card" count={3} />
         </div>
-
         <div className="col-span-9 px-7 pt-8 flex flex-col h-full overflow-hidden">
           <div className="w-full flex justify-end flex-shrink-0 mb-4">
             <SkeletonLoader variant="circle" count={1} />
           </div>
-
           <div className="flex items-end gap-2 flex-shrink-0 mb-4">
             <div className="w-48 h-8">
               <SkeletonLoader variant="text" count={1} />
             </div>
           </div>
-
           <div className="flex items-center justify-around flex-shrink-0 mb-6">
             <SkeletonLoader variant="circle" count={2} />
           </div>
-
           <div className="flex-shrink-0">
             <DashedHr />
           </div>
-
           <section className="flex-1 flex flex-col overflow-hidden mt-4">
             <SkeletonLoader variant="list" count={5} />
           </section>
@@ -137,17 +126,16 @@ export default function AdminOverview() {
     );
   }
 
-  // Handle both array and object subscription data
   const subscriptionData = Array.isArray(subscription)
     ? subscription[0]
     : subscription;
 
-  // Safe access to subscription properties with defaults
+  const isSubscriptionExpired = subscriptionData?.status === "expired";
+
   const totalCapacityMinutes =
     Number(subscriptionData?.total_capacity_minutes) || 0;
-  const remainingCapacityMinutes = Number(subscriptionData?.remaining) || 0; // Direct from backend
+  const remainingCapacityMinutes = Number(subscriptionData?.remaining) || 0;
 
-  // Calculate patient capacity
   const totalPatientCapacity = Math.floor(
     totalCapacityMinutes / MINUTES_PER_PATIENT
   );
@@ -155,7 +143,6 @@ export default function AdminOverview() {
     remainingCapacityMinutes / MINUTES_PER_PATIENT
   );
 
-  // Calculate progress percentages
   const hoursProgress =
     totalCapacityMinutes > 0
       ? Math.round((remainingCapacityMinutes / totalCapacityMinutes) * 100)
@@ -166,12 +153,10 @@ export default function AdminOverview() {
       ? Math.round((remainingPatientCapacity / totalPatientCapacity) * 100)
       : 0;
 
-  // ============ CALCULATE SUBSCRIPTION TIME REMAINING (BASED ON end_date) ============
   const subscriptionTimeLeft = calculateSubscriptionTimeRemaining(
     subscriptionData?.end_date
   );
 
-  // ============ CALCULATE REMAINING USAGE HOURS (from backend's 'remaining' field) ============
   const usageHoursLeft = calculateRemainingUsageHours(remainingCapacityMinutes);
 
   return (
@@ -185,7 +170,6 @@ export default function AdminOverview() {
           <UserInfo />
         </div>
 
-        {/* Subscription Header with Time & Usage Info */}
         <div className="flex flex-col gap-1 flex-shrink-0 mb-4">
           <div className="flex items-end gap-2">
             <h2 className="text-xl font-bold">Subscription</h2>
@@ -231,6 +215,8 @@ export default function AdminOverview() {
           </div>
         </section>
       </div>
+
+      <ExpiredSubscriptionNotice open={isSubscriptionExpired} role="admin" />
     </div>
   );
 }
